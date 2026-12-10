@@ -5,7 +5,7 @@
       "app_id": "ybx",
       "name": "YBX",
       "version": "1.7.2",
-      "description": "Browse your YBX library, download EPUB books and view reading statistics. Requires a YBX account and XTApp API 2.26; device installation is not yet verified.",
+      "description": "Preview: SD install unverified on-device. Browse your YBX library, download EPUBs and view reading stats. Requires a YBX account and XTApp API 2.26.",
       "devices": ["X4 Pro", "X4 Classic"],
       "category": "read",
       "package": "https://github.com/jhdvp/ybx-xtapp-plugin/releases/download/v1.7.2/YBX-1.7.2.xtapp",

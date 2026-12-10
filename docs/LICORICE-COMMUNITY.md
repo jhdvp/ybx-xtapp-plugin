@@ -1,6 +1,6 @@
-# YBX для Touch Licorice Apps
+# YBX Preview для Touch Licorice Apps
 
-Для карточки Community подготовлен официальный экспорт Studio **YBX 1.7.2**:
+Канал **YBX Preview** в каталоге Community использует официальный экспорт Studio **YBX 1.7.2**:
 [Xteink X4 Pro и X4 Classic с XTApp API 2.26](https://github.com/jhdvp/ybx-xtapp-plugin/releases/tag/v1.7.2).
 Выбирайте `YBX-1.7.2.xtapp`, не вариант `-legacy`. Пакет загружается с GitHub,
 а не с [официальной карточки Xteink](https://inkapp.xteink.com/180-ybx-your-books-extended).
@@ -10,7 +10,7 @@ Licorice и Gancao — одна семья штатных прошивок; на
 ## Установка с SD-карты
 
 1. Скачайте [пакет с GitHub](https://github.com/jhdvp/ybx-xtapp-plugin/releases/download/v1.7.2/YBX-1.7.2.xtapp).
-   Когда YBX появится в каталоге Community, кнопка **Get** будет вести на тот же файл.
+   Когда карточка YBX появится в каталоге Community, кнопка **Get** будет вести на тот же файл.
    SHA-256: `703bbfcc33f44cd5097fbff8c8c4fb6078ad9ae0480f66ab785134810797f84e`
    (248 601 байт).
 2. Подключите ридер по USB и скопируйте файл в корень SD-карты. На ридере

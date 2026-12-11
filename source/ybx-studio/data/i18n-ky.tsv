@@ -1,0 +1,339 @@
+about_body	YBX үчүн көз карандысыз колдонмо. YBX аталышы жана сүрөтчөсү YBXке таандык. ybx.app
+about_book	Китеп тууралуу
+about_title	Колдонмо тууралуу
+account_books_stay	Жүктөлгөн китептер ушул түзмөктө калат.
+account_connected	YBXке туташты
+account_disconnect	Бул түзмөктү ажыратуу
+account_kept	Бул түзмөктө YBX жөндөөлөрү баштапкы абалга келтирилген жок. Каттоо эсеби өзгөргөн жок.
+account_manage	Китеп кызматтарын жана китепканаңызды my.ybx.app сайтынан башкарыңыз.
+account_not_connected	Кошулган эмес
+account_signout	Бул түзмөктөн чыгуу
+active_time	Окуу убактысы
+activity_awards	Жетишкендиктер
+activity_books_year	%s: китеп
+activity_calendar	Жылнаама
+activity_goal	Жылдык максат
+activity_streak	Катар күн
+activity_time	Окуу убактысы
+activity_today	Бүгүн
+activity_try_later	Кийин кайталаңыз. Жүктөлгөн китептерди окуй берсеңиз болот.
+activity_unavailable	Окуу статистикасы азырынча жок
+activity_week	Ушул аптада
+all_providers	Бардык кызматтар
+apply_filters	Китептерди көрсөтүү
+award_title	Жетишкендик
+awards_hint	Бул жерде алган жана алдыда ала турган жетишкендиктериңиз көрүнөт.
+awards_none	Азырынча жетишкендик жок
+back	Артка
+back_to_library	Китепканага кайтуу
+book_actions	Китеп менен иштөө
+book_stats_title	Окуу статистикасы
+busy_body	YBXке туташууда
+busy_download	Жүктөлүүдө
+busy_hint	Жүктөлгөн китептерди тармаксыз окуса болот.
+busy_title	Жаңыртылууда
+calendar_hint	Чекит менен окуган күндөр белгиленет
+calendar_no_date	Сервер бүгүнкү датаны жиберген жок.
+calendar_retry	Статистиканы кайра ачып, кайталаңыз.
+calendar_title	Окуган күн
+calendar_unavailable	Жылнаама жеткиликсиз
+cancel	Жокко чыгаруу
+cancelled	Жокко чыгарылды
+catalog_partial	Айрым булактар жооп берген жок. Кайра аракет кылуу үчүн жаңыртыңыз.
+catalog_tab_all	Баары
+catalog_tab_device	Түзмөктө
+catalog_title	Китепканаңыз
+check_device_storage	Түзмөктүн сактагычын текшерүү
+check_storage	Сактагычты текшерүү
+clippings_get	Цитаталар үчүн ачкыч алуу
+clippings_intro	Өзүнчө ачкыч аркылуу KOSync цитата жана жазууларды YBXке жөнөтөт. Бул микропрограммадагы KOSync цитаталарды шайкештештирсе гана иштейт.
+clippings_invalid	Сервер цитаталар үчүн жараксыз ачкыч жиберди.
+clippings_note	Аны KOSync жөндөөлөрүндө окуу ордунун ачкычынын ордуна киргизиңиз.
+clippings_revoke	Цитата ачкычын жокко чыгаруу
+clippings_revoked	Цитата ачкычы жокко чыгарылды.
+clippings_title	Цитаталар жана жазуулар
+close_app	YBX жабуу
+conn_help	Туташуу көйгөйлөрү
+connect	YBXке туташуу
+connect_first	Адегенде YBX эсебиңизди туташтырыңыз.
+connected	Туташты
+continue_none	Башталган китеп жок
+continue_none_body	YBX китепканасынан китеп окуп баштасаңыз, ал бул жерде көрүнөт.
+continue_reading	Окууну улантуу
+data_sources	Маалымат: 
+day_note	Ар бир сеанс өзүнчө эмес, күндүк жалпы убакыт гана көрсөтүлөт.
+details_title	Жүктөө чоо-жайы
+diagnostics_hint	Окуу убактысын көбөйтпөйт
+diagnostics_title	Окуу секунддарын салыштыруу
+disconnect	Ажыратуу
+disconnect_body	Бул түзмөк YBXтен ажыратылат. Кайра туташуу үчүн жаңы код керек. Жүктөлгөн китептер сакталат.
+disconnect_q	Бул түзмөк ажыратылсынбы?
+disconnected	Бул түзмөк YBXтен ажыратылды.
+download	Жүктөө
+download_cancelled	Жүктөө жокко чыгарылды.
+downloaded	Жүктөлдү
+downloaded_kib	%d КБ жүктөлдү
+earned	Алынды
+empty_offline	Түзмөктө азырынча китеп жок
+empty_offline_cta	Wi-Fi жокто окуу үчүн китепканадан китеп жүктөп алыңыз.
+err_already	Китеп жүктөлгөн. «Окуу» дегенди тандаңыз.
+err_append	Бул микропрограмма файлды бөлүп жаза албайт.
+err_book_id	Китептин идентификатору жараксыз.
+err_catalog	Сервер жараксыз китеп тизмесин жиберди.
+err_create	Жүктөлө турган файл түзүлгөн жок.
+err_download_timeout	Жүктөөгө берилген убакыт бүттү. Кайталаңыз.
+err_first	Адегенде бул китепти жүктөңүз.
+err_full	Тизме толду (32 китеп). Адегенде бир китепти өчүрүңүз.
+err_http	Сервер катасы (HTTP %d): 
+err_https	Жүктөө шилтемеси коопсуз эмес. HTTPS керек.
+err_no_local	Бул китеп түзмөктө жок.
+err_no_network	Тармак жок. Wi-Fi байланышын текшериңиз.
+err_no_response	Сервер жооп берген жок. Кайталаңыз.
+err_no_slot	Жүктөлчү файлга бош ат табылган жок.
+err_open	Китеп ачылган жок: 
+err_rate	Сурам өтө көп. Бир мүнөттөн кийин кайталаңыз.
+err_remove	Китептин файлы өчүрүлгөн жок.
+err_remove_meta	Окуу маалыматы тазаланган жок. Китеп сакталды.
+err_removed	Бул түзмөк YBX эсебиңизден чыгарылган. «Жөндөөлөр → Каттоо эсеби» бөлүмүнөн чыгып, кайра туташыңыз.
+err_request	Сурам жөнөтүлгөн жок: 
+err_source	Бул дүкөн туташкан эмес. Аны ybx.app сайтынан туташтырыңыз.
+err_timeout	Сурамдын убактысы бүттү. Кайталаңыз.
+err_too_big	Китеп микропрограмманын 8 МБ чегинен чоң.
+err_too_big_32	Китеп 32 МБ чегинен чоң.
+err_unavailable	Китепкана убактылуу жеткиликсиз. Кийин кайталаңыз.
+err_wait	Бир аз күтүп, кайра аракет кылыңыз.
+failed_body	Жүктөө аягына чыккан жок. Башка китептер өзгөргөн жок.
+failed_title	Китеп сакталган жок
+filter	Чыпка
+find_book	Кийинки китепти табыңыз
+find_book_body	Туташкан кызматтардан аталышы же автору боюнча издеңиз.
+finished	Окулду
+goal_ahead	Пландан %s китепке алдыдасыз
+goal_behind	Пландан %s китепке арттасыз
+goal_on_track	Планга ылайык
+hash_check	EPUB изи: 
+in_library	Китепканаңызда
+kb_abc	абв
+kb_backspace	Өчүрүү
+kb_more	123
+kb_ok	OK
+kb_shift	Регистр
+kb_space	Боштук
+kb_title	YBXтен издөө
+keep_book	Китепти калтыруу
+keep_open	Жүктөө бүткөнчө YBXти жаппаңыз.
+kosync_check	Ачкычты текшерүү
+kosync_get	Туташуу маалыматын алуу
+kosync_hide	Кирүү маалыматын жашыруу
+kosync_hint	Окуу ордун шайкештештирүү
+kosync_https	Түзмөк HTTPS менен иштесе: https://%s/api/v1/crosspoint/kosync
+kosync_intro	Өзүнчө ачкыч алып, аны бул түзмөктөгү KOSync жөндөөлөрүнө кол менен киргизиңиз.
+kosync_invalid	Сервер жараксыз ачкыч жиберди.
+kosync_ok	Сервер ачкычты кабыл алды. Шайкештештирүүнү түзмөктөн текшериңиз.
+kosync_pass	Сырсөз:
+kosync_rejected	Сервер ачкычты кабыл алган жок (HTTP %d). Жаңы ачкыч алыңыз.
+kosync_reveal	Кирүү маалыматын көрсөтүү
+kosync_server	Сервер:
+kosync_user	Колдонуучу аты: ybx
+last_error	Акыркы жүктөө катасы
+loading	Жүктөлүүдө
+min	 мүн
+msg_check	Көңүл буруңуз
+msg_ok	Даяр
+nav_activity	Статистика
+nav_library	Китепкана
+nav_search	Издөө
+no_books	Бул текчеде азырынча китеп жок
+no_description	Бул китептин сүрөттөмөсү жок.
+no_match	Китеп табылган жок
+no_match_body	Жазылышын текшериңиз же башка аталышты же авторду издеңиз.
+offline_body	Түзмөктүн жөндөөлөрүнөн Wi-Fi күйгүзүп, YBXке кайтыңыз. Жүктөлгөн китептер тармаксыз ачылат.
+offline_no	Жүктөлгөн эмес
+offline_retry	Кайра туташуу
+offline_sub	Тармаксыз жеткиликтүү
+offline_title	Wi-Fi тармагына туташыңыз
+offline_yes	Тармаксыз жеткиликтүү
+open_book	Китепти ачуу
+open_downloads	Жүктөлгөн китептер
+open_library	Китепкананы ачуу
+open_reason_invalid	түзмөк бул файл атын кабыл албайт; китепти «Бардык файлдар» бөлүмүнөн ачыңыз
+open_reason_not_found	файл эстутум картасында жок
+open_reason_not_supported	түзмөктө бул форматты ача турган колдонмо жок
+open_refused	файл ачылган жок: файл жок, формат колдоого алынбайт же карта жеткиликсиз болушу мүмкүн
+open_saved_as	%s деген ат менен сакталды
+open_unsupported_hint	Колдонмодон китеп ачуу үчүн жаңыраак микропрограмма керек. Файл сакталды. «Бардык файлдар» бөлүмүн ачып, китепти тандаңыз.
+open_unsupported_title	Китеп сакталды
+pair_approve	Кирүүнү телефондон ырастап, «Текшерүү» дегенди тандаңыз.
+pair_check	Текшерүү
+pair_code_expired	Мөөнөтү бүттү
+pair_denied	Коддун мөөнөтү бүттү же кирүү четке кагылды.
+pair_enter_code	жана бул кодду киргизиңиз
+pair_expired_body	Туташуу үчүн жаңы код алыңыз.
+pair_expired_title	Жаңы код керек
+pair_new_code	Жаңы код алуу
+pair_on_phone	Телефонуңуздан ачыңыз:
+pair_open	Телефонуңуздан my.ybx.app/pair дарегин ачыңыз.
+pair_pending	Кирүү ырастала элек. Телефондон ырастап, кайра текшериңиз.
+pair_slow	Азырынча эрте. Бир нече секунд күтүп, кайра текшериңиз.
+pair_title	YBXке туташуу
+paired_body	Китепканаңыз даяр
+position_sync_title	Окуу ордун шайкештештирүү
+provider	Кызмат
+read_now	Окуу
+reading_progress	Окуу жүрүшү
+ready	Окууга даяр
+ready_body	Китеп түзмөктө сакталды. Аны тармаксыз окусаңыз болот.
+received_kib	%d КБ алынды
+recorded	Ошол күнкү окуу убактысы
+remove_body	Китеп YBX китепканаңызда калат. Бул түзмөктөгү файл гана өчүрүлөт.
+remove_download	Жүктөлгөн китепти өчүрүү
+remove_q	Бул түзмөктөн өчүрүлсүнбү?
+removed	Китеп түзмөктөн өчүрүлдү.
+retry_reports	Отчётторду кайра жөнөтүү
+run_check	Сактагычты текшерүүнү баштоо
+saved_queue_full	Китеп сакталды, бирок жүктөө отчёту кезекке кошулган жок.
+saving_book	Китеп сакталууда…
+search_query	Аталышы же автору
+search_results	Издөө жыйынтыгы
+select_day	Күндү тандаңыз
+selected	Тандалды
+server	Сервер
+server_auto	Авто
+server_eu	Европа
+server_main	Негизги
+server_note	Уктаар алдында экранды жаңыртуу же шайкештештирүү күйгүзүлсө, ошол жөндөөнү өчүрүп, кайра күйгүзүңүз.
+server_pt	Португалия
+session_body	YBX сеансыңыз аяктады. Жүктөлгөн китептер жеткиликтүү бойдон калат.
+session_title	Кайра кириңиз
+sessions	Сеанстар
+settings	Жөндөөлөр
+settings_account	Каттоо эсеби
+settings_help	Жардам жана диагностика
+settings_kb_kk	Казакча баскычтоп
+settings_kb_kk_sub	Экран баскычтобуна казак тамгаларын кошот
+settings_keyboard	Баскычтоп
+settings_kosync	KOSync
+settings_language	Тил
+settings_reader_cp	Микропрограмма: CrossPoint
+settings_reader_stock	XTApp API 2.26
+settings_reading	Окуу ордун шайкештештирүү
+settings_sleep	Уйку экраны
+shelf_all	Бардык китептер
+shelf_device	Түзмөктө
+shelf_finished	Окулду
+shelf_label	Текче
+shelf_reading	Окуп жатам
+shelf_uploaded	Мен жүктөгөндөр
+shelf_want	Окугум келет
+signout	Чыгуу
+signout_body	Кирүү маалыматы ушул түзмөктөн гана өчүрүлөт. Башка түзмөктөр туташкан бойдон калат, жүктөлгөн китептер сакталат.
+signout_q	Бул түзмөктөгү эсептен чыгасызбы?
+sleep_bad_card	Сервер бул экранга туура келбеген сүрөт жиберди. Мурунку сүрөт калды.
+sleep_before	Уктаар алдында жаңыртуу
+sleep_busy	Сүрөттү жаңыртардан мурун бир аз күтүңүз.
+sleep_cache_failed	Сүрөткө сактагыч даярдалган жок.
+sleep_confirm_stock	Түзмөктөн ырастаңыз. Off wallpaper үчүн Default тандаңыз.
+sleep_hint_cp	Микропрограмманын уйку экранынын жөндөөлөрүнөн Custom же Cover + Custom тандаңыз.
+sleep_hint_stock	Түзмөктөн тандоону ырастаңыз. Off wallpaper жөндөөсү Default болушу керек.
+sleep_incomplete	Сүрөт толук келген жок. Мурунку сүрөт калды.
+sleep_need_card	Адегенде сүрөттү жаңыртыңыз.
+sleep_net_failed	Серверге туташкан жок (%s). Мурунку сүрөт калды.
+sleep_not_ours	Учурдагы уйку экраны YBXтики эмес.
+sleep_opts_cp	Заряд 20%дан жогору болсо, сакталган Wi-Fi тармагын колдонот. Quick Resume режиминде сүрөт жаңырбайт, учурдагысы калат.
+sleep_opts_stock	Licorice'теги сынамык функция: түзмөк уктап жатканда тармак керек. Жаңырбай калса, учурдагы сүрөт сакталат.
+sleep_preview	Алдын ала көрүү үчүн сүрөттү жаңыртыңыз
+sleep_refresh_card	Сүрөттү жаңыртуу
+sleep_refresh_failed	Сүрөт жаңыртылган жок (HTTP %d). Мурунку сүрөт калды.
+sleep_refresh_opts	Автоматтык жаңыртуу
+sleep_restore	Кадимки уйку экранын кайтаруу
+sleep_restore_failed	Кадимки уйку экраны кайтарылган жок.
+sleep_restore_requested	Кадимки уйку экранын кайтарууга сурам жөнөтүлдү.
+sleep_restored	Кадимки уйку экраны кайтарылды.
+sleep_save_failed	Сүрөт сакталган жок. Мурунку сүрөт калды.
+sleep_saved	Уйку экранынын сүрөтү жаңыртылды.
+sleep_select_failed	YBX уйку экраны коюлган жок.
+sleep_selected_cp	Тандалды. Микропрограмманын уйку экранынын жөндөөлөрүнөн Custom тандаңыз.
+sleep_setting_failed	Автоматтык жаңыртуу жөндөөсү сакталган жок.
+sleep_setting_saved	Автоматтык жаңыртуу жөндөөсү сакталды.
+sleep_too_big	Сүрөт өтө чоң. Мурунку сүрөт калды.
+sleep_use	YBX уйку экранын колдонуу
+sort_added	Кошулган күнү боюнча
+sort_author	Автору боюнча
+sort_label	Иреттөө
+sort_opds	Текчедеги иретте
+sort_progress	Окуу жүрүшү боюнча
+sort_title	Аталышы боюнча
+started	Башталышы
+storage_body	YBX чакан убактылуу файл түзүп, ага кошуп жазат, окуйт жана өчүрөт. Китептериңизге тийбейт.
+storage_check	Сактагычты текшерүү
+storage_failed	Сактагычты текшерүү ишке ашкан жок: 
+storage_ok	Түзүү, кошуп жазуу, окуу жана өчүрүү: ийгиликтүү
+storage_test	Жүктөө сактагычын текшерүү
+stores_body	Яндекс Китептер, WB Books жана ЛитРес YBX сайтында туташтырылат. Кодду телефон менен скандаңыз:
+stores_how	Туташтыруу жолу
+stores_refresh	Китепкананы жаңыртуу
+stores_steps	YBXке кирип, дүкөндү туташтырыңыз. Анан кайтып келип, китепкананы жаңыртыңыз.
+stores_title	Дүкөндөрдү туташтыруу
+support_title	Жардам жана диагностика
+sync_accepted	YBX окуу ордун кабыл алды. Яндекске өзүнчө жөнөтүлөт.
+sync_before_sleep	Уктаар алдында шайкештештирүү
+sync_done	Окуу орду шайкештештирилди.
+sync_downloads	Жүктөө отчётторун жөнөтүү
+sync_intro	YBXти ачканда окуу орду жөнөтүлөт. Жөнөтүлө электери кезекте калат.
+sync_needs_cp	Окууну шайкештештирүүгө CrossPoint микропрограммасы керек.
+sync_no_document	YBX үчүн жүктөлгөн файлды аныктоо мүмкүн болгон жок.
+sync_no_key	KOSync ачкычы жок же ал кабыл алынган жок. KOSync жөндөөлөрүн ачып, туташуу маалыматын алыңыз.
+sync_no_match	Китеп окулган, бирок арасында YBXтен алынганы жок. Жөнөтө турган нерсе жок.
+sync_no_reader_match	Акыркы окуу маалыматы YBXтен жүктөлгөн китептерге дал келбейт. Адегенде жүктөлгөн китепти системанын окуу колдонмосунан ачыңыз.
+sync_no_reading	Бул түзмөктө азырынча китеп окула элек.
+sync_none	Жөнөтө турган нерсе жок.
+sync_note	Окуу орду китепканага жетиши үчүн жүктөлгөн китептерди YBXтен ачыңыз. Уктаар алдында шайкештештирүүгө 20%дан ашык заряд керек.
+sync_now	Азыр шайкештештирүү
+sync_pending	Отчёт жөнөтүлө элек (HTTP %d). Кайра жөнөтүлөт.
+sync_pending_all	Айрым отчёттор дагы кезекте.
+sync_queue_error	Окуу ордунун кезеги бузулган. Отчёттор сакталды.
+sync_rate_limited	YBX сурамдарды сейрек жөнөтүүнү суранды. Отчёт кезекте калат.
+sync_reader_body	YBX китептеринин окуу ордун жөнөтөт. Мүнөттөрдү сервер эсептейт. Түзмөктөгү секунддар салыштыруу үчүн гана.
+sync_reader_days	Окулган: %s
+sync_reader_hour	%d саат %d мүн
+sync_reader_min	%d мүн
+sync_reader_none	Окуу маалыматы жазыла элек. Жүктөлгөн китепти ачып, бир аз окуңуз.
+sync_reader_queued	%s
+sync_reader_sent	Жөнөтүү кезегинде: %s
+sync_reader_streak	Катарынан: %s күн
+sync_reader_title	Бул түзмөктөгү окуу статистикасы
+sync_reader_today	Бүгүн: %s
+sync_reader_total	Жалпы: %s
+sync_reported	Жүктөө отчёту жөнөтүлдү. Кезекте калды: %d
+sync_save_failed	Шайкештештирүү жөндөөсү сакталган жок.
+sync_saved	Окууну шайкештештирүү жөндөөсү сакталды.
+sync_sd_error	Жөнөтүлдү, бирок эстутум картасы жаңырган жок. Кайра жөнөтүлөт.
+sync_stock_body	Licorice окуу сеанстары тууралуу YBXке билдирбейт. Булуттагы статистикаңызды көрө аласыз.
+sync_stock_title	Заводдук микропрограммада жеткиликсиз
+sync_track_failed	Окуу жүрүшүн каттоо күйгүзүлгөн жок. Эстутум картасын текшериңиз.
+sync_unmapped	YBX бул китепти тааныган жок. Ошондуктан отчёт кезектен алынды.
+technical	Техникалык маалымат
+try_again	Кайра аракет кылуу
+try_other	Башка текчени тандаңыз же китепти аталышы же автору боюнча издеңиз.
+unavailable	Чоо-жайы жок.
+upcoming	Алдыда
+update_available	YBX %s жеткиликтүү
+update_available_body	%s нускасы, %d КиБ. Жүктөлсүнбү?
+update_check	Жаңыртууну текшерүү
+update_check_failed	Жаңыртуу текшерилген жок
+update_checking	Жаңыртуу текшерилүүдө…
+update_close	Жаңыртуу терезесин жабуу
+update_download_failed	Жаңыртуу жүктөлгөн жок. Кайталаңыз.
+update_downloading	Жаңыртуу жүктөлүүдө… %d%%
+update_install	Орнотуу жолу
+update_later	Кийин
+update_none	Сизде акыркы нуска
+update_none_body	YBX XTApp жаңыртууну талап кылбайт.
+update_now	Жаңыртууну жүктөө
+update_ready_title	Жаңыртуу даяр
+update_saved	Топтом сакталды: %s
+update_saved_hint	Жаңыртууну орнотуу үчүн жүктөлгөн топтомду «Бардык файлдар» бөлүмүнөн ачыңыз.
+update_title	Жаңыртуу
+view_day	Күндү ачуу
+welcome_body	Текчелериңизди көрүү жана бул түзмөккө китеп жүктөө үчүн YBXке туташыңыз.
+welcome_title	Бардык китептериңиз бир китепканада

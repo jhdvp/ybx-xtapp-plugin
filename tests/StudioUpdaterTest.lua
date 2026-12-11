@@ -13,3 +13,15 @@ bytes=bytes:sub(1,127)..'z';assert(not U.verify(ctx,store,'update',128,sha),'sam
 bytes=expected;assert(not U.verify(ctx,store,'update',129,sha))
 store.read=function()return nil,'io_error'end;assert(not U.verify(ctx,store,'update',128,sha))
 print('PASS: firmware channel, version and URL constraints, persisted package SHA-256, corruption/truncation/read-error rejection')
+-- Only a fully validated manifest may assert that the installed version is current.
+do
+  local function outcome(current,d) local _,why=U.manifest(current,d);return why end
+  assert(outcome('1.7.1',doc)=='current' and outcome('1.8.0',doc)=='behind')
+  for k,bad in pairs{channel='preview',app='wrong',min_api='2.41',version='not-a-version',
+      url='/elsewhere',size=0,sha256='abcd'} do
+    local saved=doc[k];doc[k]=bad
+    assert(not outcome('1.7.1',doc),'invalid same-version manifest field '..k)
+    doc[k]=saved
+  end
+  assert(outcome('1.7.0',doc)=='newer')
+end

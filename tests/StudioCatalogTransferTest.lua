@@ -1,12 +1,13 @@
 -- Exercise the real app through host callbacks and ordinary touch actions.
-local function fixture(persisted)
+local function fixture(persisted,options)
+  options=options or {}
   local h={files=persisted or {},pending={},cancelled=0,time=0,objects={},serial=0,text={}}
   local function copy(v) if type(v)~='table' then return v end;local out={};for k,x in pairs(v)do out[k]=copy(x)end;return out end
   local function font(size)return {measure=function(_,s)return #s*size/2 end}end
   local store={read=function(_,n,o,l)local s=h.files[n];return s and l and s:sub((o or 0)+1,(o or 0)+l) or s end,
     size=function(_,n)return h.files[n] and #h.files[n]end,write=function(_,n,s)h.files[n]=s;return true end,
     remove=function(_,n)h.files[n]=nil;return true end,list=function()return {}end}
-  local ctx={state={lang='en',token='synthetic-token',event_owner=string.rep('a',32)},storage=store,files=store,
+  local ctx={state={lang=options.lang or 'en',token=options.unpaired and '' or 'synthetic-token',downloads=options.downloads,event_owner=string.rep('a',32)},storage=store,files=store,
     clock={millis=function()return h.time end,now=function()return {epoch_sec=0}end},
     fonts={small=font(20),medium=font(24),large=font(30)},budget={extend=function()end},
     package={image=function()return {width=88,height=88}end},set_tick=function()end,invalidate=function()end,save_state=function()end,
@@ -178,3 +179,80 @@ for index,mode in ipairs({'opds','added','title','author','progress'}) do
   if mode~='opds' then assert(screen.pending[1].opts.url:find('sort='..mode,1,true)) end
 end
 print('PASS: each OPDS order is selectable through the library filters')
+
+-- A native save may report success without placing the requested file at its target.
+-- Two unrelated EPUBs can have the same byte length; length is not book identity.
+local function marked_book(mark) return 'PK\3\4'..string.rep(mark,128) end
+local older,wanted=marked_book('A'),marked_book('B')
+for _,can_stream in ipairs({true,false}) do
+  local x=fixture()
+  x.files['Another.epub']=older
+  function x.ctx.files:list() return {{name='Another.epub',size=#older}} end
+  if can_stream then x.ctx.files.append=function(_,n,data) x.files[n]=(x.files[n] or '')..data;return true end end
+  x:tick();x:reply({items={{id='wanted',title='Wanted',author='B'}}})
+  x:tap(100,250);x:tap(100,730)
+  local req=assert(x.pending[1]);local target=req.opts.save.name
+  x:reply({}, {body='',saved=true,bytes=#wanted,headers={['content-length']=tostring(#wanted)}})
+  assert(#x.ctx.state.downloads==0 and x.files[target]~=older,'never register a different same-size book')
+  assert(x.files['Another.epub']==older,'leave existing books untouched')
+  if can_stream then
+    local retry=assert(x.pending[1],'retry requested book')
+    assert(retry.opts.url==req.opts.url and not retry.opts.save)
+    x:reply({}, {body=wanted,bytes=#wanted,headers={['content-length']=tostring(#wanted)}})
+    assert(#x.ctx.state.downloads==1 and x.ctx.state.downloads[1].id=='wanted' and x.files[target]==wanted)
+  else
+    assert(#x.pending==0 and not x.files[target] and not x.ctx.state.pending,'cannot identify or stream: stop cleanly')
+  end
+end
+-- If the one streaming retry cannot write either, its callback must not start
+-- a second native request or clear state owned by a newer request.
+local x=fixture()
+function x.ctx.files:append() return nil,'quota' end
+x:tick();x:reply({items={{id='wanted',title='Wanted',author='B'}}})
+x:tap(100,250);x:tap(100,730)
+local original=x.pending[1].opts.url
+x:reply({}, {body='',saved=true,bytes=#wanted,headers={['content-length']=tostring(#wanted)}})
+assert(x.pending[1] and x.pending[1].opts.url==original and not x.pending[1].opts.save)
+x:reply({}, {body=wanted,bytes=#wanted,headers={['content-length']=tostring(#wanted)}})
+assert(#x.pending==0 and #x.ctx.state.downloads==0 and not x.ctx.state.pending,'failed retry must finish without a third transfer')
+assert(x:contains('Try again'),'keep retry under user control')
+print('PASS: no unrelated same-size file adoption, exact-book streaming retry, clean no-stream failure')
+
+local function checked_metadata(change_author)
+  local x=fixture()
+  local id='metadata-only'
+  x:tick();x:reply({items={{id=id,title='Title',author='Old Author',description='Old blurb',percent=42}}})
+  x.env.on_leave();x.env.on_load(x.ctx);x:tick()
+  x:reply({items={{id=id,title='Title',author=change_author and 'New Author' or 'Old Author',description='New blurb',percent=42}}})
+  assert(x:contains(change_author and 'New Author' or 'Old Author'),'show current author without leaving the shelf')
+  x:tap(100,250)
+  assert(x:contains('New blurb'),'show current description upon opening the row')
+end
+checked_metadata(true);checked_metadata(false)
+print('PASS: title/progress unchanged; author-only and description-only updates visible in shelf/detail')
+
+-- Real Studio entry, pointer, keys and ticks; local-only data. The wire mock
+-- answers the public pairing/catalog endpoints, never a real account.
+do
+  local function step(h,k) h:draw();h.env.on_input(h.ctx,{type='key',key=k,phase='up'});h:draw() end
+  local function issuance(h) return h:reply({device_code='synthetic',user_code='SAMPLE42',expires_in=10,interval=5}) end
+  local function fresh()return fixture(nil,{unpaired=true})end
+  local e=fresh();e:tick();assert(#e.pending==1 and e.pending[1].opts.url:find('/auth/device',1,true))
+  e:tick(1000);assert(#e.pending==1,'idle should request one code')
+  issuance(e);assert(e:contains('SAMPLE42'))
+  e:tick(9999);e:draw();assert(e:contains('SAMPLE42'))
+  e:tick(1);e:draw();assert(not e:contains('SAMPLE42') and e:contains('Get a new code') and #e.pending==0)
+  e:tap(200,645);assert(#e.pending==1);issuance(e)
+  e:tap(200,726);assert(e.pending[1].opts.url:find('/auth/token',1,true))
+  e:tick(10001);e:reply({access_token='synthetic-fresh'})
+  assert(e.ctx.state.token=='synthetic-fresh' and #e.pending==1)
+  assert(e.pending[1].opts.url:find('/catalog/all',1,true))
+  e:reply({items={{id='one',title='A new book'}},warnings={}});assert(e:contains('A new book') and not e:contains('Connect YBX'))
+  local s=fresh();s:tap(430,36);s:tick();assert(#s.pending==0 and s:contains('Account'),'manual settings before first tick not interrupted')
+  local o=fixture(nil,{unpaired=true,downloads={{id='a',title='Offline book',file='book-1.epub'}}});o:tick();assert(#o.pending==0);o:tap(200,726);assert(o:contains('Offline book'))
+  local n=fixture(nil,{unpaired=true,lang='ru'});n.ctx.reader={summary=function()return {today_sec=600} end,books=function()return {}end}
+  n:tap(430,36);n:tap(120,263);assert(n:contains('Всего: —') and n:contains('Сегодня: 10 мин') and not n:contains('0 дн.'))
+  n.ctx.reader.summary=function()return {total_sec=0,streak_days=0,today_sec=0} end;n:draw()
+  assert(n:contains('Всего: 0 мин') and n:contains('Сегодня: 0 мин') and n:contains('0 дн.'))
+  print('PASS: primary pairing, non-interruption, expiry/renewal/late ACK, direct catalog, local offline and partial/true-zero RU stats')
+end

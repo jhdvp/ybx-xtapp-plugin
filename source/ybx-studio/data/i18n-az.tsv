@@ -1,0 +1,339 @@
+about_body	YBX üçün müstəqil tətbiq. YBX adı və nişanı YBX-ə məxsusdur. ybx.app
+about_book	Kitab haqqında
+about_title	Tətbiq haqqında
+account_books_stay	Endirilmiş kitablar bu cihazda qalır.
+account_connected	YBX-ə qoşulub
+account_disconnect	Cihazın bağlantısını kəs
+account_kept	Bu cihazda YBX ayarları sıfırlanmadı. Hesab dəyişməyib.
+account_manage	Kitab xidmətlərini və kitabxananızı my.ybx.app saytında idarə edin.
+account_not_connected	Qoşulmayıb
+account_signout	Bu cihazda hesabdan çıx
+active_time	Oxu müddəti
+activity_awards	Nailiyyətlər
+activity_books_year	%s: oxunan kitablar
+activity_calendar	Təqvim
+activity_goal	İllik hədəf
+activity_streak	Ardıcıl günlər
+activity_time	Oxu müddəti
+activity_today	Bu gün
+activity_try_later	Sonra yenidən cəhd edin. Endirilmiş kitabları oxuya bilərsiniz.
+activity_unavailable	Hələ oxu statistikası yoxdur
+activity_week	Bu həftə
+all_providers	Bütün xidmətlər
+apply_filters	Kitabları göstər
+award_title	Nailiyyət
+awards_hint	Burada qazandığınız və növbəti nailiyyətləri görəcəksiniz.
+awards_none	Hələ nailiyyət yoxdur
+back	Geri
+back_to_library	Kitabxanaya qayıt
+book_actions	Kitab əməliyyatları
+book_stats_title	Oxu statistikası
+busy_body	YBX-ə qoşulur
+busy_download	Endirilir
+busy_hint	Endirilmiş kitabları şəbəkəsiz də oxuya bilərsiniz.
+busy_title	Yenilənir
+calendar_hint	Nöqtə oxuduğunuz günləri göstərir
+calendar_no_date	Server bugünkü tarixi göndərmədi.
+calendar_retry	Statistikanı yenidən açıb bir də cəhd edin.
+calendar_title	Oxu günü
+calendar_unavailable	Təqvim əlçatan deyil
+cancel	Ləğv et
+cancelled	Ləğv edildi
+catalog_partial	Bəzi mənbələr cavab vermədi. Yenidən yoxlamaq üçün siyahını yeniləyin.
+catalog_tab_all	Hamısı
+catalog_tab_device	Cihazda
+catalog_title	Kitabxananız
+check_device_storage	Cihazın yaddaşını yoxla
+check_storage	Yaddaşı yoxla
+clippings_get	Sitat açarı al
+clippings_intro	KOSync ayrıca açarla sitat və qeydlərinizi YBX-ə göndərə bilər. Bunun üçün cihazdakı KOSync sitat sinxronizasiyasını dəstəkləməlidir.
+clippings_invalid	Server yararsız sitat açarı göndərdi.
+clippings_note	Onu KOSync ayarlarında oxu mövqeyi açarının yerinə daxil edin.
+clippings_revoke	Sitat açarını ləğv et
+clippings_revoked	Sitat açarı ləğv edildi.
+clippings_title	Sitatlar və qeydlər
+close_app	YBX-i bağla
+conn_help	Bağlantı problemləri
+connect	YBX-ə qoşul
+connect_first	Əvvəlcə YBX hesabınızı qoşun.
+connected	Qoşuldu
+continue_none	Yarımçıq kitab yoxdur
+continue_none_body	YBX kitabxananızdan bir kitab oxumağa başlayın. Kitab burada görünəcək.
+continue_reading	Oxumağa davam et
+data_sources	Məlumat: 
+day_note	Yalnız günün cəmi göstərilir, ayrı-ayrı seanslar yox.
+details_title	Endirmə təfərrüatları
+diagnostics_hint	Oxu vaxtı əlavə edilmir
+diagnostics_title	Oxu saniyələrini müqayisə et
+disconnect	Bağlantını kəs
+disconnect_body	Bu cihaz YBX-dən ayrılacaq. Yenidən qoşulmaq üçün yeni kod lazımdır. Endirilmiş kitablar qalacaq.
+disconnect_q	Bu cihazın bağlantısı kəsilsin?
+disconnected	Cihaz YBX-dən ayrıldı.
+download	Endir
+download_cancelled	Endirmə ləğv edildi.
+downloaded	Endirilib
+downloaded_kib	%d KB endirildi
+earned	Alınıb
+empty_offline	Cihazda hələ kitab yoxdur
+empty_offline_cta	Wi-Fi olmadan oxumaq üçün kitabxanadan kitab endirin.
+err_already	Kitab artıq endirilib. «Oxumaq» seçin.
+err_append	Cihazın proqram təminatı faylı hissə-hissə yaza bilmir.
+err_book_id	Kitabın ID-si yanlışdır.
+err_catalog	Server etibarsız kitab siyahısı göndərdi.
+err_create	Endirmə faylı yaradılmadı.
+err_download_timeout	Endirmə vaxtı bitdi. Yenidən cəhd edin.
+err_first	Əvvəlcə bu kitabı endirin.
+err_full	Endirmə siyahısı doludur (32 kitab). Əvvəlcə birini silin.
+err_http	Server xətası (HTTP %d): 
+err_https	Endirmə keçidi təhlükəsiz deyil. HTTPS tələb olunur.
+err_no_local	Bu kitab cihazda yoxdur.
+err_no_network	Şəbəkə yoxdur. Wi-Fi bağlantısını yoxlayın.
+err_no_response	Server cavab vermədi. Yenidən cəhd edin.
+err_no_slot	Endiriləcək fayl üçün boş ad tapılmadı.
+err_open	Kitabı açmaq olmadı: 
+err_rate	Sorğu çoxdur. Bir dəqiqə gözləyib yenidən cəhd edin.
+err_remove	Kitab faylı silinmədi.
+err_remove_meta	Oxu məlumatları silinmədi. Kitab saxlanıldı.
+err_removed	Bu cihaz YBX hesabından silinib. Ayarlar > Hesab bölməsində hesabdan çıxıb yenidən qoşulun.
+err_request	Sorğu göndərilmədi: 
+err_source	Bu mağaza hələ qoşulmayıb. Onu ybx.app saytında qoşun.
+err_timeout	Sorğunun vaxtı bitdi. Yenidən cəhd edin.
+err_too_big	Kitab cihazın 8 MB endirmə həddini aşır.
+err_too_big_32	Kitab 32 MB həddini aşır.
+err_unavailable	Kitabxana müvəqqəti əlçatan deyil. Sonra yenidən cəhd edin.
+err_wait	Bir az gözləyib yenidən cəhd edin.
+failed_body	Endirmə tamamlanmadı. Digər kitablarınız dəyişməyib.
+failed_title	Kitabı saxlamaq olmadı
+filter	Süzgəc
+find_book	Növbəti kitabınızı tapın
+find_book_body	Qoşulmuş bütün xidmətlərdə ada və ya müəllifə görə axtarın.
+finished	Oxunub
+goal_ahead	Plandan %s kitab irəlidə
+goal_behind	Plandan %s kitab geridə
+goal_on_track	Plana uyğundur
+hash_check	EPUB izi: 
+in_library	Kitabxananızda
+kb_abc	abc
+kb_backspace	Sil
+kb_more	123
+kb_ok	OK
+kb_shift	Böyük hərf
+kb_space	Boşluq
+kb_title	YBX-də axtar
+keep_book	Kitabı saxla
+keep_open	Endirmə bitənədək YBX-i açıq saxlayın.
+kosync_check	Açarı yoxla
+kosync_get	Quraşdırma məlumatlarını al
+kosync_hide	Giriş məlumatlarını gizlət
+kosync_hint	Oxu mövqeyini sinxronlaşdır
+kosync_https	Cihaz HTTPS-i dəstəkləyirsə: https://%s/api/v1/crosspoint/kosync
+kosync_intro	Ayrıca açar alın və onu bu cihazın KOSync ayarlarına əl ilə daxil edin.
+kosync_invalid	Server etibarsız açar göndərdi.
+kosync_ok	Server açarı qəbul etdi. Sinxronizasiyanı cihazda yoxlayın.
+kosync_pass	Şifrə:
+kosync_rejected	Server açarı qəbul etmədi (HTTP %d). Yeni açar alın.
+kosync_reveal	Giriş məlumatlarını göstər
+kosync_server	Server:
+kosync_user	İstifadəçi adı: ybx
+last_error	Son endirmə xətası
+loading	Yüklənir
+min	 dəq
+msg_check	Diqqət
+msg_ok	Hazır
+nav_activity	Statistika
+nav_library	Kitabxana
+nav_search	Axtarış
+no_books	Bu rəfdə hələ kitab yoxdur
+no_description	Kitabın təsviri yoxdur.
+no_match	Uyğun kitab tapılmadı
+no_match_body	Yazılışı yoxlayın, başqa ad və ya müəllif axtarın.
+offline_body	Cihazın ayarlarında Wi-Fi-ı açıb YBX-ə qayıdın. Endirilmiş kitablar şəbəkəsiz də açılır.
+offline_no	Endirilməyib
+offline_retry	Yenidən qoşul
+offline_sub	Oflayn oxumaq olar
+offline_title	Wi-Fi şəbəkəsinə qoşulun
+offline_yes	Oflayn oxumaq olar
+open_book	Kitabı aç
+open_downloads	Endirilmiş kitablar
+open_library	Kitabxananı aç
+open_reason_invalid	cihaz bu fayl adını qəbul etmir; faylı «All Files» bölməsindən açın
+open_reason_not_found	fayl artıq yaddaş kartında yoxdur
+open_reason_not_supported	cihazda bu formatı açan proqram yoxdur
+open_refused	cihaz faylı açmır: fayl tapılmaya, format dəstəklənməyə və ya kart əlçatmaz ola bilər
+open_saved_as	%s adı ilə saxlanıldı
+open_unsupported_hint	Bu sistemdə kitabı tətbiqdən açmaq olmur; daha yeni proqram təminatı lazımdır. Fayl cihazdadır: «All Files» bölməsində kitabı seçin.
+open_unsupported_title	Kitab saxlanıldı
+pair_approve	Telefonda girişi təsdiqləyin, sonra «Yoxla» seçin.
+pair_check	Yoxla
+pair_code_expired	Vaxtı bitib
+pair_denied	Kodun vaxtı bitib və ya giriş rədd edilib.
+pair_enter_code	və bu kodu daxil edin
+pair_expired_body	Qoşulmaq üçün yeni kod alın.
+pair_expired_title	Yeni kod lazımdır
+pair_new_code	Yeni kod al
+pair_on_phone	Telefonda bu ünvanı açın:
+pair_open	Telefonda my.ybx.app/pair səhifəsini açın.
+pair_pending	Hələ təsdiqlənməyib. Telefonda təsdiqləyib yenidən yoxlayın.
+pair_slow	Hələ tezdir. Bir neçə saniyə gözləyib yenidən yoxlayın.
+pair_title	YBX-ə qoşul
+paired_body	Kitabxananız hazırdır
+position_sync_title	Oxu mövqeyinin sinxronizasiyası
+provider	Xidmət
+read_now	Oxumaq
+reading_progress	Oxu gedişi
+ready	Oxumağa hazırdır
+ready_body	Kitab cihazda saxlanılıb. Onu şəbəkəsiz də oxuya bilərsiniz.
+received_kib	%d KB alındı
+recorded	Seçilmiş gündə oxu müddəti
+remove_body	Kitab YBX kitabxananızda qalır. Yalnız bu cihazdakı fayl silinir.
+remove_download	Endirilmiş nüsxəni sil
+remove_q	Bu cihazdan silinsin?
+removed	Kitab cihazdan silindi.
+retry_reports	Hesabatları yenidən göndər
+run_check	Yaddaşı yoxla
+saved_queue_full	Kitab saxlanıldı, amma endirmə hesabatı növbəyə əlavə edilmədi.
+saving_book	Kitab saxlanılır…
+search_query	Ad və ya müəllif
+search_results	Axtarış nəticələri
+select_day	Günü seç
+selected	Seçilib
+server	Server
+server_auto	Avto
+server_eu	Avropa
+server_main	Əsas
+server_note	Yuxudan əvvəl yeniləmə və ya sinxronizasiya aktivdirsə, söndürüb yenidən aktiv edin.
+server_pt	Portuqaliya
+session_body	YBX seansınız bitdi. Endirilmiş kitablar hələ də əlçatandır.
+session_title	Hesaba yenidən daxil olun
+sessions	Seanslar
+settings	Ayarlar
+settings_account	Hesab
+settings_help	Kömək və diaqnostika
+settings_kb_kk	Qazax klaviatura düzümü
+settings_kb_kk_sub	Ekran klaviaturasına qazax hərflərini əlavə edir
+settings_keyboard	Klaviatura
+settings_kosync	KOSync
+settings_language	Dil
+settings_reader_cp	Cihazın proqram təminatı: CrossPoint
+settings_reader_stock	XTApp API 2.26
+settings_reading	Oxu mövqeyinin sinxronizasiyası
+settings_sleep	Yuxu ekranı
+shelf_all	Bütün kitablar
+shelf_device	Cihazda
+shelf_finished	Oxunub
+shelf_label	Rəf
+shelf_reading	Oxuyuram
+shelf_uploaded	Yüklədiyim kitablar
+shelf_want	Oxumaq istəyirəm
+signout	Hesabdan çıx
+signout_body	Bu cihazda hesabdan çıxacaqsınız. Digər cihazlar qoşulu qalacaq, endirilmiş kitablar silinməyəcək.
+signout_q	Bu cihazda hesabdan çıxılsın?
+sleep_bad_card	Serverin göndərdiyi şəkil bu ekrana uyğun deyil. Əvvəlki şəkil qaldı.
+sleep_before	Yuxudan əvvəl yenilə
+sleep_busy	Şəkli yeniləməzdən əvvəl bir az gözləyin.
+sleep_cache_failed	Şəkil üçün yaddaş hazırlana bilmədi.
+sleep_confirm_stock	Cihazda təsdiqləyin. «Off wallpaper» ayarı «Default» olmalıdır.
+sleep_hint_cp	Cihazın yuxu ayarlarında «Custom» və ya «Cover + Custom» seçin.
+sleep_hint_stock	Seçimi cihazda təsdiqləyin. «Off wallpaper» üçün «Default» seçin.
+sleep_incomplete	Şəkil tam endirilmədi. Əvvəlki şəkil qaldı.
+sleep_need_card	Əvvəlcə şəkli yeniləyin.
+sleep_net_failed	Serverlə əlaqə qurulmadı (%s). Əvvəlki şəkil qaldı.
+sleep_not_ours	Hazırkı yuxu ekranı YBX-ə aid deyil.
+sleep_opts_cp	Batareya 20 faizdən çox olduqda saxlanmış Wi-Fi şəbəkəsi işlədilir. Quick Resume yeniləməni ötürür və hazırkı şəkil qalır.
+sleep_opts_stock	Licorice-də sınaq funksiyasıdır: yuxu zamanı şəbəkə lazımdır. Alınmasa, hazırkı şəkil qalır.
+sleep_preview	Önbaxış üçün yeniləyin
+sleep_refresh_card	Şəkli yenilə
+sleep_refresh_failed	Şəkil yenilənmədi (HTTP %d). Əvvəlki şəkil qaldı.
+sleep_refresh_opts	Avtomatik yeniləmə
+sleep_restore	Adi yuxu ekranını qaytar
+sleep_restore_failed	Adi yuxu ekranını qaytarmaq olmadı.
+sleep_restore_requested	Adi yuxu ekranının bərpası istənildi.
+sleep_restored	Adi yuxu ekranı bərpa edildi.
+sleep_save_failed	Şəkil saxlanılmadı. Əvvəlki şəkil qaldı.
+sleep_saved	Yuxu ekranının şəkli yeniləndi.
+sleep_select_failed	YBX yuxu ekranını təyin etmək olmadı.
+sleep_selected_cp	Seçildi. Cihazın yuxu ayarlarında «Custom» seçin.
+sleep_setting_failed	Avtomatik yeniləmə ayarı saxlanılmadı.
+sleep_setting_saved	Avtomatik yeniləmə ayarı saxlanıldı.
+sleep_too_big	Şəkil çox böyükdür. Əvvəlki şəkil qaldı.
+sleep_use	YBX yuxu ekranını seç
+sort_added	Əlavə edilmə tarixi
+sort_author	Müəllifə görə
+sort_label	Sıralama
+sort_opds	OPDS rəfinin sırası
+sort_progress	Oxu gedişinə görə
+sort_title	Ada görə
+started	Başlanğıc
+storage_body	YBX kiçik müvəqqəti fayl yaradır, ona yazı əlavə edir, oxuyur və silir. Kitablarınıza toxunulmur.
+storage_check	Yaddaş yoxlaması
+storage_failed	Yaddaş yoxlaması uğursuz oldu: 
+storage_ok	Yaratma, əlavə etmə, oxuma və silmə: OK
+storage_test	Endirmə yaddaşını yoxla
+stores_body	Yandex Books, WB Books və LitRes YBX saytında qoşulur. Kodu telefonla skan edin:
+stores_how	Necə qoşulmalı
+stores_refresh	Kitabxananı yenilə
+stores_steps	YBX-ə daxil olun, mağaza qoşun, sonra qayıdıb kitabxananı yeniləyin.
+stores_title	Mağazaları qoş
+support_title	Kömək və diaqnostika
+sync_accepted	YBX oxu mövqeyini qəbul etdi. Yandex-ə çatdırılma ayrıdır.
+sync_before_sleep	Yuxudan əvvəl sinxronlaşdır
+sync_done	Oxu gedişi sinxronlaşdırıldı.
+sync_downloads	Endirmə hesabatlarını göndər
+sync_intro	YBX açılanda oxu gedişi göndərilir. Göndərilməyən məlumatlar növbədə qalır.
+sync_needs_cp	Oxu sinxronizasiyası üçün CrossPoint proqram təminatı lazımdır.
+sync_no_document	Endirilmiş faylı YBX üçün müəyyənləşdirmək olmadı.
+sync_no_key	KOSync açarı yoxdur və ya rədd edilib. KOSync ayarlarını açıb qoşulma məlumatlarını alın.
+sync_no_match	Oxuduğunuz kitabların heç biri YBX-dən deyil. Göndəriləcək məlumat yoxdur.
+sync_no_reader_match	Son oxu məlumatlarında YBX-dən endirilmiş kitab yoxdur. Əvvəlcə belə bir kitabı cihazın oxu proqramında açın.
+sync_no_reading	Bu cihazda hələ heç nə oxunmayıb.
+sync_none	Göndəriləcək məlumat yoxdur.
+sync_note	Oxu gedişinin kitabxanaya çatması üçün endirdiyiniz kitabları YBX-dən açın. Yuxudan əvvəl sinxronizasiya üçün batareya 20 faizdən çox olmalıdır.
+sync_now	İndi sinxronlaşdır
+sync_pending	Hesabat hələ göndərilməyib (HTTP %d). Yenidən göndəriləcək.
+sync_pending_all	Bəzi hesabatlar hələ növbədədir.
+sync_queue_error	Oxu gedişi növbəsi zədələnib. Hesabatlar saxlanılıb.
+sync_rate_limited	YBX sorğuları seyrəltməyi istədi. Hesabat növbədə qalır.
+sync_reader_body	YBX kitablarının oxu mövqeyi göndərilir. Dəqiqələri server hesablayır. Cihazın saniyələri yalnız müqayisə üçündür.
+sync_reader_days	Oxunub: %s
+sync_reader_hour	%d saat %d dəq
+sync_reader_min	%d dəq
+sync_reader_none	Hələ oxu qeydə alınmayıb. Endirilmiş kitabı açıb bir az oxuyun.
+sync_reader_queued	%s
+sync_reader_sent	Göndərilmə növbəsindəki hesabatlar: %s
+sync_reader_streak	Ardıcıl: %s gün
+sync_reader_title	Cihazdakı oxu statistikası
+sync_reader_today	Bu gün: %s
+sync_reader_total	Cəmi: %s
+sync_reported	Endirmə hesabatı göndərildi. Növbədə: %d
+sync_save_failed	Sinxronizasiya ayarı saxlanılmadı.
+sync_saved	Oxu sinxronizasiyası ayarı saxlanıldı.
+sync_sd_error	Göndərildi, amma yaddaş kartına yazılmadı. Yenidən göndəriləcək.
+sync_stock_body	Licorice oxu seanslarını YBX-ə bildirmir. Buluddakı statistikanı yenə də görə bilərsiniz.
+sync_stock_title	Standart proqram təminatında əlçatan deyil
+sync_track_failed	Oxu gedişinin izlənməsi aktiv edilmədi. Yaddaş kartını yoxlayın.
+sync_unmapped	YBX bu kitabı tanımadı (unmapped). Hesabat silindi.
+technical	Texniki məlumatlar
+try_again	Yenidən cəhd et
+try_other	Başqa rəf seçin və ya ada, yaxud müəllifə görə axtarın.
+unavailable	Ətraflı məlumat yoxdur.
+upcoming	Növbədəkilər
+update_available	YBX %s mövcuddur
+update_available_body	Versiya %s, %d KiB. Endirilsin?
+update_check	Yeniləmələri yoxla
+update_check_failed	Yeniləmələri yoxlamaq olmadı
+update_checking	Yeniləmələr yoxlanılır…
+update_close	Bağla
+update_download_failed	Yeniləmə endirilmədi. Yenidən cəhd edin.
+update_downloading	Yeniləmə endirilir… %d%%
+update_install	Necə quraşdırmalı
+update_later	Sonra
+update_none	Ən son versiya sizdədir
+update_none_body	YBX XTApp ən son versiyadadır.
+update_now	Yeniləməni endir
+update_ready_title	Yeniləmə hazırdır
+update_saved	Paket saxlanıldı: %s
+update_saved_hint	Yeniləməni quraşdırmaq üçün endirilmiş paketi «All Files» bölməsində açın.
+update_title	Yeniləmə
+view_day	Günü aç
+welcome_body	Rəflərinizi görmək və bu cihaza kitab endirmək üçün YBX-ə qoşulun.
+welcome_title	Bütün kitablarınız bir kitabxanada

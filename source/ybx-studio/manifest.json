@@ -6,7 +6,7 @@
     "ru": "YBX",
     "zh": "YBX 书库"
   },
-  "version": "1.7.2",
+  "version": "1.7.3",
   "author": "Community port",
   "description": "Browse your YBX library, download EPUB books and view cloud reading statistics.",
   "entry": "index.lua",
@@ -27,5 +27,57 @@
   "lockscreen": {
     "entry": "lockscreen.lua",
     "interval_sec": 60
-  }
+  },
+  "data_files": [
+    {
+      "name": "i18n-uk.tsv",
+      "format": "tsv",
+      "max_bytes": 28672
+    },
+    {
+      "name": "i18n-be.tsv",
+      "format": "tsv",
+      "max_bytes": 24576
+    },
+    {
+      "name": "i18n-uz.tsv",
+      "format": "tsv",
+      "max_bytes": 16384
+    },
+    {
+      "name": "i18n-ky.tsv",
+      "format": "tsv",
+      "max_bytes": 24576
+    },
+    {
+      "name": "i18n-tg.tsv",
+      "format": "tsv",
+      "max_bytes": 28672
+    },
+    {
+      "name": "i18n-hy.tsv",
+      "format": "tsv",
+      "max_bytes": 28672
+    },
+    {
+      "name": "i18n-ka.tsv",
+      "format": "tsv",
+      "max_bytes": 36864
+    },
+    {
+      "name": "i18n-az.tsv",
+      "format": "tsv",
+      "max_bytes": 20480
+    },
+    {
+      "name": "i18n-tk.tsv",
+      "format": "tsv",
+      "max_bytes": 16384
+    },
+    {
+      "name": "i18n-ro.tsv",
+      "format": "tsv",
+      "max_bytes": 20480
+    }
+  ]
 }

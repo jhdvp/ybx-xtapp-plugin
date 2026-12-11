@@ -90,13 +90,13 @@ end)()
 -- each use exactly one host.
 local HOSTS={main='https://my.ybx.app',eu='https://emy.ybx.app',pt='https://pmy.ybx.app'}
 local API_PATH='/api/v1/crosspoint'
-local VERSION = '1.7.2'
+local VERSION = '1.7.3'
 local APP_VERSION = VERSION -- the app follows the CrossPoint plugin version
 local c, message, buttons, busy = nil, '', {}, false
 
 -- UI languages and the in-app keyboard. The stock reader has no Russian or
 -- Kazakh keyboard, so Cyrillic search needs a keyboard drawn by the app.
-local LANGS={{'en','English'},{'ru','Русский'},{'kk','Қазақша'}}
+local LANGS={{'en','English'},{'ru','Русский'},{'kk','Қазақша'},{"uk","Українська"},{"be","Беларуская"},{"uz","Oʻzbekcha"},{"ky","Кыргызча"},{"tg","Тоҷикӣ"},{"hy","Հայերեն"},{"ka","ქართული"},{"az","Azərbaycanca"},{"tk","Türkmençe"},{"ro","Română"}}
 -- Columns: English, Russian, Kazakh. Written for this app's screens, not word for
 -- word: Russian follows the wording of Russian e-reader and book-store apps,
 -- Kazakh uses everyday Kazakh UI vocabulary. Brand names stay as they are.
@@ -129,13 +129,13 @@ local STR={
  pair_on_phone={'On your phone, open','Откройте на телефоне','Телефоныңызда ашыңыз'},
  pair_enter_code={'and enter this code','и введите код','және мына кодты енгізіңіз'},
  pair_check={'Check','Проверить','Тексеру'},
- pair_approve={'Confirm the sign-in on your phone, then tap Check.','Подтвердите вход на телефоне и нажмите «Проверить».','Телефонда кіруді растап, «Тексеру» түймесін басыңыз.'},
+ pair_approve={"Confirm on your phone, then select Check.","Подтвердите вход на телефоне и выберите «Проверить».","Телефонда кіруді растап, «Тексеру» тармағын таңдаңыз."},
  pair_open={'Open my.ybx.app/pair on your phone.','Откройте my.ybx.app/pair на телефоне.','Телефоныңызда my.ybx.app/pair ашыңыз.'},
  pair_pending={'Not confirmed yet. Confirm on your phone and check again.','Вход ещё не подтверждён. Подтвердите его на телефоне и проверьте снова.','Кіру әлі расталмады. Телефонда растап, қайта тексеріңіз.'},
  pair_slow={'Too early. Wait a few seconds and check again.','Слишком рано. Подождите несколько секунд и проверьте снова.','Тым ерте. Бірнеше секунд күтіп, қайта тексеріңіз.'},
  pair_denied={'The code has expired or the sign-in was declined.','Код истёк или вход отклонён.','Кодтың мерзімі өтті немесе кіру қабылданбады.'},
  pair_code_expired={'Expired','Истёк','Мерзімі өтті'},
- pair_expired_title={'This code has expired','Срок действия кода истёк','Кодтың мерзімі өтті'},
+ pair_expired_title={"A new code is needed","Нужен новый код","Жаңа код қажет"},
  pair_expired_body={'Get a new code to connect.','Получите новый код, чтобы подключиться.','Қосылу үшін жаңа код алыңыз.'},
  pair_new_code={'Get a new code','Получить новый код','Жаңа код алу'},
  session_title={'Sign in again','Войдите снова','Қайта кіріңіз'},
@@ -156,6 +156,7 @@ local STR={
  sort_title={'By title','По названию','Атауы бойынша'},
  shelf_reading={'Reading','Читаю','Оқып жүрмін'}, shelf_all={'All books','Все книги','Барлық кітап'},
  shelf_device={'On device','На устройстве','Құрылғыда'}, shelf_want={'Want to read','Хочу прочитать','Оқығым келеді'},
+ catalog_tab_all={'All books','Все книги','Барлығы'}, catalog_tab_device={'On device','На ридере','Құрылғыда'},
  shelf_finished={'Finished','Прочитано','Оқылған'}, shelf_uploaded={'My uploads','Мои загрузки','Менің файлдарым'},
  shelf_label={'Shelf','Полка','Сөре'}, provider={'Service','Сервис','Сервис'},
  all_providers={'All services','Все сервисы','Барлық сервис'},
@@ -185,7 +186,7 @@ local STR={
  removed={'Book removed from this device.','Книга удалена с устройства.','Кітап құрылғыдан өшірілді.'},
  downloaded={'Downloaded','Скачано','Жүктелді'},
  ready={'Ready to read','Можно читать','Оқуға дайын'},
- ready_body={'The book is saved on this reader. Reading progress will sync later.','Книга сохранена на устройстве. Прогресс чтения синхронизируется позже.','Кітап құрылғыға сақталды. Оқу барысы кейін синхрондалады.'},
+ ready_body={"The book is saved on this reader. You can read it offline.","Книга сохранена на устройстве. Её можно читать без сети.","Кітап құрылғыға сақталды. Оны желісіз оқуға болады."},
  back_to_library={'Back to library','К библиотеке','Кітапханаға оралу'},
  failed_title={'Could not save this book','Не удалось сохранить книгу','Кітапты сақтау мүмкін болмады'},
  failed_body={'The download did not finish. Your other books are unchanged.','Скачивание прервалось. Остальные книги не затронуты.','Жүктеу аяқталмады. Басқа кітаптарыңыз орнында.'},
@@ -196,6 +197,7 @@ local STR={
  settings_account={'Account','Аккаунт','Аккаунт'},
  settings_sleep={'Sleep screen','Экран сна','Ұйқы экраны'},
  settings_reading={'Position sync','Синхронизация позиции','Оқу орнын синхрондау'},
+ position_sync_title={'Position sync','Синхронизация','Оқуды синхрондау'},
  settings_kosync={'KOSync','KOSync','KOSync'},
  settings_help={'Help & diagnostics','Помощь и диагностика','Анықтама'},
  settings_language={'Language','Язык','Тіл'},
@@ -285,7 +287,7 @@ local STR={
  sync_reader_title={'Reading statistics from this reader','Статистика чтения с этого устройства','Осы құрылғыдағы оқу статистикасы'},
 sync_accepted={'YBX accepted the position. Yandex delivery is separate.','YBX принял позицию. Доставка в Яндекс — отдельно.','YBX позицияны қабылдады. Яндекске жеткізу — бөлек.'},
 sync_unmapped={'YBX does not know this book (unmapped), so the report was dropped.','YBX не знает эту книгу (unmapped), отчёт удалён.','YBX бұл кітапты білмейді (unmapped), есеп жойылды.'},
-sync_no_key={'No KOSync key yet. It is issued automatically on the next sync.','Ключ KOSync ещё не получен. Он выдаётся автоматически при следующей синхронизации.','KOSync кілті әзірге жоқ. Ол келесі синхрондау кезінде автоматты түрде беріледі.'},
+sync_no_key={"The KOSync key is missing or was rejected. Open KOSync settings and get the setup details.","Ключ KOSync отсутствует или отклонён. Откройте настройки KOSync и получите данные подключения.","KOSync кілті жоқ немесе қабылданбады. KOSync баптауларын ашып, қосылу деректерін алыңыз."},
 sync_rate_limited={'YBX asked to slow down. The report stays queued.','YBX просит снизить частоту. Отчёт останется в очереди.','YBX жиілікті азайтуды сұрайды. Есеп кезекте қалады.'},
 hash_check={'EPUB fingerprint: ','Хеш EPUB: ','EPUB хеші: '},
 diagnostics_title={'Compare reading seconds','Сравнивать секунды чтения','Оқу секундтарын салыстыру'},
@@ -294,14 +296,16 @@ sync_no_reader_match={'No recent reading data matches a YBX download yet. Open a
 sync_no_document={'The downloaded file could not be identified for YBX.','Не удалось опознать скачанный файл для YBX.','Жүктелген файлды YBX үшін тану мүмкін болмады.'},
 sync_no_reading={'Nothing has been read on this device yet.','На этом устройстве ещё ничего не прочитано.','Бұл құрылғыда әзірге ештеңе оқылмаған.'},
 sync_no_match={'Books were read, but none of them is from YBX, so there is nothing to send.','Чтение есть, но ни одна книга не из YBX — отправлять нечего.','Оқу бар, бірақ ешқайсысы YBX кітабы емес — жіберетін ештеңе жоқ.'},
-sync_reader_body={'Sends YBX book positions. The server estimates minutes; device seconds are separate comparison diagnostics.','Отправляет позицию книг YBX. Минуты считает сервер; секунды устройства — отдельная диагностика для сравнения.','YBX кітаптарының оқу орнын жібереді. Минуттарды сервер есептейді; құрылғы секундтары салыстыруға арналған.'},
+sync_reader_body={'Sends YBX book positions. The server counts minutes. Device seconds are for comparison only.','Отправляет позиции книг YBX. Минуты считает сервер. Секунды ридера нужны только для сравнения.','YBX кітаптарының оқу орнын жібереді. Минуттарды сервер санайды. Құрылғы секундтары тек салыстыруға арналған.'},
 sync_reader_none={'No reading recorded yet. Open a downloaded book and read a little.','Пока ничего не прочитано. Откройте скачанную книгу и почитайте немного.','Әзірге ештеңе оқылмады. Жүктелген кітапты ашып, сәл оқыңыз.'},
+sync_reader_total={'Total: %s','Всего: %s','Барлығы: %s'},
+sync_reader_today={'Today: %s','Сегодня: %s','Бүгін: %s'},
 sync_reader_days={'Read %s','Прочитано %s','Оқылды %s'},
 sync_reader_streak={'Streak: %s d','Серия: %s дн.','Серия: %s күн'},
 sync_reader_min={'%d min','%d мин','%d мин'},
 sync_reader_hour={'%d h %d min','%d ч %d мин','%d сағ %d мин'},
 sync_reader_queued={'%s','%s','%s'},
-sync_reader_sent={'Progress queued: %s','В очереди на отправку: %s','Жіберу кезегі: %s'},
+sync_reader_sent={"Reports queued: %s","В очереди на отправку: %s","Жіберу кезегіндегі есептер: %s"},
 sync_pending_all={'Some reports are still queued.','Часть отчётов ещё в очереди.','Кейбір есептер әлі кезекте.'},
 sync_done={'Reading progress synced.','Прогресс чтения синхронизирован.','Оқу барысы синхрондалды.'},
  sync_reported={'Download reported. Still queued: %d','Отчёт о скачивании отправлен. В очереди: %d','Жүктеу есебі жіберілді. Кезекте: %d'},
@@ -332,16 +336,16 @@ sync_done={'Reading progress synced.','Прогресс чтения синхр�
  update_none_body={'YBX XTApp is up to date.','YBX XTApp обновлён.','YBX XTApp жаңартылған.'},
  update_check_failed={'Could not check for updates','Не удалось проверить обновление','Жаңартуды тексеру мүмкін болмады'},
  update_available={'YBX %s is available','Доступна YBX %s','YBX %s қолжетімді'},
- update_available_body={'Version %s, %d KB. Update?','Версия %s, %d КБ. Обновить?','Нұсқа %s, %d КБ. Жаңарту керек пе?'},
- update_now={'Update','Обновить','Жаңарту'},
+ update_available_body={"Version %s, %d KiB. Download it?","Версия %s, %d КиБ. Скачать?","%s нұсқасы, %d КиБ. Жүктейсіз бе?"},
+ update_now={"Download update","Скачать обновление","Жаңартуды жүктеу"},
  update_later={'Later','Позже','Кейінірек'},
  update_downloading={'Downloading update… %d%%','Скачиваем обновление… %d%%','Жаңарту жүктелуде… %d%%'},
  update_download_failed={'Could not download the update. Try again.','Не удалось скачать обновление, попробуйте ещё раз.','Жаңартуды жүктеу мүмкін болмады, қайталап көріңіз.'},
  update_title={'Update','Обновление','Жаңарту'},
  update_ready_title={'Update ready','Обновление готово','Жаңарту дайын'},
  update_saved={'Package saved: %s','Пакет сохранён: %s','Пакет сақталды: %s'},
- update_saved_hint={'Open All Files and install it — books and settings stay.','Откройте All Files и установите его — книги и настройки сохранятся.','All Files ашып орнатыңыз — кітаптар мен параметрлер сақталады.'},
- update_install={'Install saved update','Установить обновление','Сақталған жаңартуды орнату'},
+ update_saved_hint={"Open the saved package in All Files to install it.","Чтобы установить обновление, откройте скачанный пакет в разделе «Все файлы».","Орнату үшін жүктелген пакетті «Барлық файлдар» бөлімінен ашыңыз."},
+ update_install={"How to install","Как установить","Орнату жолы"},
  update_close={'Close update','Закрыть','Жабу'},
  last_error={'Last download error','Последняя ошибка скачивания','Соңғы жүктеу қатесі'},
  storage_check={'Storage check','Проверка памяти','Жадты тексеру'},
@@ -369,7 +373,7 @@ sync_done={'Reading progress synced.','Прогресс чтения синхр�
  err_too_big_32={'This book is larger than the 32 MB limit.','Книга больше допустимых 32 МБ.','Кітап рұқсат етілген 32 МБ-тан үлкен.'},
  err_no_slot={'No free file name for the download.','Нет свободного имени файла для скачивания.','Жүктеу үшін бос файл атауы жоқ.'},
  err_full={'The download list is full (32 books). Remove a book first.','Список скачанных заполнен (32 книги). Сначала удалите книгу.','Жүктелгендер тізімі толы (32 кітап). Алдымен бір кітапты өшіріңіз.'},
- err_already={'Already downloaded. Tap Read.','Уже скачана. Нажмите «Читать».','Жүктеліп қойған. «Оқу» түймесін басыңыз.'},
+ err_already={"Already downloaded. Select Read.","Уже скачано. Выберите «Читать».","Кітап жүктелген. «Оқу» тармағын таңдаңыз."},
  err_first={'Download this book first.','Сначала скачайте книгу.','Алдымен кітапты жүктеп алыңыз.'},
  err_open={'Could not open the book: ','Не удалось открыть книгу: ','Кітапты ашу мүмкін болмады: '},
  open_refused={'the reader refuses this file: it may be missing, the format may have no reader, or the card may be unavailable','ридер отклоняет этот файл: его нет, формат не читается или карта недоступна','ридер бұл файлды қабылдамайды: ол жоқ, пішім оқылмайды немесе карта қолжетімсіз'},
@@ -447,11 +451,62 @@ local STORES={{'yandex',{'Yandex','Яндекс','Яндекс'}},{'wb',{'WB','W
 
 local lang='en'
 local lang_at=1
-local function lang_code() return LANGS[lang_at][1] end
+-- Glossaries are immutable packaged data, not cached Lua modules. Only the
+-- currently selected table remains reachable; a failed change preserves it.
+LANGS.save_error={en="Could not change language. The previous setting was kept.",ru="Не удалось сменить язык. Сохранена прежняя настройка.",kk="Тілді өзгерту мүмкін болмады. Алдыңғы баптау сақталды.",uk="Не вдалося змінити мову. Попередні налаштування збережено.",be="Не ўдалося змяніць мову. Папярэдняя налада захавана.",uz="Tilni oʻzgartirib boʻlmadi. Avvalgi sozlama saqlandi.",ky="Тилди өзгөртүү мүмкүн болгон жок. Мурунку жөндөө сакталды.",tg="Забон иваз нашуд. Танзими пешина нигоҳ дошта шуд.",hy="Լեզուն փոխել չհաջողվեց։ Նախորդ կարգավորումը պահպանվել է։",ka="ენის შეცვლა ვერ მოხერხდა. წინა პარამეტრი შენარჩუნებულია.",az="Dili dəyişmək alınmadı. Əvvəlki parametr saxlanıldı.",tk="Dil üýtgedilmedi. Öňki sazlama saklandy.",ro="Limba nu a putut fi schimbată. Setarea anterioară a fost păstrată."}
+function LANGS.resolve(code)
+  if type(code)~='string' or #code>40 then return nil end
+  local value=code:lower():gsub('_','-')
+  local part=value:match('^(%a%a)$') or value:match('^(%a%a)%-[%w%-]+$')
+  if part=='ua' then part='uk' end
+  for i,l in ipairs(LANGS) do if l[1]==part then return i end end
+  return nil
+end
+-- O(one small data file) per explicit change. Never execute resource text;
+-- keep previous selection until the full signed resource is read and validated.
+function LANGS.read(ctx,tag)
+  local name='i18n-'..tag..'.tsv';local size=ctx.package:size(name)
+  if type(size)~='number' or size<=0 or size>49152 then return nil end
+  -- Each committed TSV line fits the SDK's default 512-byte read_line limit.
+  local reader=ctx.package:open_text(name)
+  if not reader then return nil end
+  local ok,dict=pcall(function()
+    local t={};local count,bytes=0,0
+    while true do
+      local line,err=reader:read_line()
+      if line==nil then if err~=nil then return nil end;break end
+      if type(line)~='string' or #line>512 or not utf8.len(line) then return nil end
+      local k,v=line:match('^([%l%d_]+)\t([^\t\r\n]+)$')
+      if not k or not STR[k] or t[k] then return nil end
+      t[k]=v;count=count+1;bytes=bytes+#line+1
+      if count>339 or bytes>size then return nil end
+    end
+    if count==339 and bytes==size then return t end
+    return nil
+  end)
+  local closed=pcall(function() reader:close() end)
+  return ok and closed and dict or nil
+end
+function LANGS.choose(index,save)
+  local tag=LANGS[index][1]
+  local bundle
+  if index>3 then
+    local ok,mod=pcall(LANGS.read,c,tag)
+    if not ok or not mod then return false end
+    bundle=mod
+  end
+  if save then
+    local previous=c.state.lang;c.state.lang=tag
+    local ok,result=pcall(function() return c:save_state() end)
+    if not ok or result~=true then c.state.lang=previous;return false end
+  end
+  lang_at=index;lang=tag;LANGS.pack=bundle
+  return true
+end
 local kb_open
 local function T(key,...)
   local e=STR[key]
-  local v=e and e[lang_at] or key
+  local v=(LANGS.pack and LANGS.pack[key]) or (e and (e[lang_at] or e[2] or e[1])) or '—'
   if select('#',...)>0 then return string.format(v,...) end
   return v
 end
@@ -572,11 +627,13 @@ end
 function F.month_name(ym)
   local y,m=tostring(ym or ''):match('^(%d%d%d%d)%-(%d%d)$');m=tonumber(m)
   if not m or m<1 or m>12 then return tostring(ym or '') end
+  if LANGS.pack then return (require('app.locale_formats')[lang].month[m]:gsub('{y}',y)) end
   return MONTHS[lang_at][m]..' '..y
 end
 function F.day_name(ymd)
   local y,m,d=tostring(ymd or ''):match('^(%d%d%d%d)%-(%d%d)%-(%d%d)$');m=tonumber(m);d=tonumber(d)
   if not m or m<1 or m>12 then return tostring(ymd or '') end
+  if LANGS.pack then return (require('app.locale_formats')[lang].day[m]:gsub('{d}',tostring(d)):gsub('{y}',y)) end
   if lang_at==2 then return d..' '..MONTHS_OF[m]..' '..y end
   if lang_at==3 then return y..' жылғы '..d..' '..MONTHS_KK_OF[m] end
   return MONTHS[1][m]..' '..d..', '..y
@@ -584,6 +641,7 @@ end
 -- "3 книги" / "5 книг"; Kazakh and English need no plural forms here.
 function F.books_count(n)
   n=math.floor(n)
+  if LANGS.pack then return tostring(n) end -- extra locales own the complete goal sentence, including its unit.
   if lang_at==2 then
     local m10,m100=n%10,n%100
     local w=(m10==1 and m100~=11) and 'книгу' or (m10>=2 and m10<=4 and (m100<10 or m100>=20)) and 'книги' or 'книг'
@@ -596,6 +654,7 @@ function F.duration(n)
   if not n then return '—' end
   n=math.floor(n)
   local h,m=n//60,n%60
+  if LANGS.pack then return h==0 and T('sync_reader_min',m) or T('sync_reader_hour',h,m) end
   local hu=({' h',' ч',' сағ'})[lang_at];local mu=({' min',' мин',' мин'})[lang_at]
   if h==0 then return m..mu end
   return h..hu..(m>0 and (' '..m..mu) or '')
@@ -610,9 +669,9 @@ function F.iso_date(sec)
 end
 function F.source_name(src)
   if src=='ybx_reader' or src=='reader' then return 'YBX' end
-  local p=PROVIDERS[src];return p and p[lang_at] or src
+  local p=PROVIDERS[src];return p and (p[lang_at] or p[1]) or src
 end
-function F.provider_name(id) local p=PROVIDERS[id];return p and p[lang_at] or nil end
+function F.provider_name(id) local p=PROVIDERS[id];return p and (p[lang_at] or p[1]) or nil end
 -- Cyrillic upper case, since string.upper only folds ASCII here.
 local CASE={['а']='А',['б']='Б',['в']='В',['г']='Г',['д']='Д',['е']='Е',['ё']='Ё',['ж']='Ж',['з']='З',['и']='И',['й']='Й',['к']='К',['л']='Л',['м']='М',['н']='Н',['о']='О',['п']='П',['р']='Р',['с']='С',['т']='Т',['у']='У',['ф']='Ф',['х']='Х',['ц']='Ц',['ч']='Ч',['ш']='Ш',['щ']='Щ',['ъ']='Ъ',['ы']='Ы',['ь']='Ь',['э']='Э',['ю']='Ю',['я']='Я',['ә']='Ә',['і']='І',['ң']='Ң',['ғ']='Ғ',['ү']='Ү',['ұ']='Ұ',['қ']='Қ',['ө']='Ө',['һ']='Һ'}
 -- Keyboard layouts. Russian is always available, Kazakh is optional (settings).
@@ -626,6 +685,24 @@ local KB_ROWS={
 KB_ROWS.kk=KB_ROWS.ru
 local KB_EXTRA={kk={'ә','і','ң','ғ','ү','ұ','қ','ө','һ'}}
 local KB_NAMES={en={'EN','English'},ru={'РУ','Русский'},kk={'ҚА','Қазақша'}}
+-- Keep Latin/Cyrillic access and expose the selected locale's search alphabet.
+-- These are YBX's on-screen keys; no claim about the firmware keyboard.
+do
+  local base={uk='ru',be='ru',ky='ru',tg='ru',uz='en',az='en',tk='en',ro='en'}
+  local extras={uk='іїєґ’',be='іў’',ky='ңөү',tg='ғӣқӯҳҷ',uz="ʻʼ'",az='çğıöşüə',tk='äçňöşüýž',ro='ăâîșț'}
+  local function chars(str)
+    local result={};for _,n in utf8.codes(str) do result[#result+1]=utf8.char(n) end;return result
+  end
+  for code,which in pairs(base) do KB_ROWS[code]=KB_ROWS[which];KB_EXTRA[code]=chars(extras[code]) end
+  -- Georgian and Armenian use native letters rather than transliteration.
+  for code,parts in pairs({hy={'աբգդեզէըթժ','իլխծկհձղճմ','յնշոչպջռսվ','տրցւփքօֆև'},ka={'აბგდევზთი','კლმნოპჟრს','ტუფქღყშჩ','ცძწჭხჯჰ'}}) do
+    KB_EXTRA[code]=chars(parts[1]);KB_ROWS[code]={chars(parts[2]),chars(parts[3]),chars(parts[4])}
+  end
+  for i=4,#LANGS do local l=LANGS[i];KB_NAMES[l[1]]={l[1]:upper(),l[2]} end
+  local pairs_lower=chars('їєґўӣқӯҷğışçüöəäňýžăâîșțաբգդեզէըթժիլխծկհձղճմյնշոչպջռսվտրցւփքօֆ')
+  local pairs_upper=chars('ЇЄҐЎӢҚӮҶĞIŞÇÜÖƏÄŇÝŽĂÂÎȘȚԱԲԳԴԵԶԷԸԹԺԻԼԽԾԿՀՁՂՃՄՅՆՇՈՉՊՋՌՍՎՏՐՑՒՓՔՕՖ')
+  for i,ch in ipairs(pairs_lower) do CASE[ch]=pairs_upper[i] end;CASE['և']='ԵՎ';CASE['ҳ']='Ҳ'
+end
 
 local token, pairing, items, page, shelf, query, sort = '', nil, {}, 1, 'reading', '', 'opds'
 local selected, selected_index, view = nil, 1, 'home'
@@ -743,10 +820,15 @@ local function clean_items(raw)
   end
   return list
 end
-local function items_signature(list)
-  local parts={}
-  for _,item in ipairs(list or {}) do parts[#parts+1]=item.id..'\1'..(item.title or '')..'\1'..tostring(item.percent) end
-  return table.concat(parts,'\2')
+local function same_items(a,b)
+  a=a or {};b=b or {}
+  if #a~=#b then return false end
+  for i,item in ipairs(a) do
+    local other=b[i]
+    if item.id~=other.id or item.title~=other.title or item.percent~=other.percent
+        or item.author~=other.author or item.description~=other.description then return false end
+  end
+  return true
 end
 local function cache_save()
   pcall(function()
@@ -779,24 +861,61 @@ local function cache_put(key,list)
   while #cache.order>10 do cache.pages[table.remove(cache.order,1)]=nil end
   cache_save()
 end
-local function save_token(value)
-  if value~=token then
-    local cleared,saved=pcall(function() return c.storage:write('ybx-stock-sleep.json','') end)
-    if not cleared or not saved then say('account_kept');return false end
-    if type(rawget(c,'crosspoint_sleep_refresh'))=='function' then
-      local ok,cleared=pcall(rawget(c,'crosspoint_sleep_refresh'),nil)
-      if not ok or not cleared then say('account_kept');return false end
+-- A pending disconnect is a local barrier, not proof that the server revoked access.
+-- Never use, display, or persist the old session as active again.
+function F.revoke_notice(phase)
+  local copy=require('app.revoke_copy')
+  local s=(phase or c.state.revoke_state)=='confirmed' and copy.confirmed or copy.unknown
+  local msg=s[lang] or s.en
+  if ui.revoke_bg_failed then msg=msg..' '..(copy.background[lang] or copy.background.en) end
+  return msg
+end
+-- Treat each configured producer independently. A broken stock SD write must
+-- never prevent a best-effort stop of either native job (and vice versa).
+function F.revoke_stop_jobs()
+  local ok,saved=pcall(function() return c.storage:write('ybx-stock-sleep.json','') end)
+  local done=(ok and saved==true)
+  for _,name in ipairs{'crosspoint_sleep_refresh','crosspoint_reader_upload'} do
+    local fn=rawget(c,name)
+    if type(fn)=='function' then
+      local called,stopped=pcall(fn,nil)
+      if not called or stopped~=true then done=false end
     end
-    if type(rawget(c,'crosspoint_reader_upload'))=='function' then
-      local ok,cleared=pcall(rawget(c,'crosspoint_reader_upload'),nil)
-      if not ok or not cleared then say('account_kept');return false end
-    end
+  end
+  ui.revoke_bg_failed=not done
+  return done
+end
+function F.revoke_view()
+  ui.auto_pair=false;ui.auto_library=false;auto_reader_sync=false;view='revoke_cleanup';redraw('')
+end
+-- A session boundary invalidates both a pending background check and any
+-- native offer dialog already shown (which need not reply until much later).
+-- This tag contains no credential and is never persisted.
+function F.update_session_reset()
+  ui.update_session={};ui.update_req=nil;ui.update_result=nil;ui.update_retry_after=nil
+end
+local function save_token(value,cleanup)
+  if c.state.revoke_state and not cleanup then F.revoke_view();return false end
+  if value~=token or cleanup then
+    if not cleanup then
+      local cleared,saved=pcall(function() return c.storage:write('ybx-stock-sleep.json','') end)
+      if not cleared or not saved then say('account_kept');return false end
+      if type(rawget(c,'crosspoint_sleep_refresh'))=='function' then
+        local ok,cleared=pcall(rawget(c,'crosspoint_sleep_refresh'),nil)
+        if not ok or not cleared then say('account_kept');return false end
+      end
+      if type(rawget(c,'crosspoint_reader_upload'))=='function' then
+        local ok,cleared=pcall(rawget(c,'crosspoint_reader_upload'),nil)
+        if not ok or not cleared then say('account_kept');return false end
+      end
+    end -- a revoke cleanup has already attempted and verified all producer stops
+    F.update_session_reset()
     events={};c.state.event_owner=event_id()
     F.diagnostics_cancel();ui.diagnostics_collect=true
     c.state.kosync_key=nil;c.state.sync_status=nil;c.state.links=nil;c.state.doc_hashes=nil
   end
   ui.credentials=nil;ui.reveal=false;ui.data={};ui.loaded=false;ui.library_cache=nil;ui.auto_library=false;items={}
-  if value~=token then cache_clear() end
+  if value~=token or cleanup then cache_clear() end
   token=value; c.state.token=value; c:save_state()
   if reader_supported() then pcall(function() c.storage:write('reader-owner.txt',token~='' and c.state.event_owner or '') end) end
   return true
@@ -826,11 +945,13 @@ local function request(path, body, auth, done, headers, on_data, save, timeout, 
           received=true
           local ok_chunk=pcall(on_data,net_ctx or c,resp.body)
           if not ok_chunk then end
+          -- The consumer can cancel or replace this request after a write failure.
+          if generation~=request_id then return end
         end
         local status=type(resp)=='table' and tonumber(resp.status) or 0
         local host=host_of(url)
         -- Unreachable host: move on to the next one (Auto mode, nothing received yet).
-        if status<=0 and host and hops<#F.auto_order-1 and not received and not save and server_mode()=='auto' then
+        if path~='/auth/revoke' and status<=0 and host and hops<#F.auto_order-1 and not received and not save and server_mode()=='auto' then
           request_started=now();send(F.next_host(host)..url:sub(#host+1),hops+1);return
         end
         busy=false; active=nil
@@ -1004,7 +1125,7 @@ local function dur(seconds)
   if minutes>=60 then return T('sync_reader_hour',math.floor(minutes/60),minutes%60) end
   return T('sync_reader_min',minutes)
 end
-local function sync_reader_events(silent)
+local function sync_reader_events(silent,confirmed)
   if token=='' then say('connect_first');return end
   -- Without the CrossPoint firmware the progress comes from ctx.reader instead of
   -- the firmware event queue; both end up in the same /events request.
@@ -1098,14 +1219,14 @@ local function sync_reader_events(silent)
             return c.storage:write(filename,raw:sub(next_offset))
           end)
           if not removed or not result then say('sync_sd_error');return end
-          sync_reader_events()
+          sync_reader_events(false,true)
         end)
         return
       end
       offset=next_offset
   end
   if #raw>0 then pcall(function() c.storage:write(filename,'') end) end
-  say('sync_done')
+  if not silent then say(confirmed and 'msg_ok' or 'sync_none') end
 end
 local function refresh_sleep_card()
   if token=='' then say('connect_first');return end
@@ -1143,7 +1264,13 @@ local function refresh_sleep_card()
     say(saved and 'sleep_saved' or 'sleep_save_failed')
   end)
 end
+function F.drop_pair()
+  pairing=nil
+  if pair_qr then pcall(function() pair_qr:release() end);pair_qr=nil end
+end
 local function pair()
+  if c.state.revoke_state then F.revoke_view();return end
+  ui.auto_pair=false
   request('/auth/device',{client_id='crosspoint'},false,function(resp,status)
     local data=decode(resp)
     if status<200 or status>=300 or type(data.device_code)~='string' or type(data.user_code)~='string' then failure(resp,status); return end
@@ -1160,17 +1287,19 @@ end
 local catalog
 local function poll()
   if not pairing then return end
-  if now()>=pairing.expires then pairing=nil; view='pair_expired'; redraw(''); return end
+  if now()>=pairing.expires then F.drop_pair(); view='pair_expired'; redraw(''); return end
   if now()<pairing.next_poll then say('pair_slow'); return end
   pairing.next_poll=now()+pairing.interval*1000
   request('/auth/token',{grant_type='urn:ietf:params:oauth:grant-type:device_code',device_code=pairing.code},false,function(resp,status)
     local data=decode(resp)
     if status>=200 and status<300 and type(data.access_token)=='string' and #data.access_token>0 and #data.access_token<=4096 then
-      if not save_token(data.access_token) then return end;pairing=nil;view='paired';redraw('');return
+      if not save_token(data.access_token) then return end
+      F.drop_pair();ui.tab='Library';query='';shelf='reading';page=1
+      view='catalog';redraw('');catalog();return
     end
     if data.error=='authorization_pending' then say('pair_pending')
     elseif data.error=='slow_down' then pairing.interval=pairing.interval+5; pairing.next_poll=now()+pairing.interval*1000; say('pair_slow')
-    elseif data.error=='expired_token' or data.error=='access_denied' then pairing=nil; view='pair_expired'; say('pair_denied')
+    elseif data.error=='expired_token' or data.error=='access_denied' then F.drop_pair(); view='pair_expired'; say('pair_denied')
     else failure(resp,status) end
   end)
 end
@@ -1216,10 +1345,10 @@ local function revalidate_page(sh,pg)
       if view=='catalog' and query=='' and shelf==sh and page==pg and page_key(sh,pg)==key then ui.catalog_partial=true;redraw('') end
       return
     end
-    local before=items_signature(cache.pages[key])
+    local changed=not same_items(cache.pages[key],list)
     cache_put(key,list)
     if view=='catalog' and query=='' and shelf==sh and page==pg and page_key(sh,pg)==key
-        and message=='' and (ui.catalog_partial or items_signature(list)~=before) then show_page(list) end
+        and message=='' and (ui.catalog_partial or changed) then show_page(list) end
   end)
 end
 catalog=function(force)
@@ -1327,35 +1456,6 @@ local function storage_error(ok,result,reason)
   end
   return 'Storage: '..short_utf8(reason or 'append returned no success',110)
 end
--- Stock saves into the app sandbox but the visible name can differ from the one
--- requested. Copy a same-size entry to the expected name so the reader still
--- gets the book, and return the listing for the failure details either way.
-local function adopt_saved(target,total,storage,append)
-  if not (storage and append) then return nil end
-  local ok,entries=pcall(function() return book_store:list() end)
-  if not ok or type(entries)~='table' then return nil end
-  local names={}
-  for _,entry in ipairs(entries) do
-    if type(entry)=='table' and type(entry.name)=='string' then
-      names[#names+1]=entry.name
-      local looks_ours=entry.name:sub(-5)=='.epub' or entry.name:sub(-9)=='~xtapp.dl'
-      if looks_ours and entry.name~=target and total and entry.size==total then
-        local copied=pcall(function()
-          assert(book_store:write(target,''))
-          local offset=0
-          while offset<entry.size do
-            local chunk=book_store:read(entry.name,offset,math.min(65536,entry.size-offset))
-            assert(type(chunk)=='string' and #chunk>0)
-            assert(append(storage,target,chunk))
-            offset=offset+#chunk
-          end
-        end)
-        if copied then return entry.name,names end
-      end
-    end
-  end
-  return nil,names
-end
 local function download()
   ui.download_error=nil
   local storage,append=append_service()
@@ -1383,7 +1483,7 @@ local function download()
   download_file=filename
   download_native=native_save
   tick_rate(true)
-  local tried_native=false
+  local tried_native=native_save -- count the initial native attempt before falling back
   local tried_stream=false
   local item={id=selected.id,title=short_utf8(selected.title,64),author=short_utf8(selected.author,64),file=filename}
   local function fetch(url,auth,hops)
@@ -1414,15 +1514,9 @@ local function download()
           if ok and type(size)=='number' then download_bytes=size;download_prefix=type(prefix)=='string' and prefix:sub(1,4) or '' end
         end
         probe()
-        local listing
         if download_bytes<4 or download_prefix~='PK\3\4' then
-          local adopted,names=adopt_saved(filename,tonumber(header(resp,'content-length')),storage,append)
-          if adopted then probe() end
-          listing=names
-        end
-        if download_bytes<4 or download_prefix~='PK\3\4' then
-          -- The save reported success but nothing readable appeared: report the
-          -- firmware byte count and the app sandbox listing instead of a blank HTTP 200.
+          -- A different EPUB of the same size is not evidence of this transfer.
+          -- Retry the requested book through the bounded stream, or fail closed.
           if not tried_stream and append then
             tried_stream=true;native_save=false;download_native=false
             pcall(function() book_store:remove(filename) end)
@@ -1432,9 +1526,7 @@ local function download()
           local saved=tonumber(resp.saved) or (resp.saved==true and tonumber(header(resp,'content-length'))) or nil
           local seen=(probed==nil and 'file missing' or ('app sees '..download_bytes..' B'))
             ..(saved and (', firmware saved '..saved..' B') or '')
-          local files=type(listing)=='table' and #listing>0
-            and (', files: '..table.concat(listing,', ',1,math.min(#listing,6))) or ', files: none'
-          clear_partial();ui.download_error='Download failed (HTTP '..status..'; '..seen..(reason and (', '..reason) or '')..files..').'
+          clear_partial();ui.download_error='Download failed (HTTP '..status..'; '..seen..(reason and (', '..reason) or '')..').'
           view='download_error';redraw('');return
         end
         if download_bytes>32*1024*1024 then write_error=T('err_too_big_32') end
@@ -1545,7 +1637,9 @@ function F.parse_days(days)
   local map={}
   for i,day in ipairs(type(days)=='table' and days or {}) do
     if i>31 then break end
-    if type(day)=='table' and type(day.date)=='string' and day.date:match('^%d%d%d%d%-%d%d%-%d%d$') then map[day.date]={minutes=scalar(day.minutes)} end
+    if type(day)=='table' and type(day.date)=='string' and day.date:match('^%d%d%d%d%-%d%d%-%d%d$') then
+      map[day.date]={minutes=scalar(day.minutes),observed=day.observed~=false}
+    end
   end
   return map
 end
@@ -1620,11 +1714,51 @@ local function book_stats(book)
     ui.book_detail=detail;view='book_stats';redraw('')
   end)
 end
+-- At most one explicit remote request. Before it goes out, commit a quarantine
+-- with no active session credential. If power or storage fails at any later
+-- boundary, a freshly started app still cannot resume the old signed-in UI.
+-- Do not replay an uncertain remote operation from the local cleanup button.
+function F.revoke_commit()
+  local ok,saved=pcall(function() return c:save_state() end)
+  return ok and saved==true
+end
+function F.revoke_cleanup(acknowledge_unknown,jobs_already_stopped)
+  local phase=c.state.revoke_state
+  if not phase then return end
+  if not jobs_already_stopped and not F.revoke_stop_jobs() then F.revoke_view();return end
+  -- Remote status is still unknown: retain the durable warning after startup,
+  -- on network failure or a non-authoritative response. Only an explicit local
+  -- acknowledgement may dismiss it (and never resends a server request).
+  if phase~='confirmed' and acknowledge_unknown~=true then F.revoke_view();return end
+  local ok,cleared=pcall(save_token,'',true)
+  if not ok or not cleared then F.revoke_view();return end
+  c.state.revoke_state=nil
+  if not F.revoke_commit() then c.state.revoke_state=phase;F.revoke_view();return end
+  view='welcome';ui.auto_pair=false
+  if phase=='confirmed' then say('disconnected') else redraw(F.revoke_notice('pending')) end
+end
 local function revoke()
-  request('/auth/revoke','',true,function(resp,status)
-    if status<200 or status>=300 then failure(resp,status);return end
-    if not save_token('') then return end;view='home';say('disconnected')
-  end)
+  if c.state.revoke_state then F.revoke_view();return end
+  if busy or token=='' then return end
+  if now()<retry_at then say('err_wait');return end
+  local prior=token
+  c.state.token='';c.state.revoke_state='pending'
+  if not F.revoke_commit() then
+    c.state.token=prior;c.state.revoke_state=nil;say('account_kept');return
+  end
+  F.update_session_reset()
+  token='';quiet_cancel();F.diagnostics_cancel()
+  ui.credentials=nil;ui.reveal=false;ui.clip_key=nil;ui.clip_url=nil;ui.data={};ui.book_details=nil;ui.book_detail=nil
+  ui.loaded=false;ui.library_cache=nil;ui.auto_library=false;items={};events={}
+  F.revoke_stop_jobs();F.revoke_view()
+  -- The only use of the volatile previous credential is this explicit request.
+  -- No local-only retry sends it and no new credential is requested here.
+  request('/auth/revoke','',false,function(_,status)
+    -- The deployed endpoint commits and returns 204. In particular 202 is not
+    -- evidence that revocation finished, even though it is a 2xx response.
+    if status==204 then c.state.revoke_state='confirmed';F.revoke_commit() end
+    F.revoke_cleanup(false)
+  end,{Authorization='Bearer '..prior})
 end
 local function kosync()
   request('/auth/kosync-key','',true,function(resp,status)
@@ -1706,22 +1840,54 @@ local function selftest()
   end)
   ui.notice=ok and T('storage_ok') or T('storage_failed')..short_utf8(err,160);view='storage';redraw('')
 end
-local function font_px(ctx,px,sample)
-  local font=ctx.fonts.size and ctx.fonts:size(px,sample)
-  if font and font.px then return font end
-  return px>=28 and ctx.fonts.large or ctx.fonts.medium
-end
-local FONT_PX={large=30,medium=24,small=20}
-local function pick(font)
-  return font_px(c,FONT_PX[font] or FONT_PX.small) or c.fonts.large
+-- §07: the short sample selects a face compatible with this script. An
+-- unavailable face must fall back to stock named fonts without hiding content.
+-- Repertoire of locale messages + national keys, each under the 256-byte API cap.
+LANGS.sample={
+  en=" %&'()+,-./012368:;>?ABCDEFGHIKLMNOPQRSTUVWXYabcdefghijklmnopqrstuvwxyz…",
+  ru=" %()+,-./012368:?ABCDEFHIKLOPQRSTUWXYabcdefhiklmnoprstuvwxy«»АБВГДЕЗИКЛМНОПРСТУФХЦЧЭЯабвгдежзийклмнопрстуфхцчшщыьэюяё—…→",
+  kk=" %()+,-./012368:?ABCDEFHIKLOPQRSTUWXYabcdefhiklmnoprstuvwxy«»ІАБДЕЖЗКЛМНОПРСТФШЯабвгдежзийклмнопрстуфхцшыэяіғҚқңүҰұӘәӨө—…→",
+  uk=" %()+,-./012368:;?ABCDEFHIKLOPQRSTUWXYabcdefhiklmnoprstuvwxy«»ЄІЇАБВГДЕЗКЛМНОПРСТУФХЦЧШЩЯабвгдежзийклмнопрстуфхцчшщьюяєіїҐґ’…→−",
+  be=" %()+,-./012368:;?ABCDEFHIKLOPQRSTUWXYabcdefhiklmnoprstuvwxy«»ІЎАБВГДЕЗКЛМНПРСТУФХЦЧШЭЯабвгдежзйклмнопрстуфхцчшыьэюяёіў’…→−",
+  uz=" %'()+,-./012368:;>?ABCDEFHIJKLMNOPQRSTUWXYabcdefghijklmnopqrstuvwxyz«»ʻʼ’…−",
+  ky=" %'()+,-./012368:;?ABCDEFHIKLOPQRSTUWXYabcdefhiklmnoprstuvwxy«»АБДЕЖЗИКЛМНОПРСТУФЦЧШЭЯабвгдежзийклмнопрстуфхцчшыэюяёҢңҮүӨө…→−",
+  tg=" %()+,-./012368:;?ABCDEFHIKLOPQRSTUWXYabcdefhiklmnoprstuvwxy«»АБВГДЗИКЛМНОПРСТФХЧШЭЯабвгдежзийклмнопрстуфхчшъэяёҒғҚқҲҳҶҷӢӣӮӯ…→−",
+  hy=" %()+,-./012368:ABCDEFHIKLOPQRSTUWXYabcdefhiklmnoprstuvwxy«»КЛРЯгдеикнстԱԲԳԴԵԶԷԸԹԺԻԼԽԾԿՀՁՂՃՄՅՆՇՈՉՊՋՌՍՎՏՐՑՒՓՔՕՖ՝՞աբգդեզէըթժիլխծկհձղճմյնշոչպջռսվտրցւփքօֆև։․…",
+  ka=" %()+,-./012368:>?ABCDEFHIKLOPQRSTUWXYabcdefhiklmnoprstuvwxyКЛРЯгдеикнстაბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ“„…",
+  az=" %()+,-./012368:;>?ABCDEFGHIKLMNOPQRSTUVWXYabcdefghiklmnopqrstuvwxyz«»ÇÖÜçöüĞğİıŞşƏə…−",
+  tk=" %()+,-./012368:;>?ABCDEFGHIJKLMNOPQRSTUWXYZabcdefghijklmnoprstuvwxyz«»ÄÇÖÜÝäçöüýŇňŞşŽž…−",
+  ro=" %()+,-./012368:;>?ABCDEFGHIKLMNOPQRSTUVWXYZabcdefghijklmnoprstuvwxyzÂÎâîĂăȘșȚț”„…−",
+}
+local FONT_PX={large=30,medium=24,small=20,compact=20}
+local function pick(font,s)
+  local sample=LANGS.sample[LANGS.preview or lang] or 'Aa'
+  -- Exonyms on the language picker and titles may use a different script.
+  -- UTF-8 literal ranges cannot be tested with Lua's byte-oriented patterns.
+  if type(s)=='string' and (s:find('[\212-\214]') or s:find('\225[\130-\131]')) then
+    for _,cp in utf8.codes(s) do
+      if cp>=0x0531 and cp<=0x058F then sample=LANGS.sample.hy;break
+      elseif cp>=0x10A0 and cp<=0x10FF then sample=LANGS.sample.ka;break end
+    end
+  end
+  local ctx=c;local px=FONT_PX[font] or FONT_PX.small
+  -- Same handle for layout and paint. At most four styles × the app's fixed
+  -- script samples; never retain untrusted book titles or a previous session.
+  local key=(font or 'small')..sample
+  local cached=LANGS.fonts[key];if cached then return cached end
+  local chosen=ctx.fonts.size and ctx.fonts:size(px,sample)
+  if not chosen or not chosen.px then
+    chosen=font=='compact' and (ctx.fonts.small or ctx.fonts.medium or ctx.fonts.large)
+      or (px>=28 and ctx.fonts.large or ctx.fonts.medium)
+  end
+  LANGS.fonts[key]=chosen;return chosen
 end
 local function text(g,x,y,s,font)
-  g:text(math.floor(x),math.floor(y),tostring(s or ''),{font=pick(font)})
+  s=tostring(s or '');g:text(math.floor(x),math.floor(y),s,{font=pick(font,s)})
 end
 local width
 local function rtext(g,right,y,s,font) text(g,right-width(s,font),y,s,font) end
 width=function(s,font)
-  local f=pick(font)
+  local f=pick(font,s)
   local ok,w=pcall(function() return f:measure(s) end)
   return ok and type(w)=='number' and w or (utf8.len(s) or #s)*12
 end
@@ -1844,6 +2010,7 @@ local enter_sleep
 local STORES_URL='https://ybx.app'
 function F.drop_stores_qr() if ui.stores_qr then pcall(function() ui.stores_qr:release() end);ui.stores_qr=nil end end
 local function go(name,msg)
+  if name=='about' then ui.update_show_ready=F.update_has_file() end
   if view=='stores' and name~='stores' then F.drop_stores_qr() end
   if view=='sleep' and name~='sleep' then
     if ui.sleep_picture then pcall(function() ui.sleep_picture:release() end);ui.sleep_picture=nil end
@@ -1869,7 +2036,7 @@ local function back()
   end
   if view=='kosync' then ui.credentials=nil;ui.reveal=false end
   if view=='clippings' then ui.clip_key=nil;ui.clip_url=nil;ui.reveal=false end
-  local parent={offline='support',settings='catalog',account='settings',disconnect='account',forget='account',sleep='settings',sleep_options='sleep',reader_sleep='settings',kosync='settings',support='settings',storage='support',about='support',activity='catalog',reading_list='activity',book_stats='reading_list',clippings='kosync',calendar='activity',day='calendar',awards='activity',award='awards',search='catalog',filters='catalog',sort='filters',provider='filters',pair='welcome',pair_expired='welcome',expired='welcome',delete='detail',book_actions='detail',download_ready='detail',download_error='detail',error_details='download_error',open_unsupported='detail',update='about',update_ready='about'}
+  local parent={offline='support',settings='catalog',language='settings',account='settings',disconnect='account',forget='account',sleep='settings',sleep_options='sleep',reader_sleep='settings',kosync='settings',support='settings',storage='support',about='support',activity='catalog',reading_list='activity',book_stats='reading_list',clippings='kosync',calendar='activity',day='calendar',awards='activity',award='awards',search='catalog',filters='catalog',sort='filters',provider='filters',pair='welcome',pair_expired='welcome',expired='welcome',delete='detail',book_actions='detail',download_ready='detail',download_error='detail',error_details='download_error',open_unsupported='detail',update='about',update_ready='about'}
   if view=='detail' or view=='download_ready' then go(return_view);return end
   if parent[view]=='catalog' then library() elseif parent[view]=='sleep' then enter_sleep() else go(parent[view] or 'catalog') end
 end
@@ -1894,25 +2061,28 @@ function F.update_newer(current,candidate)
 end
 function F.update_manifest(doc) return Updater.manifest(VERSION,doc) end
 -- Raw host request outside /api/v1 (the update catalog lives at /xtapp/).
-function F.update_fetch(path,on_data,done)
+function F.update_fetch(path,on_data,done,alive)
   local base=api_host()
   local function send(host,hops)
     local url=host..path
+    local consumed=false
+    local function finish(net_ctx,resp)
+      if consumed or (alive and not alive()) then return end
+      consumed=true
+      local status=type(resp)=='table' and tonumber(resp.status) or 0
+      if status<=0 and hops<#F.auto_order-1 and server_mode()=='auto' then
+        send(F.next_host(host),hops+1);return
+      end
+      if status>0 then note_host(host_of(url)) end
+      if status==200 and on_data and type(resp.body)=='string' and #resp.body>0 then
+        pcall(on_data,net_ctx or c,resp.body)
+      end
+      done(resp,status)
+    end
     local ok,handle=pcall(function()
-      return c.net:request({url=url,method='GET',timeout_ms=20000},function(net_ctx,resp)
-        -- API 2.x has no chunk callback; the body is complete in resp.body.
-        if on_data and type(resp)=='table' and type(resp.body)=='string' and #resp.body>0 then
-          pcall(on_data,net_ctx or c,resp.body)
-        end
-        local status=type(resp)=='table' and tonumber(resp.status) or 0
-        if status<=0 and hops<#F.auto_order-1 and server_mode()=='auto' then
-          send(F.next_host(host),hops+1);return
-        end
-        if status>0 then note_host(host_of(url)) end
-        done(resp,status)
-      end)
+      return c.net:request({url=url,method='GET',timeout_ms=20000},finish)
     end)
-    if not ok then done(nil,0) end
+    if not ok or not handle then finish(nil,nil) end
   end
   send(base,0)
 end
@@ -1921,10 +2091,15 @@ function F.update_snooze(m)
   c.state.update_skip_until=epoch()+86400
   c:save_state()
 end
-function F.update_prompt(m)
-  c.state.update_available=m;c:save_state()
+function F.update_prompt(m,session)
+  local function current()
+    return ui.update_session==session and token~='' and not c.state.revoke_state
+        and c.state.update_available==m
+  end
+  if not current() then return end
   if c.capabilities and c.capabilities.dialog and type(c.dialog)=='table' and c.dialog.confirm then
     c.dialog:confirm({title=T('update_available',m.version),text=T('update_available_body',m.version,math.floor((m.size+512)//1024))},function(_,yes)
+      if not current() then return end
       if yes then go('update') else F.update_snooze(m) end
     end)
     return
@@ -1932,29 +2107,69 @@ function F.update_prompt(m)
   go('update')
 end
 function F.update_check(manual)
-  if ui.update_check_at and now()-ui.update_check_at<30000 then return end
-  ui.update_check_at=now()
-  if manual then say('update_checking') end
+  if ui.update_downloading or c.state.revoke_state or (not manual and token=='') then return end
+  if ui.update_req and now()<ui.update_req.deadline then
+    if manual then ui.update_req.manual=true;redraw('') end
+    return
+  end
+  -- A delayed or duplicate callback must never replace a newer check.
+  local req={manual=manual,deadline=now()+25000*(server_mode()=='auto' and #F.auto_order or 1)}
+  local session=ui.update_session
+  local function current()
+    return ui.update_req==req and ui.update_session==session and not c.state.revoke_state
+  end
+  ui.update_req=req
+  ui.update_result=nil
+  if manual then redraw('') end
   F.update_fetch('/xtapp/gancao/latest.json?v='..VERSION,nil,function(resp,status)
-    ui.update_check_at=nil
-    if status~=200 then if manual then say('update_check_failed') end;return end
-    local ok,doc=pcall(function() return c.json:decode(type(resp)=='table' and resp.body or '') end)
-    local m=ok and F.update_manifest(doc) or nil
+    if not current() then return end
+    ui.update_req=nil
+    local m,outcome
+    if status==200 then
+      local ok,doc=pcall(function() return c.json:decode(resp.body) end)
+      if ok then m,outcome=F.update_manifest(doc) end
+    end
+    if outcome~='current' and outcome~='newer' then
+      ui.update_result='failed';ui.update_retry_after=now()+300000
+      if view=='update' then redraw('') end
+      return -- never stamp freshness or discard a previously verified offer
+    end
+    ui.update_result=outcome;ui.update_retry_after=nil
     local stamp=epoch()
-    if stamp>0 then c.state.update_checked_at=stamp end
-    if not m then c.state.update_available=nil;c:save_state();if manual then say('update_none') end;return end
-    if not manual and c.state.update_skip_version==m.version and stamp>0
+    c.state.update_available=m
+    c.state.update_checked_version=VERSION
+    c.state.update_checked_at=stamp>0 and stamp or nil
+    c:save_state()
+    if view=='update' then redraw('') end
+    if not m or req.manual or view=='update' then return end
+    if c.state.update_skip_version==m.version and stamp>0
         and stamp<(tonumber(c.state.update_skip_until) or 0) then return end
-    F.update_prompt(m)
-  end)
+    F.update_prompt(m,session)
+  end,current)
 end
 function F.update_auto()
+  if ui.update_retry_after and now()<ui.update_retry_after then return end
   if token=='' or download_file then return end
   local stamp=epoch()
   if stamp<=0 then return end
   local checked=tonumber(c.state.update_checked_at) or 0
-  if checked>0 and stamp-checked<86400 then return end
+  if c.state.update_checked_version==VERSION and checked>0 and stamp>=checked and stamp-checked<86400 then return end
   F.update_check(false)
+end
+function F.update_has_file()
+  local r=c.state.update_ready
+  if type(r)~='table' or type(r.version)~='string' or not r.version:match('^%d+%.%d+%.%d+$')
+      or r.file~='YBX-'..r.version..'.xtapp' then return false end
+  -- Cheap presence check on entry; the complete saved package was already
+  -- hash-checked before update_ready was written. Do not treat this as re-verification.
+  local storage=append_service()
+  if not storage then return false end
+  local ok,exists=pcall(function()
+    local n=storage:size(r.file)
+    return type(n)=='number' and n>=128 and n<=Updater.MAX_BYTES and (not r.size or n==r.size)
+        and storage:read(r.file,0,4)=='XTAP'
+  end)
+  return ok and exists==true
 end
 function F.update_download(m)
   if ui.update_downloading or download_file or busy then return end
@@ -1964,7 +2179,8 @@ function F.update_download(m)
   pcall(function() storage:remove(name) end)
   local created,result=pcall(function() return storage:write(name,'') end)
   if not created or not result then say('update_download_failed');return end
-  ui.update_downloading={name=name,size=m.size,bytes=0,error=nil,drawn_at=now()}
+  local job={name=name,size=m.size,bytes=0,error=nil,drawn_at=now(),storage=storage}
+  ui.update_downloading=job
   view='update';tick_rate(true);redraw('')
   F.update_fetch(m.url..'?v='..VERSION,function(_,chunk)
     local u=ui.update_downloading
@@ -1991,9 +2207,9 @@ function F.update_download(m)
     end
     ui.update_downloading=nil
     local folder=files_folder()
-    c.state.update_ready={version=m.version,file=name,path=folder}
+    c.state.update_ready={version=m.version,file=name,path=folder,size=m.size}
     c:save_state();tick_rate(false);view='update_ready';redraw('')
-  end)
+  end,function() return ui.update_downloading==job end)
 end
 local function brand_mark(g,x,y,size)
   local key=size<=32 and 'ybx_brand_32' or 'ybx_brand_88'
@@ -2030,7 +2246,8 @@ local function nav(g,active_tab)
   for i,t in ipairs{{T('nav_library'),'library',library,'Library'},{T('nav_search'),'search',function() ui.tab='Search';go('search') end,'Search'},{T('nav_activity'),'activity',function() ui.tab='Activity';profile() end,'Activity'}} do
     local x=(i-1)*160
     hit(g,x+8,728,144,68,t[3],t[1]);icon(g,t[2],x+68,736)
-    text(g,x+(160-width(t[1]))/2,770,t[1])
+    local label=fit(t[1],148,'compact')
+    text(g,x+(160-width(label,'compact'))/2,770,label,'compact')
     if active_tab==t[4] then fill(g,x+60,720,40,3) end
   end
 end
@@ -2060,26 +2277,29 @@ end
 -- Яндекс Книги / WB Книги / ЛитРес lists. Tapping the active store goes back
 -- to All books.
 function F.store_buttons(g,y)
-  local x=24
-  for _,st in ipairs(STORES) do
-    local id,label=st[1],st[2][lang_at]
-    local w=math.floor(width(label))+28
+  -- Fixed adjacent hit zones on both X4 models; font metrics cannot push a
+  -- provider into Info or Filters. 24..284 are reserved for these chips.
+  local x=24;local widths={100,44,100}
+  for i,st in ipairs(STORES) do
+    local id,label=st[1],st[2][lang_at] or st[2][1]
+    local w=widths[i]
     hit(g,x,y,w,44,function()
       ui.tab='Library';query='';page=1;shelf=shelf==id and 'all' or id;catalog()
     end,label)
     rounded(g,x,y,w,44,8)
     if shelf==id then rounded(g,x+1,y+1,w-2,42,7);rounded(g,x+2,y+2,w-4,40,6) end
-    text(g,x+14,y+11,label)
+    local shown=fit(label,i==2 and w-4 or w-12,'compact')
+    text(g,x+(w-width(shown,'compact'))/2,y+12,shown,'compact')
     x=x+w+8
   end
 end
 local function tabs(g)
-  for i,t in ipairs{{T('shelf_reading'),'reading'},{T('shelf_all'),'all'},{T('shelf_device'),'device'}} do
+  for i,t in ipairs{{T('shelf_reading'),'reading'},{T('catalog_tab_all'),'all'},{T('catalog_tab_device'),'device'}} do
     local x=24+(i-1)*144
     hit(g,x,84,138,48,function()
       ui.tab='Library'
       if t[2]=='device' then downloads() else shelf=t[2];page=1;query='';catalog() end
-    end,t[1]);text(g,x,92,t[1])
+    end,t[1]);text(g,x,94,fit(t[1],138,'compact'),'compact')
     if (view=='downloads' and t[2]=='device') or (view~='downloads' and shelf==t[2]) then fill(g,x,128,120,3) end
   end
   line(g,24,132,456,132)
@@ -2092,10 +2312,12 @@ end
 local function empty(g,title,copy,name)
   if name=='brand' then brand_mark(g,204,246,72) else icon(g,name or 'book',214,250,52) end;paragraph(g,40,330,title,400,2,'medium');paragraph(g,40,410,copy,400,4)
 end
-local function switch(g,y,label,on,fn,sub)
+local function switch(g,y,label,on,fn,sub,compact)
   local h=sub and 84 or 68
   hit(g,24,y,432,h,fn,label)
-  if sub then text(g,24,y+12,fit(label,350,'medium'),'medium');text(g,24,y+46,fit(sub,350))
+  if sub then
+    local title_font=compact and 'compact' or 'medium';local hint_font=compact and 'compact' or nil
+    text(g,24,y+12,fit(label,350,title_font),title_font);text(g,24,y+46,fit(sub,350,hint_font),hint_font)
   else text(g,24,y+22,fit(label,350)) end
   pill(g,392,y+(h-34)//2,on);line(g,24,y+h,456,y+h)
 end
@@ -2103,7 +2325,7 @@ local kb={active=false,title='',text='',callback=nil,layout='en',shift=false,dig
 kb_open=function(title,text,callback,return_view)
   kb.active=true;kb.title=title or '';kb.text=type(text)=='string' and text or ''
   kb.callback=callback;kb.shift=false;kb.digits=false
-  if not kb.chosen then kb.layout=lang=='en' and 'en' or lang=='kk' and c.state.kb_kk and 'kk' or 'ru' end
+  if not kb.chosen then kb.layout=lang=='kk' and (c.state.kb_kk and 'kk' or 'ru') or (KB_ROWS[lang] and lang or 'en') end
   if kb.layout=='kk' and not c.state.kb_kk then kb.layout='ru' end
   kb.return_view=return_view or 'search'
   view='keyboard';ui.focus=false;buttons={};redraw('')
@@ -2130,9 +2352,11 @@ local function kb_finish()
 end
 local function kb_next_layout()
   kb.chosen=true
-  if kb.layout=='en' then kb.layout='ru'
-  elseif kb.layout=='ru' then kb.layout=c.state.kb_kk and 'kk' or 'en'
-  else kb.layout='en' end
+  local options={'en','ru'}
+  if c.state.kb_kk then options[#options+1]='kk' end
+  if KB_ROWS[lang] and lang~='en' and lang~='ru' and lang~='kk' then options[#options+1]=lang end
+  local current=0;for i,code in ipairs(options) do if code==kb.layout then current=i end end
+  kb.layout=options[current%#options+1]
   kb.shift=false;redraw('')
 end
 -- Every key is an outlined rounded cell. Letter rows: [Kazakh row], three
@@ -2196,7 +2420,7 @@ end
 local function kb_letters(row)
   local keys={}
   for _,ch in ipairs(row) do
-    local out=kb.shift and (CASE[ch] or ch:upper()) or ch
+    local out=kb.shift and ((kb.layout=='az' and ch=='i') and 'İ' or CASE[ch] or ch:upper()) or ch
     keys[#keys+1]={label=out,hit=ch,fn=function() kb_insert(out) end}
   end
   return keys
@@ -2344,20 +2568,39 @@ local function prefetch()
   end
 end
 function on_load(ctx)
-  c=ctx
+  c=ctx;LANGS.fonts={}
+  F.update_session_reset();ui.update_show_ready=false
+  -- Stored offers omit channel metadata; revalidate version, URL, size and digest before use.
+  local offer=c.state.update_available
+  if offer~=nil then
+    c.state.update_available=type(offer)=='table' and F.update_manifest({app='ybx-xtapp',channel='gancao',min_api='2.26',
+      version=offer.version,url=offer.url,size=offer.size,sha256=offer.sha256,notes=offer.notes}) or nil
+  end
   F.diagnostics_cancel()
   ui.diagnostics_collect=true;ui.diagnostics_next=0;ui.diagnostics_failures=0
   message='';auto_reader_sync=false
-  lang_at=2 -- Russian until the reader picks another language
-  if type(c.state.lang)=='string' then
-    for i,l in ipairs(LANGS) do if l[1]==c.state.lang then lang_at=i end end
+  -- §08: only en/ru are both system locales and YBX locales. The other
+  -- native languages are manually selectable, independent of the firmware UI.
+  local saved=LANGS.resolve(c.state.lang)
+  if not saved then
+    local ok,system=pcall(function() return c.i18n.locale end)
+    local idx=ok and LANGS.resolve(system)
+    saved=(idx==1 or idx==2) and idx or 2
   end
-  lang=LANGS[lang_at][1]
+  ui.lang_fallback=nil
+  if not LANGS.choose(saved,false) then
+    local ok,system=pcall(function() return c.i18n.locale end)
+    local idx=ok and LANGS.resolve(system)==1 and 1 or 2
+    LANGS.choose(idx,false)
+    ui.lang_fallback=idx==1 and 'Could not load the saved language. Showing English. Your setting is unchanged.'
+      or 'Не удалось загрузить выбранный язык. Показан русский. Ваша настройка не изменена.'
+  end
   local okf,files_service=pcall(function() return c.files end)
   if not okf or type(files_service)~='table' then files_service=nil end
   book_store=files_service or c.storage
   book_save=files_service and 'files' or 'storage'
-  token=type(c.state.token)=='string' and #c.state.token<=4096 and c.state.token or ''
+  token=not c.state.revoke_state and type(c.state.token)=='string' and #c.state.token<=4096 and c.state.token or ''
+  if c.state.revoke_state then F.revoke_stop_jobs() end
   local books={}
   for i,book in ipairs(type(c.state.downloads)=='table' and c.state.downloads or {}) do
     if i>32 then break end
@@ -2414,12 +2657,19 @@ function on_load(ctx)
   -- numbers, so queue a report on open whenever reading data exists.
   if not auto_reader_sync and token~='' and Reading.service(c) then auto_reader_sync=true end
   view=token=='' and 'welcome' or 'catalog';ui.focus=false;ui.loaded=false;ui.auto_library=token~='';ui.library_cache=nil;ui.catalog_partial=nil;items={};ui.data={};ui.credentials=nil
+  -- A new reader goes straight to pairing. A signed-out reader with books keeps an offline route.
+  ui.auto_pair=token=='' and #books==0
   bg={id=0};prefetch_tries={};ui.last_input=now() or 0
   sort=c.state and F.sort_name(c.state.sort) and c.state.sort or 'opds'
   if token~='' then cache_load() else cache={pages={},order={}};fresh={} end
   -- Open straight onto the cached Reading shelf; on_tick then refreshes it quietly.
   shelf='reading';page=1;query=''
   if token~='' and cache.pages[page_key('reading',1)] then items=cache.pages[page_key('reading',1)];ui.loaded=true end
+  if c.state.revoke_state then
+    if ui.revoke_bg_failed or c.state.revoke_state~='confirmed' then F.revoke_view()
+    else F.revoke_cleanup(false,true) end
+    return
+  end
   -- Coming back from the reader: reopen the book screen the reader left, not the library.
   local after=c.state.after_read
   if type(after)=='table' and type(after.id)=='string' then
@@ -2427,10 +2677,10 @@ function on_load(ctx)
     selected={id=after.id,title=after.title or '',author=''}
     return_view=type(after.view)=='string' and after.view or 'catalog'
     view='detail'
-    redraw('')
+    redraw(ui.lang_fallback or '')
     return
   end
-  redraw('')
+  redraw(ui.lang_fallback or '')
 end
 local function value(v) if type(v)=='table' then v=v.value end;return type(v)=='number' and v==v and math.abs(v)<1e12 and v or nil end
 local function display(v,suffix) local n=value(v);return n and (math.floor(n)==n and tostring(math.floor(n)) or tostring(math.floor(n*10)/10))..(suffix or '') or '—' end
@@ -2477,20 +2727,21 @@ function on_draw(_,g)
     header_ui(g,'YBX',function() message='';redraw() end)
     empty(g,ui.message_ok and T('msg_ok') or T('msg_check'),message,ui.message_ok and 'check' or 'info')
     if ui.message_key=='err_source' then action(g,548,T('stores_how'),function() F.open_stores(view=='stores' and 'catalog' or view) end,'info') end
-    if view=='catalog' and not ui.message_ok then action(g,624,T('try_again'),function() message='';catalog(true) end,'refresh') end
+    if view=='catalog' and not ui.message_ok and not ui.lang_fallback then action(g,624,T('try_again'),function() message='';catalog(true) end,'refresh') end
     action(g,700,T('back'),function() message='';redraw() end,'back',true);return
   end
+  if c.state.revoke_state and (view=='welcome' or view=='account' or view=='home' or view=='catalog') then view='revoke_cleanup' end
   if view=='home' then view=token=='' and 'welcome' or 'catalog' end
   if view=='welcome' then
-    header_ui(g,'YBX',nil,true);empty(g,T('welcome_title'),T('welcome_body'),'brand')
+    -- The hardware default matches the prominent touch action, even before the first tick.
     action(g,624,T('connect'),pair,'user');action(g,700,T('open_downloads'),downloads,'book',true)
-  elseif view=='paired' then
-    header_ui(g,T('connected'));empty(g,T('paired_body'),T('welcome_body'),'check');action(g,700,T('open_library'),catalog,'library')
+    header_ui(g,'YBX',nil,true);empty(g,T('welcome_title'),T('welcome_body'),'brand')
+
   elseif view=='pair' then
     header_ui(g,T('pair_title'),welcome)
-    text(g,24,100,T('pair_on_phone'));section(g,140,'my.ybx.app/pair')
+    paragraph(g,24,88,T('pair_on_phone'),432,2,'compact');section(g,152,'my.ybx.app/pair')
     if pair_qr then g:image(pair_qr,148,212,{w=184,h=184}) end
-    text(g,24,438,T('pair_enter_code'));text(g,24,480,pairing and fit(pairing.user,432,'large') or T('pair_code_expired'),'large')
+    paragraph(g,24,430,T('pair_enter_code'),432,2,'compact');text(g,24,490,pairing and fit(pairing.user,432,'large') or T('pair_code_expired'),'large')
     paragraph(g,24,558,message~='' and message or T('pair_approve'),432,3)
     action(g,700,T('pair_check'),poll,'check')
   elseif view=='pair_expired' or view=='expired' then
@@ -2505,8 +2756,10 @@ function on_draw(_,g)
     else tabs(g) end
     if not local_view and ui.tab~='Search' then
       F.store_buttons(g,146)
-      hit(g,300,146,44,44,function() F.open_stores('catalog') end,T('stores_title'));rounded(g,300,146,44,44,8);icon(g,'info',310,156)
-      hit(g,352,144,104,48,function() local store=PROVIDERS[shelf] and shelf;ui.filter_shelf=store and 'all' or shelf;ui.provider=store or '';ui.filter_sort=sort or 'opds';go('filters') end,T('filter'));icon(g,'settings',352,158);text(g,388,158,T('filter'))
+      hit(g,292,146,44,44,function() F.open_stores('catalog') end,T('stores_title'));rounded(g,292,146,44,44,8);icon(g,'info',302,156)
+      local label=T('filter');local shown=fit(label,100,'compact')
+      hit(g,344,146,112,44,function() local store=PROVIDERS[shelf] and shelf;ui.filter_shelf=store and 'all' or shelf;ui.provider=store or '';ui.filter_sort=sort or 'opds';go('filters') end,label)
+      rounded(g,344,146,112,44,8);text(g,344+(112-width(shown,'compact'))/2,158,shown,'compact')
     else text(g,24,162,local_view and T('offline_sub') or T('search_results')) end
     if view=='catalog' and ui.catalog_partial then icon(g,'warning',24,190,20);text(g,56,190,fit(T('catalog_partial'),400)) end
     local start=local_view and ((ui.local_page-1)*3+1) or 1
@@ -2587,15 +2840,15 @@ function on_draw(_,g)
       -- three metrics: today, streak, books finished this year
       for i,m in ipairs{{display(p.today_minutes,T('min')),T('activity_time')},{display(p.current_streak_days),T('activity_streak')},{display(p.books_year),T('activity_books_year',(p.today or ''):sub(1,4))}} do
         local x=24+(i-1)*148
-        text(g,x,126,fit(m[1],136,'large'),'large');text(g,x,164,fit(m[2],140))
+        text(g,x,122,fit(m[1],136,'large'),'large');paragraph(g,x,157,m[2],140,2,'compact')
       end
-      line(g,24,198,456,198)
-      section(g,212,T('activity_week'));rtext(g,456,216,fit(display(p.week_minutes,T('min')),156))
+      line(g,24,211,456,211)
+      section(g,223,T('activity_week'));rtext(g,456,227,fit(display(p.week_minutes,T('min')),156))
       local max=1;for _,d in ipairs(p.week_days or {}) do max=math.max(max,value(d.minutes) or 0) end
       for i=1,7 do local d=p.week_days[i];local n=d and value(d.minutes);local x=24+(i-1)*62
-        if n and d.observed~=false then local h=math.floor(math.max(0,n)/max*72);if h>0 then fill(g,x,326-h,42,h) end;line(g,x,328,x+42,328)
-        else text(g,x+16,304,'-') end
-        local label=d and d.date:sub(9,10) or '-';text(g,x+(42-width(label))/2,334,label)
+        if n and d.observed~=false then local h=math.floor(math.max(0,n)/max*72);if h>0 then fill(g,x,331-h,42,h) end;line(g,x,333,x+42,333)
+        else text(g,x+16,309,'-') end
+        local label=d and d.date:sub(9,10) or '-';text(g,x+(42-width(label,'compact'))/2,339,label,'compact')
       end
       if type(p.year_goal)=='table' then
         text(g,24,370,T('activity_goal'));rtext(g,456,370,fit(display(p.year_goal.finished)..' / '..display(p.year_goal.goal),166))
@@ -2638,13 +2891,18 @@ function on_draw(_,g)
     if year and month and month>=1 and month<=12 then
       local months={31,28,31,30,31,30,31,31,30,31,30,31};if year%4==0 and (year%100~=0 or year%400==0) then months[2]=29 end
       local y=month<3 and year-1 or year;local offsets={0,3,2,5,0,3,5,1,4,6,2,4};local first=(y+y//4-y//100+y//400+offsets[month]+1+6)%7
-      for i,t in ipairs(WEEKDAYS[lang_at]) do text(g,24+(i-1)*61+(52-width(t))/2,156,t) end
+      for i,t in ipairs(WEEKDAYS[lang_at] or require('app.locale_formats')[lang].weekdays) do
+        local shown=fit(t,50,'compact');text(g,24+(i-1)*61+(52-width(shown,'compact'))/2,156,shown,'compact')
+      end
       for d=1,months[month] do
         local cell=first+d-1;local x=24+(cell%7)*61;local yy=198+(cell//7)*54;local date=string.format('%04d-%02d-%02d',year,month,d)
         hit(g,x,yy,52,48,function() ui.day=date;go('day') end,tostring(d));text(g,x+(52-width(tostring(d)))/2,yy+8,tostring(d))
-        if ui.data.days[date] and value(ui.data.days[date].minutes) then fill(g,x+23,yy+40,4,4) end
+        if date==ui.day then rounded(g,x+1,yy+1,50,46,5) end
+        local day=ui.data.days[date];local minutes=day and value(day.minutes)
+        if minutes and minutes>0 and day.observed then fill(g,x+23,yy+40,4,4) end
       end
-      text(g,24,574,fit(T('calendar_hint'),432));section(g,622,ui.day and fit(F.day_name(ui.day),432,'medium') or T('select_day'))
+      paragraph(g,24,560,T('calendar_hint'),432,2,'compact')
+      section(g,622,ui.day and fit(F.day_name(ui.day),432,'medium') or T('select_day'))
       action(g,700,T('view_day'),function() go('day') end,'calendar')
     else empty(g,T('calendar_unavailable'),T('calendar_retry'),'calendar') end
   elseif view=='day' then
@@ -2666,7 +2924,7 @@ function on_draw(_,g)
       row(g,100+(i-1)*66,t[1],function() if t[2]=='sleep' then enter_sleep() elseif t[2]=='kosync' then ui.reveal=false;go('kosync') else go(t[2]) end end,t[3])
     end
     row(g,430,T('settings_language'),function()
-      lang_at=lang_at%#LANGS+1;lang=LANGS[lang_at][1];c.state.lang=lang;c:save_state();redraw('')
+      ui.language_page=(lang_at-1)//6+1;go('language')
     end,nil,LANGS[lang_at][2])
     text(g,24,512,T('settings_keyboard'))
     switch(g,536,T('settings_kb_kk'),c.state.kb_kk==true,function()
@@ -2676,13 +2934,33 @@ function on_draw(_,g)
     end,T('settings_kb_kk_sub'))
     text(g,24,640,has('crosspoint_reader_upload') and T('settings_reader_cp') or T('settings_reader_stock'))
     action(g,700,T('close_app'),function() c:quit() end,'close',true)
+  elseif view=='language' then
+    header_ui(g,T('settings_language'),back)
+    local p=ui.language_page or 1
+    for i=(p-1)*6+1,math.min(p*6,#LANGS) do
+      local y=90+((i-1)%6)*86;local l=LANGS[i]
+      hit(g,24,y,432,76,function()
+        if LANGS.choose(i,true) then kb.chosen=false;go('settings') else
+          redraw(LANGS.save_error[lang] or LANGS.save_error.ru)
+        end
+      end,l[2])
+      text(g,28,y+20,l[1]:upper(),'medium');LANGS.preview=l[1]
+      text(g,96,y+20,fit(l[2],290,'medium'),'medium');LANGS.preview=nil
+      if i==lang_at then icon(g,'check',416,y+24,22) end;line(g,24,y+75,456,y+75)
+    end
+    pager(g,666,p,p>1 and function() ui.language_page=p-1;redraw('') end or nil,
+      p*6<#LANGS and function() ui.language_page=p+1;redraw('') end or nil)
   elseif view=='account' then
     header_ui(g,T('settings_account'),back);icon(g,'user',24,110,40);section(g,166,token=='' and T('account_not_connected') or T('account_connected'))
     paragraph(g,24,224,T('account_manage'),432,3)
     if token=='' then action(g,700,T('connect'),pair,'user') else row(g,358,T('account_signout'),function() go('forget') end,'user');row(g,434,T('account_disconnect'),function() go('disconnect') end,'close');paragraph(g,24,548,T('account_books_stay'),432,2) end
+  elseif view=='revoke_cleanup' then
+    header_ui(g,T('settings_account'),nil);section(g,246,T('settings_account'));paragraph(g,28,318,F.revoke_notice(),424,8,'compact')
+    action(g,624,require('app.revoke_copy').finish[lang],function() F.revoke_cleanup(true) end,'refresh');action(g,700,T('open_downloads'),downloads,'book',true)
   elseif view=='disconnect' or view=='forget' then
     local revoke_access=view=='disconnect';header_ui(g,T('settings_account'),back)
-    empty(g,revoke_access and T('disconnect_q') or T('signout_q'),revoke_access and T('disconnect_body') or T('signout_body'),'user')
+    if revoke_access then section(g,246,T('disconnect_q'));paragraph(g,28,318,require('app.revoke_copy').confirm[lang],424,8,'compact')
+    else empty(g,T('signout_q'),T('signout_body'),'user') end
     action(g,624,revoke_access and T('disconnect') or T('signout'),revoke_access and revoke or function() if save_token('') then ui.credentials=nil;ui.data={};welcome() end end,'close');action(g,700,T('cancel'),function() go('account') end,nil,true)
   elseif view=='sleep' then
     header_ui(g,T('settings_sleep'),back)
@@ -2704,31 +2982,35 @@ function on_draw(_,g)
     paragraph(g,24,214,has('crosspoint_sleep_refresh') and T('sleep_opts_cp') or T('sleep_opts_stock'),432,8)
     row(g,518,T('sleep_restore'),function() select_sleep(false) end,'moon')
   elseif view=='reader_sleep' then
-    header_ui(g,T('settings_reading'),back)
+    header_ui(g,T('position_sync_title'),back)
     if has('crosspoint_reader_upload') then
       paragraph(g,24,110,T('sync_intro'),432,4)
       local enabled=read_config('reader-upload.json');switch(g,236,T('sync_before_sleep'),enabled,function() reading_sync(not enabled) end)
       row(g,316,T('sync_now'),sync_reader_events,'refresh');paragraph(g,24,420,T('sync_note'),432,8)
     else
       local sum=Reading.summary(c)
-      section(g,104,T('sync_reader_title'))
+      paragraph(g,24,102,T('sync_reader_title'),432,2,'medium')
+      paragraph(g,24,166,T('sync_reader_body'),432,4,'compact')
       if sum then
-        paragraph(g,24,138,T('sync_reader_body'),432,3)
-        text(g,24,236,T('sync_reader_days',dur(sum.total_sec)),'medium')
-        text(g,24,282,T('sync_reader_streak',tostring(sum.streak or 0)))
-        if sum.today_sec then text(g,24,318,T('sync_reader_days',dur(sum.today_sec))) end
+        text(g,24,282,T('sync_reader_total',sum.total_sec and dur(sum.total_sec) or '—'),'medium')
+        text(g,24,320,(sum.streak and T('sync_reader_streak',tostring(sum.streak)) or T('activity_streak')..': —'))
+        if sum.today_sec then text(g,24,353,T('sync_reader_today',dur(sum.today_sec))) end
         local books=Reading.recent(c,3)
-        for i,b in ipairs(books) do local y=372+(i-1)*62;text(g,24,y,fit(b.title,320,'medium'));if b.percent then text(g,360,y,tostring(math.floor(b.percent))..'%') end end
+        for i,b in ipairs(books) do
+          local y=392+(i-1)*62;local percent=b.percent and tostring(math.floor(b.percent))..'%'
+          local title_w=percent and 432-math.max(58,width(percent,'compact')+16) or 432
+          paragraph(g,24,y,b.title,title_w,2,'compact')
+          if percent then rtext(g,456,y,percent,'compact') end
+        end
         local pending=Sync.pending(c)
         row(g,590,T('sync_now'),sync_reader_events,'refresh')
         if pending>0 then text(g,24,656,fit(T('sync_reader_sent',tostring(pending)),432)) end
       else
-        paragraph(g,24,138,T('sync_reader_body'),432,3)
-        paragraph(g,24,260,T('sync_reader_none'),432,3)
+        paragraph(g,24,290,T('sync_reader_none'),432,4,'compact')
         row(g,450,T('sync_downloads'),sync_events,'refresh')
       end
     end
-    switch(g,680,T('diagnostics_title'),Diagnostics.enabled(c),function() F.diagnostics_cancel();Diagnostics.set_enabled(c,not Diagnostics.enabled(c));c:save_state();ui.diagnostics_collect=true;redraw('') end,T('diagnostics_hint'))
+    switch(g,680,T('diagnostics_title'),Diagnostics.enabled(c),function() F.diagnostics_cancel();Diagnostics.set_enabled(c,not Diagnostics.enabled(c));c:save_state();ui.diagnostics_collect=true;redraw('') end,T('diagnostics_hint'),true)
   elseif view=='kosync' then
     header_ui(g,T('settings_kosync'),back);section(g,104,fit(T('kosync_hint'),432,'medium'))
     if not ui.credentials then
@@ -2781,14 +3063,26 @@ function on_draw(_,g)
   elseif view=='update' then
     header_ui(g,T('update_title'),back)
     local m=c.state.update_available
-    if type(m)~='table' then empty(g,T('update_none'),T('update_none_body'),'refresh')
+    if type(m)~='table' then
+      if ui.update_req then empty(g,T('update_title'),T('update_checking'),'refresh')
+      elseif ui.update_result=='current' then empty(g,T('update_none'),T('update_none_body'),'check')
+      elseif ui.update_result=='failed' then empty(g,T('update_check_failed'),'','wifi')
+      else empty(g,T('update_title'),'YBX XTApp '..VERSION,'info') end
+      if not ui.update_req then action(g,624,T('update_check'),function() F.update_check(true) end,'refresh') end
     else
-      paragraph(g,24,120,T('update_available_body',m.version,math.floor((m.size+512)//1024)),432,4)
+      section(g,100,fit(T('update_available',m.version),432,'medium'))
+      paragraph(g,24,164,T('update_available_body',m.version,math.floor((m.size+512)//1024)),432,4)
+      if not ui.update_downloading and (ui.update_result=='failed' or ui.update_req) then
+        paragraph(g,24,362,T(ui.update_req and 'update_checking' or 'update_check_failed'),432,3)
+      end
       if ui.update_downloading then
         local done=math.floor(ui.update_downloading.bytes*100/math.max(1,m.size))
         text(g,24,360,T('update_downloading',done))
       else
-        action(g,624,T('update_now'),function() F.update_download(m) end,'download')
+        if not ui.update_req then
+          action(g,548,T('update_check'),function() F.update_check(true) end,'refresh')
+          action(g,624,T('update_now'),function() F.update_download(m) end,'download')
+        end
         action(g,700,T('update_later'),function() F.update_snooze(m);go('about') end,'close',true)
       end
     end
@@ -2805,8 +3099,10 @@ function on_draw(_,g)
     action(g,700,T('back'),back,'back',true)
   elseif view=='about' then
     header_ui(g,T('about_title'),back);empty(g,T('welcome_title'),T('about_body'),'brand')
-    row(g,512,T('update_check'),function() F.update_check(true) end,'refresh')
-    if type(c.state.update_ready)=='table' then row(g,576,T('update_install'),function() go('update_ready') end,'download') end
+    row(g,512,T('update_title'),function() go('update') end,'refresh')
+    if ui.update_show_ready then row(g,576,T('update_install'),function()
+      if F.update_has_file() then go('update_ready') else ui.update_show_ready=false;go('update');say('update_download_failed') end
+    end,'info') end
     if c.state.last_hash_ok~=nil then text(g,24,624,T('hash_check')..(c.state.last_hash_ok and 'OK' or '—')) end
     text(g,24,660,'YBX XTApp '..APP_VERSION)
   elseif view=='stores' then
@@ -2835,7 +3131,7 @@ function on_input(_,event)
     elseif event.phase=='up' and kb.hold then F.kb_hold_stop();return end
   end
   if event.type=='pointer' and event.phase=='up' and event.gesture=='tap' then
-    ui.focus=false
+    ui.focus=false;ui.auto_pair=false
     for _,b in ipairs(buttons) do
       if event.x>=b.x and event.x<b.x+b.w and event.y>=b.y and event.y<b.y+b.h then
         ui.auto_library=false;b.action();return true
@@ -2849,6 +3145,7 @@ function on_input(_,event)
     if not known then return false end
     -- The host decides Back on release, and activation belongs to key-up.
     if event.phase~='up' then return true end
+    ui.auto_pair=false
     if key=='back' then
       ui.auto_library=false
       if view=='keyboard' then kb_close()
@@ -2870,6 +3167,18 @@ function on_input(_,event)
 end
 
 function on_tick()
+  if ui.update_req and now()>=ui.update_req.deadline then
+    ui.update_req=nil;ui.update_result='failed';ui.update_retry_after=now()+300000
+    if view=='update' then redraw('') end
+  end
+  -- Keep the language-recovery notice visible until the user dismisses it.
+  -- No book, account, network or saved preference is changed to recover.
+  if ui.lang_fallback then
+    if message~='' then return end
+    ui.lang_fallback=nil
+    if view=='catalog' and token~='' then ui.auto_library=true end
+    if view=='welcome' and token=='' and #c.state.downloads==0 then ui.auto_pair=true end
+  end
   if ui.update_downloading and view=='update' and now()-(ui.update_downloading.drawn_at or 0)>=300 then
     ui.update_downloading.drawn_at=now();redraw('')
   end
@@ -2890,6 +3199,11 @@ function on_tick()
     end
   end
   if ui.reload_sleep and not busy then ui.reload_sleep=false;if view=='sleep' then local status=message;enter_sleep();message=status end end
+  if ui.auto_pair and view=='welcome' and not busy and message=='' then ui.auto_pair=false;pair();return end
+  -- Do not leave an unusable QR on screen. An in-flight approval may still succeed.
+  if view=='pair' and not busy and pairing and now()>=pairing.expires then
+    F.drop_pair();view='pair_expired';redraw('');return
+  end
   if ui.auto_library and not busy then ui.auto_library=false;catalog();return end
   if auto_reader_sync and not busy then auto_reader_sync=false;sync_reader_events(true) end
   if bg.handle and bg.started and now()-bg.started>=25000 then quiet_cancel() end
@@ -2904,6 +3218,9 @@ function on_tick()
   prefetch()
 end
 function on_leave()
+  F.update_session_reset()
+  local job=ui.update_downloading
+  if job then ui.update_downloading=nil;pcall(function() job.storage:remove(job.name) end) end
   F.diagnostics_cancel()
   kb.hold=nil
   quiet_cancel()

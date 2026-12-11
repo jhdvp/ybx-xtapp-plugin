@@ -1,0 +1,339 @@
+about_body	O aplicație independentă pentru YBX. Numele și pictograma YBX aparțin YBX. ybx.app
+about_book	Despre carte
+about_title	Despre aplicație
+account_books_stay	Cărțile descărcate rămân pe dispozitiv.
+account_connected	Conectat la YBX
+account_disconnect	Deconectează dispozitivul
+account_kept	Setările YBX de pe dispozitiv nu au putut fi resetate. Contul nu s-a schimbat.
+account_manage	Gestionează serviciile de cărți și biblioteca pe my.ybx.app.
+account_not_connected	Neconectat
+account_signout	Ieși din cont pe acest dispozitiv
+active_time	Timp de lectură
+activity_awards	Realizări
+activity_books_year	Cărți în %s
+activity_calendar	Calendar
+activity_goal	Obiectiv anual
+activity_streak	Zile consecutive
+activity_time	Timp de lectură
+activity_today	Azi
+activity_try_later	Încearcă mai târziu. Cărțile descărcate pot fi citite în continuare.
+activity_unavailable	Nu există încă statistici de lectură
+activity_week	Săptămâna aceasta
+all_providers	Toate serviciile
+apply_filters	Arată cărțile
+award_title	Realizare
+awards_hint	Aici vei vedea realizările obținute și pe cele care urmează.
+awards_none	Nicio realizare încă
+back	Înapoi
+back_to_library	Înapoi la bibliotecă
+book_actions	Opțiuni carte
+book_stats_title	Statistici de lectură
+busy_body	Se conectează la YBX
+busy_download	Se descarcă
+busy_hint	Cărțile descărcate se pot citi și fără rețea.
+busy_title	Se actualizează
+calendar_hint	Un punct marchează zilele în care ai citit
+calendar_no_date	Serverul nu a trimis data de azi.
+calendar_retry	Redeschide statisticile și încearcă din nou.
+calendar_title	Zi de lectură
+calendar_unavailable	Calendar indisponibil
+cancel	Anulează
+cancelled	Anulat
+catalog_partial	Unele surse nu au răspuns. Reîmprospătează lista pentru a reîncerca.
+catalog_tab_all	Toate
+catalog_tab_device	Pe cititor
+catalog_title	Biblioteca ta
+check_device_storage	Verifică memoria dispozitivului
+check_storage	Verifică spațiul de stocare
+clippings_get	Obține cheia pentru citate
+clippings_intro	Cu o cheie separată, KOSync poate trimite citatele și notițele în YBX, dar numai dacă versiunea din firmware sincronizează citate.
+clippings_invalid	Serverul a trimis o cheie pentru citate nevalidă.
+clippings_note	Introdu-o în setările KOSync în locul cheii pentru poziția de lectură.
+clippings_revoke	Revocă cheia pentru citate
+clippings_revoked	Cheia pentru citate a fost revocată.
+clippings_title	Citate și notițe
+close_app	Închide YBX
+conn_help	Probleme de conexiune
+connect	Conectează YBX
+connect_first	Conectează mai întâi contul YBX.
+connected	Conectat
+continue_none	Nicio lectură în curs
+continue_none_body	Începe o carte din biblioteca YBX și o vei vedea aici.
+continue_reading	Continuă lectura
+data_sources	Date: 
+day_note	Este afișat doar totalul zilei, nu și sesiunile individuale.
+details_title	Detalii descărcare
+diagnostics_hint	Nu adaugă timp de lectură
+diagnostics_title	Compară secundele de lectură
+disconnect	Deconectează
+disconnect_body	Dispozitivul va pierde accesul la YBX. Îl poți reconecta cu un cod nou. Cărțile descărcate rămân pe el.
+disconnect_q	Deconectezi acest dispozitiv?
+disconnected	Dispozitivul a fost deconectat de la YBX.
+download	Descarcă
+download_cancelled	Descărcare anulată.
+downloaded	Descărcată
+downloaded_kib	S-au descărcat %d KB
+earned	Obținut
+empty_offline	Nu sunt încă cărți pe dispozitiv
+empty_offline_cta	Descarcă o carte din bibliotecă pentru a o citi fără Wi-Fi.
+err_already	Cartea e deja descărcată. Alege „Citește”.
+err_append	Firmware-ul nu poate scrie descărcarea pe bucăți.
+err_book_id	ID-ul cărții nu este valid.
+err_catalog	Serverul a trimis o listă de cărți nevalidă.
+err_create	Fișierul pentru descărcare nu a putut fi creat.
+err_download_timeout	Descărcarea a expirat. Încearcă din nou.
+err_first	Descarcă mai întâi cartea.
+err_full	Lista de descărcări e plină (32 de cărți). Elimină mai întâi o carte.
+err_http	Eroare de server (HTTP %d): 
+err_https	Linkul de descărcare nu este securizat. Este necesar HTTPS.
+err_no_local	Cartea nu este pe dispozitiv.
+err_no_network	Nu există conexiune. Verifică rețeaua Wi-Fi.
+err_no_response	Serverul nu a răspuns. Încearcă din nou.
+err_no_slot	Nu s-a găsit un nume liber pentru fișier.
+err_open	Cartea nu a putut fi deschisă: 
+err_rate	Prea multe cereri. Așteaptă un minut și încearcă din nou.
+err_remove	Fișierul cărții nu a putut fi șters.
+err_remove_meta	Datele de lectură nu au putut fi șterse. Cartea a fost păstrată.
+err_removed	Dispozitivul a fost eliminat din contul YBX. Deconectează-te din Setări > Cont, apoi conectează-l din nou.
+err_request	Cererea nu a putut fi trimisă: 
+err_source	Magazinul nu este conectat. Conectează-l pe ybx.app.
+err_timeout	Cererea a expirat. Încearcă din nou.
+err_too_big	Cartea depășește limita de descărcare a firmware-ului (8 MB).
+err_too_big_32	Cartea depășește limita de 32 MB.
+err_unavailable	Biblioteca este temporar indisponibilă. Încearcă mai târziu.
+err_wait	Așteaptă puțin și încearcă din nou.
+failed_body	Descărcarea nu s-a terminat. Celelalte cărți nu au fost modificate.
+failed_title	Cartea nu a putut fi salvată
+filter	Filtru
+find_book	Găsește următoarea carte
+find_book_body	Caută după titlu sau autor în toate serviciile conectate.
+finished	Terminat
+goal_ahead	Avans (cărți): %s
+goal_behind	Întârziere (cărți): %s
+goal_on_track	În grafic
+hash_check	Amprentă EPUB: 
+in_library	În bibliotecă
+kb_abc	abc
+kb_backspace	Șterge
+kb_more	123
+kb_ok	OK
+kb_shift	Majuscule
+kb_space	Spațiu
+kb_title	Caută în YBX
+keep_book	Păstrează cartea
+keep_open	Ține YBX deschis până se termină descărcarea.
+kosync_check	Verifică cheia
+kosync_get	Obține datele de conectare
+kosync_hide	Ascunde datele de acces
+kosync_hint	Sincronizează poziția de lectură
+kosync_https	Dacă dispozitivul acceptă HTTPS: https://%s/api/v1/crosspoint/kosync
+kosync_intro	Obține o cheie separată și introdu-o manual în setările KOSync de pe dispozitiv.
+kosync_invalid	Serverul a trimis o cheie nevalidă.
+kosync_ok	Serverul acceptă cheia. Verifică sincronizarea pe dispozitiv.
+kosync_pass	Parolă:
+kosync_rejected	Serverul a respins cheia (HTTP %d). Obține una nouă.
+kosync_reveal	Arată datele de acces
+kosync_server	Server:
+kosync_user	Utilizator: ybx
+last_error	Ultima eroare de descărcare
+loading	Se încarcă
+min	 min
+msg_check	De reținut
+msg_ok	Gata
+nav_activity	Statistici
+nav_library	Bibliotecă
+nav_search	Căutare
+no_books	Nu există cărți pe acest raft
+no_description	Cartea nu are descriere.
+no_match	Nicio carte găsită
+no_match_body	Verifică ortografia sau caută alt titlu ori autor.
+offline_body	Activează Wi-Fi în setările dispozitivului și revino în YBX. Cărțile descărcate se deschid și fără rețea.
+offline_no	Nedescărcată
+offline_retry	Încearcă din nou conectarea
+offline_sub	Disponibilă offline
+offline_title	Conectează-te la Wi-Fi
+offline_yes	Disponibilă offline
+open_book	Deschide cartea
+open_downloads	Cărți descărcate
+open_library	Deschide biblioteca
+open_reason_invalid	dispozitivul nu acceptă numele fișierului; deschide-l din „All Files”
+open_reason_not_found	fișierul nu mai este pe card
+open_reason_not_supported	nu există niciun cititor pentru acest format pe dispozitiv
+open_refused	dispozitivul nu deschide fișierul: poate lipsi, formatul nu este acceptat sau cardul nu este disponibil
+open_saved_as	Salvat ca %s
+open_unsupported_hint	Acest firmware nu poate deschide cărți din aplicație; e necesară o versiune mai nouă. Fișierul e pe dispozitiv: alege cartea din „All Files”.
+open_unsupported_title	Carte salvată
+pair_approve	Confirmă conectarea pe telefon, apoi alege „Verifică”.
+pair_check	Verifică
+pair_code_expired	Expirat
+pair_denied	Codul a expirat sau conectarea a fost refuzată.
+pair_enter_code	și introdu acest cod
+pair_expired_body	Obține un cod nou pentru conectare.
+pair_expired_title	Ai nevoie de un cod nou
+pair_new_code	Obține un cod nou
+pair_on_phone	Deschide pe telefon:
+pair_open	Deschide my.ybx.app/pair pe telefon.
+pair_pending	Conectarea nu e încă aprobată. Confirmă pe telefon și verifică din nou.
+pair_slow	E prea devreme. Așteaptă câteva secunde și verifică din nou.
+pair_title	Conectează YBX
+paired_body	Biblioteca ta e pregătită
+position_sync_title	Sincronizarea poziției
+provider	Serviciu
+read_now	Citește
+reading_progress	Progres
+ready	Gata de citit
+ready_body	Cartea a fost salvată pe dispozitiv. O poți citi fără conexiune la rețea.
+received_kib	S-au primit %d KB
+recorded	Timp citit în ziua aleasă
+remove_body	Cartea rămâne în biblioteca YBX. Va fi șters doar fișierul de pe dispozitiv.
+remove_download	Șterge copia descărcată
+remove_q	Elimini cartea de pe dispozitiv?
+removed	Cartea a fost eliminată de pe dispozitiv.
+retry_reports	Retrimite rapoartele
+run_check	Verifică spațiul de stocare
+saved_queue_full	Cartea a fost salvată, dar raportul descărcării nu a putut fi pus în coadă.
+saving_book	Se salvează cartea…
+search_query	Titlu sau autor
+search_results	Rezultatele căutării
+select_day	Alege o zi
+selected	Selectat
+server	Server
+server_auto	Automat
+server_eu	Europa
+server_main	Principal
+server_note	Dacă ai activat actualizarea sau sincronizarea înainte de repaus, dezactiveaz-o și activeaz-o din nou.
+server_pt	Portugalia
+session_body	Sesiunea YBX s-a încheiat. Cărțile descărcate rămân disponibile.
+session_title	Conectează-te din nou
+sessions	Sesiuni
+settings	Setări
+settings_account	Cont
+settings_help	Ajutor și diagnosticare
+settings_kb_kk	Tastatură kazahă
+settings_kb_kk_sub	Adaugă literele kazahe pe tastatura de pe ecran
+settings_keyboard	Tastatură
+settings_kosync	KOSync
+settings_language	Limbă
+settings_reader_cp	Firmware: CrossPoint
+settings_reader_stock	XTApp API 2.26
+settings_reading	Sincronizarea poziției
+settings_sleep	Ecran de repaus
+shelf_all	Toate cărțile
+shelf_device	Pe dispozitiv
+shelf_finished	Terminate
+shelf_label	Raft
+shelf_reading	În lectură
+shelf_uploaded	Încărcările mele
+shelf_want	Vreau să citesc
+signout	Ieși din cont
+signout_body	Vei ieși din cont pe acest dispozitiv. Celelalte rămân conectate, iar cărțile descărcate nu se șterg.
+signout_q	Ieși din cont pe acest dispozitiv?
+sleep_bad_card	Imaginea trimisă de server nu e compatibilă cu ecranul. A rămas cea anterioară.
+sleep_before	Actualizează înainte de repaus
+sleep_busy	Așteaptă puțin înainte să actualizezi imaginea.
+sleep_cache_failed	Nu s-a putut pregăti spațiu pentru imagine.
+sleep_confirm_stock	Confirmă pe dispozitiv. „Off wallpaper” trebuie să fie „Default”.
+sleep_hint_cp	În setările de repaus ale dispozitivului alege „Custom” sau „Cover + Custom”.
+sleep_hint_stock	Confirmă alegerea pe dispozitiv. Setează „Off wallpaper” la „Default”.
+sleep_incomplete	Imaginea a sosit incompletă. A rămas cea anterioară.
+sleep_need_card	Actualizează mai întâi imaginea.
+sleep_net_failed	Serverul nu a putut fi contactat (%s). A rămas imaginea anterioară.
+sleep_not_ours	Ecranul de repaus actual nu este cel YBX.
+sleep_opts_cp	Folosește rețeaua Wi-Fi salvată dacă bateria depășește 20%. Cu Quick Resume, actualizarea este omisă și imaginea rămâne neschimbată.
+sleep_opts_stock	Funcție experimentală pe Licorice: necesită rețea în repaus. Dacă nu reușește, imaginea actuală rămâne.
+sleep_preview	Actualizează pentru previzualizare
+sleep_refresh_card	Actualizează imaginea
+sleep_refresh_failed	Imaginea nu s-a actualizat (HTTP %d). A rămas cea anterioară.
+sleep_refresh_opts	Actualizare automată
+sleep_restore	Restabilește ecranul de repaus
+sleep_restore_failed	Ecranul de repaus obișnuit nu a putut fi restabilit.
+sleep_restore_requested	S-a cerut restabilirea ecranului de repaus obișnuit.
+sleep_restored	Ecranul de repaus obișnuit a fost restabilit.
+sleep_save_failed	Imaginea nu a putut fi salvată. A rămas cea anterioară.
+sleep_saved	Imaginea ecranului de repaus a fost actualizată.
+sleep_select_failed	Ecranul de repaus YBX nu a putut fi setat.
+sleep_selected_cp	Selectat. Alege „Custom” în setările de repaus ale dispozitivului.
+sleep_setting_failed	Setarea de actualizare automată nu a putut fi salvată.
+sleep_setting_saved	Setarea de actualizare automată a fost salvată.
+sleep_too_big	Imaginea este prea mare. A rămas cea anterioară.
+sleep_use	Folosește ecranul de repaus YBX
+sort_added	Data adăugării
+sort_author	După autor
+sort_label	Sortare
+sort_opds	Ordinea de pe raftul OPDS
+sort_progress	După progres
+sort_title	După titlu
+started	Început
+storage_body	YBX creează un mic fișier temporar, adaugă date, îl citește și îl șterge. Cărțile tale nu sunt modificate.
+storage_check	Verificarea stocării
+storage_failed	Testul de stocare a eșuat: 
+storage_ok	Creare, adăugare, citire și ștergere: OK
+storage_test	Testează memoria pentru descărcări
+stores_body	Conectează Yandex Books, WB Books și LitRes pe site-ul YBX. Scanează codul cu telefonul:
+stores_how	Cum te conectezi
+stores_refresh	Actualizează biblioteca
+stores_steps	Intră în YBX, conectează un magazin, apoi revino și actualizează biblioteca.
+stores_title	Conectează magazine
+support_title	Ajutor și diagnosticare
+sync_accepted	YBX a acceptat poziția. Trimiterea către Yandex se face separat.
+sync_before_sleep	Sincronizează înainte de repaus
+sync_done	Progresul lecturii a fost sincronizat.
+sync_downloads	Trimite rapoartele descărcărilor
+sync_intro	Progresul se trimite când deschizi YBX. Datele netrimise rămân în coadă.
+sync_needs_cp	Sincronizarea lecturii necesită firmware-ul CrossPoint.
+sync_no_document	Fișierul descărcat nu a putut fi identificat pentru YBX.
+sync_no_key	Cheia KOSync lipsește sau a fost respinsă. Deschide setările KOSync și obține datele de conectare.
+sync_no_match	Niciuna dintre cărțile citite nu provine din YBX. Nu e nimic de trimis.
+sync_no_reader_match	Nicio lectură recentă nu corespunde unei descărcări YBX. Deschide întâi o carte descărcată în cititorul sistemului.
+sync_no_reading	Nu ai citit încă nimic pe acest dispozitiv.
+sync_none	Nimic de trimis.
+sync_note	Deschide cărțile descărcate din YBX ca progresul să ajungă în bibliotecă. Sincronizarea înainte de repaus necesită baterie peste 20%.
+sync_now	Sincronizează acum
+sync_pending	Raportul nu a fost trimis (HTTP %d). Se va reîncerca.
+sync_pending_all	Unele rapoarte sunt încă în coadă.
+sync_queue_error	Coada pentru progresul lecturii este deteriorată. Rapoartele au fost păstrate.
+sync_rate_limited	YBX a cerut mai puține solicitări. Raportul rămâne în coadă.
+sync_reader_body	Trimite poziția cărților YBX. Serverul numără minutele; secundele de pe dispozitiv sunt doar pentru comparație.
+sync_reader_days	Ai citit: %s
+sync_reader_hour	%d h %d min
+sync_reader_min	%d min
+sync_reader_none	Nu s-a înregistrat încă nicio lectură. Deschide o carte descărcată și citește puțin.
+sync_reader_queued	%s
+sync_reader_sent	Rapoarte în coada de trimitere: %s
+sync_reader_streak	Zile consecutive: %s
+sync_reader_title	Statistici de lectură pe dispozitiv
+sync_reader_today	Azi: %s
+sync_reader_total	Total: %s
+sync_reported	Raportul descărcării a fost trimis. În coadă: %d
+sync_save_failed	Setarea de sincronizare nu a putut fi salvată.
+sync_saved	Setarea de sincronizare a lecturii a fost salvată.
+sync_sd_error	Trimis, dar cardul nu a putut fi actualizat. Se va retrimite.
+sync_stock_body	Licorice nu transmite sesiunile de lectură către YBX. Poți vedea în continuare statisticile din cloud.
+sync_stock_title	Indisponibil pe firmware-ul original
+sync_track_failed	Urmărirea progresului nu a putut fi activată. Verifică dacă funcționează cardul de memorie.
+sync_unmapped	YBX nu a identificat cartea (unmapped). Raportul a fost eliminat.
+technical	Detalii tehnice
+try_again	Încearcă din nou
+try_other	Alege alt raft sau caută după titlu ori autor.
+unavailable	Nu există detalii.
+upcoming	Urmează
+update_available	YBX %s este disponibil
+update_available_body	Versiunea %s, %d KiB. O descarci?
+update_check	Verifică actualizările
+update_check_failed	Actualizările nu au putut fi verificate
+update_checking	Verificăm actualizările…
+update_close	Închide
+update_download_failed	Actualizarea nu a putut fi descărcată. Încearcă din nou.
+update_downloading	Se descarcă actualizarea… %d%%
+update_install	Cum se instalează
+update_later	Mai târziu
+update_none	Ai cea mai recentă versiune
+update_none_body	YBX XTApp este la zi.
+update_now	Descarcă actualizarea
+update_ready_title	Actualizare pregătită
+update_saved	Pachet salvat: %s
+update_saved_hint	Pentru instalare, deschide pachetul descărcat din „All Files”.
+update_title	Actualizare
+view_day	Deschide ziua
+welcome_body	Conectează YBX pentru a vedea rafturile tale și a descărca cărți pe dispozitiv.
+welcome_title	Toate cărțile tale într-o bibliotecă

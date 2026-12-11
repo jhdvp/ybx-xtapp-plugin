@@ -1,0 +1,339 @@
+about_body	YBX uchun mustaqil ilova. YBX nomi va belgisi YBXga tegishli. ybx.app
+about_book	Kitob haqida
+about_title	Ilova haqida
+account_books_stay	Yuklangan kitoblar shu qurilmada qoladi.
+account_connected	YBXga ulangan
+account_disconnect	Qurilmani uzish
+account_kept	Bu qurilmada YBX sozlamalari tiklanmadi. Hisob oʻzgarmadi.
+account_manage	Kitob xizmatlari va kutubxonani my.ybx.app saytida boshqaring.
+account_not_connected	Ulanmagan
+account_signout	Bu qurilmada hisobdan chiqish
+active_time	Oʻqilgan vaqt
+activity_awards	Yutuqlar
+activity_books_year	%s-yildagi kitoblar
+activity_calendar	Taqvim
+activity_goal	Yillik maqsad
+activity_streak	Ketma-ket kunlar
+activity_time	Oʻqish vaqti
+activity_today	Bugun
+activity_try_later	Keyinroq urinib koʻring. Yuklangan kitoblarni oʻqish mumkin.
+activity_unavailable	Hozircha oʻqish statistikasi yoʻq
+activity_week	Shu hafta
+all_providers	Barcha xizmatlar
+apply_filters	Kitoblarni koʻrsatish
+award_title	Yutuq
+awards_hint	Bu yerda erishgan va keyingi yutuqlaringiz koʻrinadi.
+awards_none	Hozircha yutuqlar yoʻq
+back	Orqaga
+back_to_library	Kutubxonaga qaytish
+book_actions	Kitob amallari
+book_stats_title	Oʻqish statistikasi
+busy_body	YBXga ulanmoqda
+busy_download	Yuklanmoqda
+busy_hint	Yuklangan kitoblarni tarmoqsiz ham oʻqish mumkin.
+busy_title	Yangilanmoqda
+calendar_hint	Oʻqigan kunlaringiz nuqta bilan belgilanadi
+calendar_no_date	Server bugungi sanani yubormadi.
+calendar_retry	Statistikani qayta ochib, yana urinib koʻring.
+calendar_title	Oʻqish kuni
+calendar_unavailable	Taqvim ochilmadi
+cancel	Bekor qilish
+cancelled	Bekor qilindi
+catalog_partial	Ayrim manbalar javob bermadi. Qayta urinish uchun yangilang.
+catalog_tab_all	Barchasi
+catalog_tab_device	Qurilmada
+catalog_title	Kutubxonangiz
+check_device_storage	Qurilma xotirasini tekshirish
+check_storage	Xotirani tekshirish
+clippings_get	Iqtiboslar kalitini olish
+clippings_intro	Alohida kalit bilan KOSync iqtibos va qaydlaringizni YBXga yubora oladi. Buning uchun qurilma dasturidagi KOSync iqtiboslarni sinxronlashi kerak.
+clippings_invalid	Server yaroqsiz iqtiboslar kalitini yubordi.
+clippings_note	Uni KOSync sozlamalarida oʻqish joyi kaliti oʻrniga kiriting.
+clippings_revoke	Iqtiboslar kalitini bekor qilish
+clippings_revoked	Iqtiboslar kaliti bekor qilindi.
+clippings_title	Iqtiboslar va qaydlar
+close_app	YBX ni yopish
+conn_help	Ulanish muammolari
+connect	YBXga ulanish
+connect_first	Avval YBX hisobingizni ulang.
+connected	Ulangan
+continue_none	Boshlangan kitob yoʻq
+continue_none_body	YBX kutubxonangizdan kitob oʻqishni boshlang. U shu yerda koʻrinadi.
+continue_reading	Oʻqishni davom ettirish
+data_sources	Ma’lumotlar: 
+day_note	Faqat kunlik jami koʻrsatiladi, alohida seanslar emas.
+details_title	Yuklash tafsilotlari
+diagnostics_hint	Oʻqish vaqti qoʻshilmaydi
+diagnostics_title	Oʻqilgan soniyalarni solishtirish
+disconnect	Uzish
+disconnect_body	Bu qurilma YBXdan uziladi. Qayta ulash uchun yangi kod kerak. Yuklangan kitoblar qoladi.
+disconnect_q	Bu qurilma uzilsinmi?
+disconnected	Qurilma YBXdan uzildi.
+download	Yuklab olish
+download_cancelled	Yuklab olish bekor qilindi.
+downloaded	Yuklangan
+downloaded_kib	%d KB yuklandi
+earned	Olingan
+empty_offline	Qurilmada hali kitob yoʻq
+empty_offline_cta	Wi-Fi tarmogʻisiz oʻqish uchun kutubxonadan kitob yuklab oling.
+err_already	Kitob yuklangan. «Oʻqish»ni tanlang.
+err_append	Qurilma dasturi faylni qismlarga boʻlib yoza olmaydi.
+err_book_id	Kitobning ID raqami yaroqsiz.
+err_catalog	Server yaroqsiz kitoblar roʻyxatini yubordi.
+err_create	Yuklash uchun fayl yaratilmadi.
+err_download_timeout	Yuklash vaqti tugadi. Qayta urinib koʻring.
+err_first	Avval shu kitobni yuklab oling.
+err_full	Yuklanganlar roʻyxati toʻla (32 ta kitob). Avval bittasini oʻchiring.
+err_http	Server xatosi (HTTP %d): 
+err_https	Yuklash havolasi xavfsiz emas. HTTPS kerak.
+err_no_local	Bu kitob qurilmada yoʻq.
+err_no_network	Tarmoq yoʻq. Wi-Fi ulanishini tekshiring.
+err_no_response	Server javob bermadi. Qayta urinib koʻring.
+err_no_slot	Yuklanadigan fayl uchun boʻsh nom topilmadi.
+err_open	Kitob ochilmadi: 
+err_rate	Soʻrovlar juda koʻp. Bir daqiqadan soʻng qayta urinib koʻring.
+err_remove	Kitob fayli oʻchirilmadi.
+err_remove_meta	Oʻqish ma’lumotlari oʻchirilmadi. Kitob saqlandi.
+err_removed	Bu qurilma YBX hisobidan olib tashlangan. Sozlamalar > Hisob boʻlimidan chiqing va uni qayta ulang.
+err_request	Soʻrov yuborilmadi: 
+err_source	Bu doʻkon hali ulanmagan. Uni ybx.app saytida ulang.
+err_timeout	Soʻrov vaqti tugadi. Qayta urinib koʻring.
+err_too_big	Kitob qurilma dasturining 8 MB yuklash chegarasidan katta.
+err_too_big_32	Kitob 32 MB chegarasidan katta.
+err_unavailable	Kutubxona vaqtincha ochilmayapti. Keyinroq urinib koʻring.
+err_wait	Biroz kutib, qayta urinib koʻring.
+failed_body	Yuklash tugamadi. Boshqa kitoblaringiz oʻzgarmadi.
+failed_title	Kitob saqlanmadi
+filter	Filtr
+find_book	Keyingi kitobni toping
+find_book_body	Ulangan barcha xizmatlarda nomi yoki muallifi boʻyicha qidiring.
+finished	Oʻqib boʻlingan
+goal_ahead	Rejadan %s ta kitob oldinda
+goal_behind	Rejadan %s ta kitob ortda
+goal_on_track	Rejaga muvofiq
+hash_check	EPUB raqamli izi: 
+in_library	Kutubxonangizda
+kb_abc	abc
+kb_backspace	Oʻchirish
+kb_more	123
+kb_ok	OK
+kb_shift	Bosh harf
+kb_space	Boʻsh joy
+kb_title	YBXda qidirish
+keep_book	Kitobni saqlab qolish
+keep_open	Yuklash tugaguncha YBXni yopmang.
+kosync_check	Kalitni tekshirish
+kosync_get	Ulanish ma’lumotlarini olish
+kosync_hide	Kirish ma’lumotlarini yashirish
+kosync_hint	Oʻqish joyini sinxronlash
+kosync_https	Qurilma HTTPSni qoʻllasa: https://%s/api/v1/crosspoint/kosync
+kosync_intro	Alohida kalit oling va uni shu qurilmaning KOSync sozlamalariga qoʻlda kiriting.
+kosync_invalid	Server yaroqsiz kalit yubordi.
+kosync_ok	Server kalitni qabul qildi. Sinxronlashni qurilmada tekshiring.
+kosync_pass	Parol:
+kosync_rejected	Server kalitni qabul qilmadi (HTTP %d). Yangi kalit oling.
+kosync_reveal	Kirish ma’lumotlarini koʻrsatish
+kosync_server	Server:
+kosync_user	Foydalanuvchi: ybx
+last_error	Oxirgi yuklash xatosi
+loading	Yuklanmoqda
+min	 daq
+msg_check	Eslatma
+msg_ok	Tayyor
+nav_activity	Statistika
+nav_library	Kutubxona
+nav_search	Qidiruv
+no_books	Bu javonda hozircha kitob yoʻq
+no_description	Kitob tavsifi yoʻq.
+no_match	Mos kitob topilmadi
+no_match_body	Imloni tekshiring yoki boshqa nom yoki muallif bilan qidiring.
+offline_body	Qurilma sozlamalarida Wi-Fi tarmogʻini yoqing va YBXga qayting. Yuklangan kitoblar tarmoqsiz ham ochiladi.
+offline_no	Yuklanmagan
+offline_retry	Qayta ulanish
+offline_sub	Oflayn oʻqish mumkin
+offline_title	Wi-Fi tarmogʻiga ulaning
+offline_yes	Oflayn oʻqish mumkin
+open_book	Kitobni ochish
+open_downloads	Yuklangan kitoblar
+open_library	Kutubxonani ochish
+open_reason_invalid	qurilma bu fayl nomini qabul qilmaydi; faylni «All Files» boʻlimidan oching
+open_reason_not_found	fayl xotira kartasida yoʻq
+open_reason_not_supported	qurilmada bu formatni ochadigan dastur yoʻq
+open_refused	qurilma faylni ochmadi: fayl topilmagan, format qoʻllanmagan yoki karta oʻqilmagan boʻlishi mumkin
+open_saved_as	%s nomi bilan saqlandi
+open_unsupported_hint	Bu dasturiy ta’minot ilova ichidan kitob ochmaydi. Buning uchun yangiroq versiya kerak. Fayl qurilmada: kitobni «All Files» boʻlimidan oching.
+open_unsupported_title	Kitob saqlandi
+pair_approve	Telefonda kirishni tasdiqlang, soʻng «Tekshirish»ni tanlang.
+pair_check	Tekshirish
+pair_code_expired	Muddati tugagan
+pair_denied	Kod muddati tugagan yoki kirish rad etilgan.
+pair_enter_code	va shu kodni kiriting
+pair_expired_body	Ulanish uchun yangi kod oling.
+pair_expired_title	Yangi kod kerak
+pair_new_code	Yangi kod olish
+pair_on_phone	Telefonda ushbu manzilni oching:
+pair_open	Telefonda my.ybx.app/pair sahifasini oching.
+pair_pending	Hali tasdiqlanmagan. Telefonda tasdiqlab, qayta tekshiring.
+pair_slow	Hali erta. Bir necha soniyadan soʻng tekshiring.
+pair_title	YBXga ulanish
+paired_body	Kutubxonangiz tayyor
+position_sync_title	Oʻqish joyini sinxronlash
+provider	Xizmat
+read_now	Oʻqish
+reading_progress	Oʻqish jarayoni
+ready	Oʻqishga tayyor
+ready_body	Kitob qurilmaga saqlandi. Uni tarmoqsiz ham oʻqish mumkin.
+received_kib	%d KB qabul qilindi
+recorded	Shu kuni oʻqilgan vaqt
+remove_body	Kitob YBX kutubxonangizda qoladi. Faqat shu qurilmadagi fayl oʻchiriladi.
+remove_download	Yuklangan nusxani oʻchirish
+remove_q	Qurilmadan oʻchirilsinmi?
+removed	Kitob qurilmadan oʻchirildi.
+retry_reports	Hisobotlarni qayta yuborish
+run_check	Xotirani tekshirish
+saved_queue_full	Kitob saqlandi, ammo yuklash hisoboti navbatga qoʻshilmadi.
+saving_book	Kitob saqlanmoqda…
+search_query	Nomi yoki muallifi
+search_results	Qidiruv natijalari
+select_day	Kunni tanlash
+selected	Tanlangan
+server	Server
+server_auto	Avto
+server_eu	Yevropa
+server_main	Asosiy
+server_note	Uyqudan oldin yangilash yoki sinxronlash yoqilgan boʻlsa, uni oʻchirib, qayta yoqing.
+server_pt	Portugaliya
+session_body	YBX seansi tugadi. Yuklangan kitoblarni hali ham oʻqish mumkin.
+session_title	Hisobga qayta kiring
+sessions	Seanslar
+settings	Sozlamalar
+settings_account	Hisob
+settings_help	Yordam va tekshiruvlar
+settings_kb_kk	Qozoqcha klaviatura
+settings_kb_kk_sub	Ekran klaviaturasiga qozoq harflarini qoʻshadi
+settings_keyboard	Klaviatura
+settings_kosync	KOSync
+settings_language	Til
+settings_reader_cp	Qurilma dasturi: CrossPoint
+settings_reader_stock	XTApp API 2.26
+settings_reading	Oʻqish joyini sinxronlash
+settings_sleep	Uyqu ekrani
+shelf_all	Barcha kitoblar
+shelf_device	Qurilmada
+shelf_finished	Oʻqib boʻlingan
+shelf_label	Javon
+shelf_reading	Oʻqiyapman
+shelf_uploaded	Yuklagan kitoblarim
+shelf_want	Oʻqishni xohlayman
+signout	Hisobdan chiqish
+signout_body	Bu qurilmada hisobdan chiqasiz. Boshqa qurilmalar ulanib qoladi, yuklangan kitoblar oʻchmaydi.
+signout_q	Shu qurilmada hisobdan chiqilsinmi?
+sleep_bad_card	Server yuborgan rasm bu ekranga mos emas. Oldingi rasm qoldi.
+sleep_before	Uyqudan oldin yangilash
+sleep_busy	Rasmni yangilashdan oldin biroz kuting.
+sleep_cache_failed	Rasm uchun xotira tayyorlanmadi.
+sleep_confirm_stock	Qurilmada tasdiqlang. «Off wallpaper» uchun «Default» tanlangan boʻlishi kerak.
+sleep_hint_cp	Qurilmaning uyqu sozlamalarida «Custom» yoki «Cover + Custom»ni tanlang.
+sleep_hint_stock	Qurilmada tasdiqlang. «Off wallpaper» uchun «Default»ni tanlang.
+sleep_incomplete	Rasm toʻliq yuklanmadi. Oldingi rasm qoldi.
+sleep_need_card	Avval rasmni yangilang.
+sleep_net_failed	Serverga ulanib boʻlmadi (%s). Oldingi rasm qoldi.
+sleep_not_ours	Hozirgi uyqu ekrani YBXniki emas.
+sleep_opts_cp	Quvvat 20 foizdan yuqori boʻlsa, saqlangan Wi-Fi tarmogʻi ishlatiladi. Quick Resume yangilashni oʻtkazib yuboradi va rasm oʻzgarmaydi.
+sleep_opts_stock	Licorice tizimida sinov funksiyasi: uyqu paytida tarmoq kerak. Ishlamasa, hozirgi rasm qoladi.
+sleep_preview	Rasmni koʻrish uchun yangilang
+sleep_refresh_card	Rasmni yangilash
+sleep_refresh_failed	Rasm yangilanmadi (HTTP %d). Oldingi rasm qoldi.
+sleep_refresh_opts	Avtomatik yangilash
+sleep_restore	Odatdagi uyqu ekranini qaytarish
+sleep_restore_failed	Odatdagi uyqu ekrani tiklanmadi.
+sleep_restore_requested	Odatdagi uyqu ekranini tiklash soʻraldi.
+sleep_restored	Odatdagi uyqu ekrani tiklandi.
+sleep_save_failed	Rasm saqlanmadi. Oldingi rasm qoldi.
+sleep_saved	Uyqu ekranidagi rasm yangilandi.
+sleep_select_failed	YBX uyqu ekrani oʻrnatilmadi.
+sleep_selected_cp	Tanlandi. Qurilmaning uyqu sozlamalarida «Custom»ni tanlang.
+sleep_setting_failed	Avtomatik yangilash sozlamasi saqlanmadi.
+sleep_setting_saved	Avtomatik yangilash sozlamasi saqlandi.
+sleep_too_big	Rasm juda katta. Oldingi rasm qoldi.
+sleep_use	YBX uyqu ekranini tanlash
+sort_added	Qoʻshilgan sana
+sort_author	Muallif boʻyicha
+sort_label	Saralash
+sort_opds	OPDS javonidagi tartib
+sort_progress	Oʻqilgan qismi boʻyicha
+sort_title	Nomi boʻyicha
+started	Boshlanishi
+storage_body	YBX kichik vaqtinchalik fayl yaratadi, unga yozadi, uni oʻqiydi va oʻchiradi. Kitoblaringizga tegmaydi.
+storage_check	Xotirani tekshirish
+storage_failed	Xotira tekshiruvi oʻtmadi: 
+storage_ok	Yaratish, qoʻshish, oʻqish va oʻchirish: OK
+storage_test	Yuklash xotirasini tekshirish
+stores_body	Yandex Books, WB Books va LitRes YBX saytida ulanadi. Kodni telefonda skanerlang:
+stores_how	Qanday ulanadi
+stores_refresh	Kutubxonani yangilash
+stores_steps	YBX hisobingizga kiring, doʻkonni ulang, soʻng bu yerga qaytib, kutubxonani yangilang.
+stores_title	Doʻkonlarni ulash
+support_title	Yordam va tekshiruvlar
+sync_accepted	YBX oʻqish joyini qabul qildi. Yandexga yetkazish alohida bajariladi.
+sync_before_sleep	Uyqudan oldin sinxronlash
+sync_done	Oʻqish jarayoni sinxronlandi.
+sync_downloads	Yuklash hisobotlarini yuborish
+sync_intro	YBX ochilganda oʻqish jarayoni yuboriladi. Yuborilmagan ma’lumot navbatda qoladi.
+sync_needs_cp	Oʻqishni sinxronlash uchun CrossPoint dasturiy ta’minoti kerak.
+sync_no_document	Yuklangan faylni YBX uchun aniqlab boʻlmadi.
+sync_no_key	KOSync kaliti yoʻq yoki rad etilgan. KOSync sozlamalarini ochib, ulanish ma’lumotlarini oling.
+sync_no_match	Oʻqilgan kitoblar orasida YBXdan olingani yoʻq. Yuboriladigan ma’lumot yoʻq.
+sync_no_reader_match	Soʻnggi oʻqishlar ichida YBXdan yuklangan kitob yoʻq. Avval shunday kitobni qurilmaning oʻqish dasturida oching.
+sync_no_reading	Bu qurilmada hali hech narsa oʻqilmagan.
+sync_none	Yuboriladigan ma’lumot yoʻq.
+sync_note	Oʻqish joyi kutubxonada saqlanishi uchun yuklangan kitoblarni YBX orqali oching. Uyqudan oldin sinxronlash uchun quvvat 20 foizdan yuqori boʻlishi kerak.
+sync_now	Hozir sinxronlash
+sync_pending	Hisobot hali yuborilmadi (HTTP %d). Keyin yana yuboriladi.
+sync_pending_all	Ayrim hisobotlar hali navbatda.
+sync_queue_error	Oʻqish hisobotlari navbati shikastlangan. Hisobotlar saqlandi.
+sync_rate_limited	YBX soʻrovlarni kamaytirishni soʻradi. Hisobot navbatda qoladi.
+sync_reader_body	YBX kitoblaridagi oʻqish joyi yuboriladi. Daqiqalarni server hisoblaydi. Qurilmadagi soniyalar faqat solishtirish uchun.
+sync_reader_days	Oʻqilgan: %s
+sync_reader_hour	%d soat %d daq
+sync_reader_min	%d daq
+sync_reader_none	Hali oʻqish qayd etilmagan. Yuklangan kitobni ochib, biroz oʻqing.
+sync_reader_queued	%s
+sync_reader_sent	Yuborish navbatidagi hisobotlar: %s
+sync_reader_streak	Ketma-ket: %s kun
+sync_reader_title	Qurilmadagi oʻqish statistikasi
+sync_reader_today	Bugun: %s
+sync_reader_total	Jami: %s
+sync_reported	Yuklash hisoboti yuborildi. Navbatda: %d
+sync_save_failed	Sinxronlash sozlamasi saqlanmadi.
+sync_saved	Oʻqishni sinxronlash sozlamasi saqlandi.
+sync_sd_error	Yuborildi, ammo xotira kartasiga yozilmadi. Qayta yuboriladi.
+sync_stock_body	Licorice oʻqish seanslarini YBXga bildirmaydi. Bulutdagi statistikani koʻrishingiz mumkin.
+sync_stock_title	Standart qurilma dasturida ishlamaydi
+sync_track_failed	Oʻqish jarayonini kuzatish yoqilmadi. Xotira kartasini tekshiring.
+sync_unmapped	YBX bu kitobni tanimadi (unmapped). Hisobot oʻchirildi.
+technical	Texnik tafsilotlar
+try_again	Qayta urinish
+try_other	Boshqa javonni tanlang yoki nomi yoki muallifi boʻyicha qidiring.
+unavailable	Tafsilotlar yoʻq.
+upcoming	Keyingilari
+update_available	YBX %s mavjud
+update_available_body	%s versiya, %d KiB. Yuklab olinsinmi?
+update_check	Yangilanishni tekshirish
+update_check_failed	Yangilanishni tekshirib boʻlmadi
+update_checking	Yangilash tekshiruvi…
+update_close	Yopish
+update_download_failed	Yangilanish yuklanmadi. Qayta urinib koʻring.
+update_downloading	Yangilanish yuklanmoqda… %d%%
+update_install	Qanday oʻrnatiladi
+update_later	Keyinroq
+update_none	Sizda eng soʻnggi versiya
+update_none_body	YBX XTApp yangilangan.
+update_now	Yangilanishni yuklab olish
+update_ready_title	Yangilanish tayyor
+update_saved	Paket saqlandi: %s
+update_saved_hint	Yangilanishni oʻrnatish uchun yuklangan paketni «All Files» boʻlimidan oching.
+update_title	Yangilanish
+view_day	Kunni ochish
+welcome_body	Javonlaringizni koʻrish va shu qurilmaga kitob yuklash uchun YBXga ulaning.
+welcome_title	Barcha kitoblaringiz bir kutubxonada

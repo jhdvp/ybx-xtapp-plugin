@@ -1,0 +1,339 @@
+about_body	Барномаи мустақил барои YBX. Ном ва нишони YBX ба YBX тааллуқ доранд. ybx.app
+about_book	Дар бораи китоб
+about_title	Дар бораи барнома
+account_books_stay	Китобҳои боргирифта дар ин дастгоҳ мемонанд.
+account_connected	Ба YBX пайваст аст
+account_disconnect	Қатъи пайвасти ин дастгоҳ
+account_kept	Танзимоти YBX дар ин дастгоҳ пок нашуд. Ҳисоб тағйир наёфт.
+account_manage	Хизматҳои китоб ва китобхонаатонро дар my.ybx.app идора кунед.
+account_not_connected	Пайваст нашудааст
+account_signout	Баромадан аз ҳисоб дар ин дастгоҳ
+active_time	Вақти хониш
+activity_awards	Дастовардҳо
+activity_books_year	Китобҳои соли %s
+activity_calendar	Тақвим
+activity_goal	Ҳадафи солона
+activity_streak	Рӯзҳои пайдарпай
+activity_time	Вақти хониш
+activity_today	Имрӯз
+activity_try_later	Баъдтар такрор кунед. Китобҳои боргирифтаро ҳоло ҳам хонда метавонед.
+activity_unavailable	Ҳанӯз омори хониш нест
+activity_week	Ин ҳафта
+all_providers	Ҳамаи хизматҳо
+apply_filters	Намоиши китобҳо
+award_title	Дастовард
+awards_hint	Дар ин ҷо дастовардҳои гирифташуда ва навбатии шумо нишон дода мешаванд.
+awards_none	Ҳанӯз дастоварде нест
+back	Бозгашт
+back_to_library	Бозгашт ба китобхона
+book_actions	Амалҳо бо китоб
+book_stats_title	Омори хониш
+busy_body	Пайвастшавӣ ба YBX
+busy_download	Боргирӣ
+busy_hint	Китобҳои боргирифта бе шабака ҳам дастрасанд.
+busy_title	Навсозӣ
+calendar_hint	Нуқта рӯзҳои хонишро нишон медиҳад
+calendar_no_date	Сервер санаи имрӯзро нафиристод.
+calendar_retry	«Омор»-ро аз нав кушоед ва такрор кунед.
+calendar_title	Рӯзи хониш
+calendar_unavailable	Тақвим дастнорас аст
+cancel	Бекор кардан
+cancelled	Бекор шуд
+catalog_partial	Баъзе манбаъҳо ҷавоб надоданд. Барои такрор китобхонаро нав кунед.
+catalog_tab_all	Ҳама
+catalog_tab_device	Дастгоҳ
+catalog_title	Китобхонаи шумо
+check_device_storage	Санҷиши хотираи дастгоҳ
+check_storage	Санҷиши хотира
+clippings_get	Гирифтани калиди иқтибосҳо
+clippings_intro	Бо калиди ҷудогона KOSync иқтибосу ёддоштҳоро ба YBX мефиристад. Ин танҳо дар нармафзоре кор мекунад, ки KOSync-и он иқтибосҳоро ҳамоҳанг мекунад.
+clippings_invalid	Сервер барои иқтибосҳо калиди номувофиқ фиристод.
+clippings_note	Онро дар танзимоти KOSync ба ҷойи калиди мавқеи хониш ворид кунед.
+clippings_revoke	Бекор кардани калиди иқтибосҳо
+clippings_revoked	Калиди иқтибосҳо бекор шуд.
+clippings_title	Иқтибосҳо ва ёддоштҳо
+close_app	Бастани YBX
+conn_help	Мушкилоти пайвастшавӣ
+connect	Пайвастшавӣ ба YBX
+connect_first	Аввал ҳисоби YBX-и худро пайваст кунед.
+connected	Пайваст
+continue_none	Китоби оғозшуда нест
+continue_none_body	Китоберо аз китобхонаи YBX хондан гиред, он дар ин ҷо пайдо мешавад.
+continue_reading	Идомаи хониш
+data_sources	Маълумот: 
+day_note	Танҳо вақти умумии рӯз нишон дода мешавад, на ҳар ҷаласаи ҷудогона.
+details_title	Тафсилоти боргирӣ
+diagnostics_hint	Ба вақти хониш намеафзояд
+diagnostics_title	Муқоисаи сонияҳои хониш
+disconnect	Қатъи пайваст
+disconnect_body	Ин дастгоҳ дастрасӣ ба YBX-ро аз даст медиҳад. Барои пайвасти дубора рамзи нав лозим аст. Китобҳои боргирифта мемонанд.
+disconnect_q	Пайвасти ин дастгоҳ қатъ шавад?
+disconnected	Пайвасти ин дастгоҳ бо YBX қатъ шуд.
+download	Боргирӣ
+download_cancelled	Боргирӣ бекор шуд.
+downloaded	Боргирифта шуд
+downloaded_kib	%d КБ боргирӣ шуд
+earned	Гирифта шуд
+empty_offline	Дар дастгоҳ ҳанӯз китоб нест
+empty_offline_cta	Барои бе Wi-Fi хондан китоберо аз китобхона боргирӣ кунед.
+err_already	Китоб аллакай боргирӣ шудааст. «Хондан»-ро интихоб кунед.
+err_append	Ин нармафзор файлро қисм-қисм навишта наметавонад.
+err_book_id	Шиносаи китоб нодуруст аст.
+err_catalog	Сервер рӯйхати нодурусти китобҳоро фиристод.
+err_create	Файл барои боргирӣ сохта нашуд.
+err_download_timeout	Вақти боргирӣ гузашт. Дубора кӯшиш кунед.
+err_first	Аввал ин китобро боргирӣ кунед.
+err_full	Рӯйхат пур аст (32 китоб). Аввал як китобро нест кунед.
+err_http	Хатои сервер (HTTP %d): 
+err_https	Пайванди боргирӣ бехатар нест. HTTPS лозим аст.
+err_no_local	Ин китоб дар дастгоҳ нест.
+err_no_network	Шабака нест. Wi-Fi-ро санҷед.
+err_no_response	Сервер ҷавоб надод. Дубора кӯшиш кунед.
+err_no_slot	Барои файли боргирӣ номи озод ёфт нашуд.
+err_open	Китоб кушода нашуд: 
+err_rate	Дархостҳо зиёданд. Пас аз як дақиқа такрор кунед.
+err_remove	Файли китоб нест нашуд.
+err_remove_meta	Маълумоти хониш тоза нашуд. Китоб нигоҳ дошта шуд.
+err_removed	Ин дастгоҳ аз ҳисоби YBX хориҷ шудааст. Дар «Танзимот → Ҳисоб» бароед ва онро аз нав пайваст кунед.
+err_request	Дархост фиристода нашуд: 
+err_source	Ин мағоза ҳанӯз пайваст нест. Онро дар ybx.app пайваст кунед.
+err_timeout	Вақти интизори дархост гузашт. Дубора кӯшиш кунед.
+err_too_big	Китоб аз ҳадди боргирии нармафзор (8 МБ) калонтар аст.
+err_too_big_32	Китоб аз ҳадди 32 МБ калонтар аст.
+err_unavailable	Китобхона муваққатан дастнорас аст. Баъдтар такрор кунед.
+err_wait	Каме сабр кунед ва дубора кӯшиш кунед.
+failed_body	Боргирӣ анҷом наёфт. Китобҳои дигар тағйир наёфтанд.
+failed_title	Китоб захира нашуд
+filter	Полоиш
+find_book	Китоби навбатиро ёбед
+find_book_body	Дар ҳамаи хизматҳои пайваст аз рӯйи ном ё муаллиф ҷӯед.
+finished	Хонда шуд
+goal_ahead	Аз нақша %s китоб пеш ҳастед
+goal_behind	Аз нақша %s китоб қафо ҳастед
+goal_on_track	Мувофиқи нақша
+hash_check	Нишонаи EPUB: 
+in_library	Дар китобхонаатон
+kb_abc	абв
+kb_backspace	Пок кардан
+kb_more	123
+kb_ok	OK
+kb_shift	Ҳарфи калон
+kb_space	Фосила
+kb_title	Ҷустуҷӯ дар YBX
+keep_book	Нигоҳ доштани китоб
+keep_open	То анҷоми боргирӣ YBX-ро напӯшед.
+kosync_check	Санҷиши калид
+kosync_get	Гирифтани маълумоти пайваст
+kosync_hide	Пинҳон кардани маълумоти вуруд
+kosync_hint	Ҳамоҳангсозии мавқеи хониш
+kosync_https	Агар дастгоҳ HTTPS-ро дастгирӣ кунад: https://%s/api/v1/crosspoint/kosync
+kosync_intro	Калиди ҷудогона гиред ва онро дастӣ дар танзимоти KOSync-и ин дастгоҳ ворид кунед.
+kosync_invalid	Сервер калиди нодуруст фиристод.
+kosync_ok	Сервер калидро қабул кард. Ҳамоҳангсозиро дар худи дастгоҳ санҷед.
+kosync_pass	Гузарвожа:
+kosync_rejected	Сервер калидро қабул накард (HTTP %d). Калиди нав гиред.
+kosync_reveal	Намоиши маълумоти вуруд
+kosync_server	Сервер:
+kosync_user	Номи корбар: ybx
+last_error	Хатои охирини боргирӣ
+loading	Бор шуда истодааст
+min	 дақ
+msg_check	Диққат
+msg_ok	Тайёр
+nav_activity	Омор
+nav_library	Китобхона
+nav_search	Ҷустуҷӯ
+no_books	Дар ин раф ҳоло китоб нест
+no_description	Ин китоб тавсиф надорад.
+no_match	Китобе ёфт нашуд
+no_match_body	Имлоро санҷед ё номи дигар ё муаллифи дигарро ҷӯед.
+offline_body	Wi-Fi-ро дар танзимоти дастгоҳ фаъол кунед ва ба YBX баргардед. Китобҳои боргирифта бе шабака ҳам кушода мешаванд.
+offline_no	Боргирӣ нашудааст
+offline_retry	Пайвасти дубора
+offline_sub	Бе шабака дастрас аст
+offline_title	Ба Wi-Fi пайваст шавед
+offline_yes	Бе шабака дастрас аст
+open_book	Кушодани китоб
+open_downloads	Китобҳои боргирифта
+open_library	Кушодани китобхона
+open_reason_invalid	дастгоҳ ин номи файлро қабул намекунад; китобро аз «Ҳамаи файлҳо» кушоед
+open_reason_not_found	файл дигар дар корти хотира нест
+open_reason_not_supported	дар дастгоҳ барои ин формат барномаи хониш нест
+open_refused	дастгоҳ файлро накушод: шояд файл нест, формат дастгирӣ намешавад ё корт дастнорас аст
+open_saved_as	Бо номи %s захира шуд
+open_unsupported_hint	Барои кушодани китоб аз дохили барнома нармафзори навтар лозим аст. Файл захира шуд. «Ҳамаи файлҳо»-ро кушоед ва китобро интихоб кунед.
+open_unsupported_title	Китоб захира шуд
+pair_approve	Вурудро дар телефон тасдиқ кунед, сипас «Санҷидан»-ро интихоб кунед.
+pair_check	Санҷидан
+pair_code_expired	Муҳлат гузашт
+pair_denied	Муҳлати рамз гузашт ё вуруд рад шуд.
+pair_enter_code	ва ин рамзро ворид кунед
+pair_expired_body	Барои пайвастшавӣ рамзи нав гиред.
+pair_expired_title	Рамзи нав лозим аст
+pair_new_code	Гирифтани рамзи нав
+pair_on_phone	Дар телефон кушоед:
+pair_open	Дар телефон my.ybx.app/pair-ро кушоед.
+pair_pending	Вуруд ҳанӯз тасдиқ нашудааст. Дар телефон тасдиқ кунед ва аз нав санҷед.
+pair_slow	Ҳанӯз барвақт аст. Чанд сония мунтазир шавед ва аз нав санҷед.
+pair_title	Пайвастшавӣ ба YBX
+paired_body	Китобхонаатон омода аст
+position_sync_title	Ҳамоҳангсозии мавқеъ
+provider	Хизмат
+read_now	Хондан
+reading_progress	Пешрафти хониш
+ready	Омода барои хониш
+ready_body	Китоб дар дастгоҳ захира шуд. Онро бе шабака хонда метавонед.
+received_kib	%d КБ гирифта шуд
+recorded	Вақти хониши он рӯз
+remove_body	Китоб дар китобхонаи YBX мемонад. Танҳо файли ҳамин дастгоҳ нест мешавад.
+remove_download	Нест кардани нусхаи боргирифта
+remove_q	Аз ин дастгоҳ нест шавад?
+removed	Китоб аз дастгоҳ нест шуд.
+retry_reports	Бозфиристодани гузоришҳо
+run_check	Оғози санҷиши хотира
+saved_queue_full	Китоб захира шуд, вале гузориши боргирӣ ба навбат илова нашуд.
+saving_book	Китоб захира мешавад…
+search_query	Ном ё муаллиф
+search_results	Натиҷаҳои ҷустуҷӯ
+select_day	Рӯзро интихоб кунед
+selected	Интихоб шуд
+server	Сервер
+server_auto	Худкор
+server_eu	Аврупо
+server_main	Асосӣ
+server_note	Агар навсозии экран ё ҳамоҳангсозӣ пеш аз хоб фаъол бошад, онро хомӯш ва боз фаъол кунед.
+server_pt	Португалия
+session_body	Ҷаласаи YBX ба охир расид. Китобҳои боргирифта ҳанӯз дастрасанд.
+session_title	Дубора ворид шавед
+sessions	Ҷаласаҳо
+settings	Танзимот
+settings_account	Ҳисоб
+settings_help	Кумак ва ташхис
+settings_kb_kk	Тарҳбандии қазоқӣ
+settings_kb_kk_sub	Ҳарфҳои қазоқиро ба клавиатураи экран илова мекунад
+settings_keyboard	Клавиатура
+settings_kosync	KOSync
+settings_language	Забон
+settings_reader_cp	Нармафзор: CrossPoint
+settings_reader_stock	XTApp API 2.26
+settings_reading	Ҳамоҳангсозии мавқеъ
+settings_sleep	Экрани хоб
+shelf_all	Ҳамаи китобҳо
+shelf_device	Дар дастгоҳ
+shelf_finished	Хонда шуд
+shelf_label	Раф
+shelf_reading	Мехонам
+shelf_uploaded	Боргузориҳои ман
+shelf_want	Хондан мехоҳам
+signout	Баромадан
+signout_body	Маълумоти вуруд танҳо аз ин дастгоҳ пок мешавад. Дастгоҳҳои дигар пайваст мемонанд ва китобҳои боргирифта нигоҳ дошта мешаванд.
+signout_q	Дар ин дастгоҳ аз ҳисоб мебароед?
+sleep_bad_card	Сервер тасвири номувофиқ барои ин экран фиристод. Тасвири пешина монд.
+sleep_before	Навсозӣ пеш аз хоб
+sleep_busy	Пеш аз нав кардани тасвир каме сабр кунед.
+sleep_cache_failed	Хотира барои тасвир омода нашуд.
+sleep_confirm_stock	Дар дастгоҳ тасдиқ кунед. Барои Off wallpaper қимати Default-ро интихоб кунед.
+sleep_hint_cp	Дар танзимоти экрани хоби нармафзор Custom ё Cover + Custom-ро интихоб кунед.
+sleep_hint_stock	Интихобро дар дастгоҳ тасдиқ кунед. Қимати Off wallpaper бояд Default бошад.
+sleep_incomplete	Тасвир пурра нарасид. Тасвири пешина монд.
+sleep_need_card	Аввал тасвирро нав кунед.
+sleep_net_failed	Пайвастшавӣ ба сервер нашуд (%s). Тасвири пешина монд.
+sleep_not_ours	Экрани хоби ҷорӣ аз YBX нест.
+sleep_opts_cp	Ҳангоми аз 20% зиёд будани барқ Wi-Fi-и захирашударо истифода мебарад. Дар реҷаи Quick Resume навсозӣ намешавад ва тасвири ҷорӣ мемонад.
+sleep_opts_stock	Имкони озмоишии Licorice: ҳангоми хоби дастгоҳ шабака лозим аст. Агар кор накунад, тасвири ҷорӣ мемонад.
+sleep_preview	Барои пешнамоиш тасвирро нав кунед
+sleep_refresh_card	Нав кардани тасвир
+sleep_refresh_failed	Тасвир нав нашуд (HTTP %d). Тасвири пешина монд.
+sleep_refresh_opts	Навсозии худкор
+sleep_restore	Баргардондани экрани маъмулии хоб
+sleep_restore_failed	Экрани маъмулии хоб барқарор нашуд.
+sleep_restore_requested	Дархости баргардондани экрани маъмулии хоб фиристода шуд.
+sleep_restored	Экрани маъмулии хоб барқарор шуд.
+sleep_save_failed	Тасвир захира нашуд. Тасвири пешина монд.
+sleep_saved	Тасвири экрани хоб нав шуд.
+sleep_select_failed	Экрани хоби YBX таъин нашуд.
+sleep_selected_cp	Интихоб шуд. Дар танзимоти экрани хоби нармафзор Custom-ро интихоб кунед.
+sleep_setting_failed	Танзими навсозии худкор захира нашуд.
+sleep_setting_saved	Танзими навсозии худкор захира шуд.
+sleep_too_big	Тасвир аз ҳад калон аст. Тасвири пешина монд.
+sleep_use	Истифодаи экрани хоби YBX
+sort_added	Аз рӯйи санаи илова
+sort_author	Аз рӯйи муаллиф
+sort_label	Мураттабсозӣ
+sort_opds	Бо тартиби раф
+sort_progress	Аз рӯйи пешрафт
+sort_title	Аз рӯйи ном
+started	Оғоз
+storage_body	YBX файли хурди муваққатӣ месозад, ба он менависад, мехонад ва нест мекунад. Китобҳоятон тағйир намеёбанд.
+storage_check	Санҷиши хотира
+storage_failed	Санҷиши хотира ноком шуд: 
+storage_ok	Сохтан, навиштани иловагӣ, хондан ва нест кардан: муваффақ
+storage_test	Санҷиши хотираи боргирӣ
+stores_body	Яндекс Книги, WB Books ва ЛитРес дар сомонаи YBX пайваст мешаванд. Рамзро бо телефон скан кунед:
+stores_how	Тарзи пайвастшавӣ
+stores_refresh	Нав кардани китобхона
+stores_steps	Ба YBX ворид шавед, мағозаро пайваст кунед, баъд баргардед ва китобхонаро нав кунед.
+stores_title	Пайваст кардани мағозаҳо
+support_title	Кумак ва ташхис
+sync_accepted	YBX мавқеи хонишро қабул кард. Интиқол ба Яндекс ҷудогона аст.
+sync_before_sleep	Ҳамоҳангсозӣ пеш аз хоб
+sync_done	Мавқеи хониш ҳамоҳанг шуд.
+sync_downloads	Фиристодани гузоришҳои боргирӣ
+sync_intro	Мавқеи хониш ҳангоми кушодани YBX фиристода мешавад. Гузоришҳои нафиристода дар навбат мемонанд.
+sync_needs_cp	Барои ҳамоҳангсозии хониш нармафзори CrossPoint лозим аст.
+sync_no_document	Файли боргирифта барои YBX шинохта нашуд.
+sync_no_key	Калиди KOSync нест ё рад шудааст. Танзимоти KOSync-ро кушоед ва маълумоти пайвастро гиред.
+sync_no_match	Китоб хонда шуд, вале ҳеҷ кадомаш аз YBX нест. Чизе барои фиристодан нест.
+sync_no_reader_match	Маълумоти охирини хониш ба ягон китоби аз YBX боргирифта мувофиқ нест. Аввал китобро дар китобхони системавӣ кушоед.
+sync_no_reading	Дар ин дастгоҳ ҳанӯз чизе хонда нашудааст.
+sync_none	Чизе барои фиристодан нест.
+sync_note	Китобҳои боргирифтаро аз YBX кушоед, то мавқеи хониш ба китобхона фиристода шавад. Барои ҳамоҳангсозӣ пеш аз хоб беш аз 20% барқ лозим аст.
+sync_now	Ҳозир ҳамоҳанг кардан
+sync_pending	Гузориш ҳанӯз фиристода нашудааст (HTTP %d). Кӯшиш такрор мешавад.
+sync_pending_all	Баъзе гузоришҳо ҳанӯз дар навбатанд.
+sync_queue_error	Навбати мавқеъҳои хониш осеб дидааст. Гузоришҳо нигоҳ дошта шуданд.
+sync_rate_limited	YBX дархостҳоро камтар қабул мекунад. Гузориш дар навбат мемонад.
+sync_reader_body	Мавқеи китобҳои YBX-ро мефиристад. Дақиқаҳоро сервер мешуморад. Сонияҳои дастгоҳ танҳо барои муқоисаанд.
+sync_reader_days	Хонда шуд: %s
+sync_reader_hour	%d соат %d дақ
+sync_reader_min	%d дақ
+sync_reader_none	Ҳанӯз хонише сабт нашудааст. Китоби боргирифтаро кушоед ва андаке хонед.
+sync_reader_queued	%s
+sync_reader_sent	Дар навбати фиристодан: %s
+sync_reader_streak	Пайдарпай: %s рӯз
+sync_reader_title	Омори хониш дар ин дастгоҳ
+sync_reader_today	Имрӯз: %s
+sync_reader_total	Ҳамагӣ: %s
+sync_reported	Гузориши боргирӣ фиристода шуд. Боқимонда дар навбат: %d
+sync_save_failed	Танзими ҳамоҳангсозӣ захира нашуд.
+sync_saved	Танзими ҳамоҳангсозии хониш захира шуд.
+sync_sd_error	Фиристода шуд, вале корти хотира нав нашуд. Дубора фиристода мешавад.
+sync_stock_body	Licorice ба YBX дар бораи ҷаласаҳои хониш маълумот намедиҳад. Омори абрӣ ҳанӯз дастрас аст.
+sync_stock_title	Дар нармафзори заводӣ дастнорас аст
+sync_track_failed	Пайгирии хониш фаъол нашуд. Корти хотираро санҷед.
+sync_unmapped	YBX ин китобро нашинохт, бинобар ин гузориш аз навбат хориҷ шуд.
+technical	Тафсилоти техникӣ
+try_again	Такрор кардан
+try_other	Рафи дигарро интихоб кунед ё китобро аз рӯйи ном ё муаллиф ҷӯед.
+unavailable	Тафсилот нест.
+upcoming	Дар пеш
+update_available	YBX %s дастрас аст
+update_available_body	Нусхаи %s, %d КиБ. Боргирӣ шавад?
+update_check	Санҷиши навсозиҳо
+update_check_failed	Навсозиҳо санҷида нашуданд
+update_checking	Санҷиши навсозиҳо…
+update_close	Пӯшидани равзанаи навсозӣ
+update_download_failed	Навсозӣ боргирӣ нашуд. Дубора кӯшиш кунед.
+update_downloading	Боргирии навсозӣ… %d%%
+update_install	Тарзи насб
+update_later	Баъдтар
+update_none	Шумо нусхаи охиринро доред
+update_none_body	YBX XTApp ба навсозӣ ниёз надорад.
+update_now	Боргирии навсозӣ
+update_ready_title	Навсозӣ омода аст
+update_saved	Баста захира шуд: %s
+update_saved_hint	Барои насб кардани навсозӣ бастаи боргирифтаро аз бахши «Ҳамаи файлҳо» кушоед.
+update_title	Навсозӣ
+view_day	Кушодани рӯз
+welcome_body	Барои дидани рафҳо ва боргирии китобҳо ба ин дастгоҳ YBX-ро пайваст кунед.
+welcome_title	Ҳамаи китобҳоятон дар як китобхона

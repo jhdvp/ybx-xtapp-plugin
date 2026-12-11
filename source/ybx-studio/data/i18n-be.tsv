@@ -1,0 +1,339 @@
+about_body	Незалежная праграма для YBX. Назва і значок YBX належаць YBX. ybx.app
+about_book	Пра кнігу
+about_title	Пра праграму
+account_books_stay	Спампаваныя кнігі застануцца на гэтай чыталцы.
+account_connected	Падключана да YBX
+account_disconnect	Адлучыць гэту прыладу
+account_kept	Не ўдалося скінуць налады YBX. Уліковы запіс не зменены.
+account_manage	Кіруйце кніжнымі сэрвісамі і бібліятэкай на my.ybx.app.
+account_not_connected	Не падключана
+account_signout	Выйсці на гэтай прыладзе
+active_time	Час чытання
+activity_awards	Дасягненні
+activity_books_year	Кнігі за %s год
+activity_calendar	Каляндар
+activity_goal	Мэта на год
+activity_streak	Дзён запар
+activity_time	Час чытання
+activity_today	Сёння
+activity_try_later	Паспрабуйце пазней. Спампаваныя кнігі можна чытаць.
+activity_unavailable	Статыстыкі чытання пакуль няма
+activity_week	На гэтым тыдні
+all_providers	Усе сэрвісы
+apply_filters	Паказаць кнігі
+award_title	Дасягненне
+awards_hint	Тут з’явяцца вашы дасягненні і тыя, што яшчэ наперадзе.
+awards_none	Пакуль няма дасягненняў
+back	Назад
+back_to_library	У бібліятэку
+book_actions	Дзеянні з кнігай
+book_stats_title	Статыстыка чытання
+busy_body	Далучэнне да YBX
+busy_download	Спампоўванне
+busy_hint	Спампаваныя кнігі даступныя без сеткі.
+busy_title	Абнаўленне
+calendar_hint	Кропкай пазначаны дні, калі вы чыталі
+calendar_no_date	Сервер не даслаў сённяшнюю дату.
+calendar_retry	Зноў адкрыйце статыстыку і паўтарыце спробу.
+calendar_title	Дзень чытання
+calendar_unavailable	Каляндар недаступны
+cancel	Скасаваць
+cancelled	Скасавана
+catalog_partial	Не ўсе крыніцы адказалі. Абнавіце бібліятэку і паспрабуйце яшчэ раз.
+catalog_tab_all	Усе кнігі
+catalog_tab_device	На рыдары
+catalog_title	Ваша бібліятэка
+check_device_storage	Праверыць памяць прылады
+check_storage	Праверыць памяць
+clippings_get	Атрымаць ключ для цытат
+clippings_intro	Асобны ключ дазваляе KOSync дасылаць цытаты і нататкі ў YBX. Гэта працуе, толькі калі KOSync у гэтай прашыўцы сінхранізуе цытаты.
+clippings_invalid	Сервер даслаў непрыдатны ключ для цытат.
+clippings_note	Увядзіце яго ў наладах KOSync замест ключа для пазіцыі чытання.
+clippings_revoke	Адклікаць ключ для цытат
+clippings_revoked	Ключ для цытат адкліканы.
+clippings_title	Цытаты і нататкі
+close_app	Закрыць YBX
+conn_help	Праблемы з падключэннем
+connect	Падключыць YBX
+connect_first	Спачатку падключыце ўліковы запіс YBX.
+connected	Падключана
+continue_none	Няма пачатых кніг
+continue_none_body	Пачніце чытаць кнігу з бібліятэкі YBX, і яна з’явіцца тут.
+continue_reading	Працягнуць чытанне
+data_sources	Даныя: 
+day_note	Паказаны агульны час за дзень, без падзелу на сеансы.
+details_title	Звесткі пра спампоўванне
+diagnostics_hint	Не дадае часу чытання
+diagnostics_title	Параўноўваць секунды чытання
+disconnect	Адлучыць
+disconnect_body	Гэта прылада страціць доступ да YBX. Для паўторнага падключэння спатрэбіцца новы код. Спампаваныя кнігі застануцца.
+disconnect_q	Адлучыць гэту прыладу?
+disconnected	Гэта прылада адлучана ад YBX.
+download	Спампаваць
+download_cancelled	Спампоўванне скасавана.
+downloaded	Спампавана
+downloaded_kib	Спампавана %d КБ
+earned	Атрымана
+empty_offline	На прыладзе пакуль няма кніг
+empty_offline_cta	Спампуйце кнігу з бібліятэкі, каб чытаць без Wi-Fi.
+err_already	Кніга ўжо спампавана. Выберыце «Чытаць».
+err_append	Гэта прашыўка не падтрымлівае запіс файла часткамі.
+err_book_id	Няправільны ідэнтыфікатар кнігі.
+err_catalog	Сервер даслаў няправільны спіс кніг.
+err_create	Не ўдалося стварыць файл для спампоўвання.
+err_download_timeout	Час спампоўвання скончыўся. Паспрабуйце зноў.
+err_first	Спачатку спампуйце гэту кнігу.
+err_full	Спіс поўны (32 кнігі). Спачатку выдаліце адну кнігу.
+err_http	Памылка сервера (HTTP %d): 
+err_https	Спасылка неабароненая. Для спампоўвання патрэбны HTTPS.
+err_no_local	Гэтай кнігі няма на прыладзе.
+err_no_network	Няма сеткі. Праверце Wi-Fi.
+err_no_response	Сервер не адказаў. Паспрабуйце зноў.
+err_no_slot	Няма вольнай назвы для файла.
+err_open	Не ўдалося адкрыць кнігу: 
+err_rate	Зашмат запытаў. Паспрабуйце праз хвіліну.
+err_remove	Не ўдалося выдаліць файл кнігі.
+err_remove_meta	Не ўдалося ачысціць даныя чытання. Кніга захавана.
+err_removed	Прыладу выдалілі з уліковага запісу YBX. Выйдзіце праз «Налады → Уліковы запіс» і падключыце яе зноў.
+err_request	Не ўдалося даслаць запыт: 
+err_source	Гэта крама пакуль не падключана. Падключыце яе на ybx.app.
+err_timeout	Час чакання скончыўся. Паспрабуйце зноў.
+err_too_big	Кніга перавышае ліміт прашыўкі: 8 МБ.
+err_too_big_32	Кніга перавышае ліміт 32 МБ.
+err_unavailable	Бібліятэка часова недаступная. Паспрабуйце пазней.
+err_wait	Крыху пачакайце і паспрабуйце зноў.
+failed_body	Спампоўванне не скончылася. Астатнія кнігі не змяніліся.
+failed_title	Не ўдалося захаваць кнігу
+filter	Фільтр
+find_book	Знайдзіце наступную кнігу
+find_book_body	Шукайце паводле назвы ці аўтара ва ўсіх падключаных сэрвісах.
+finished	Прачытана
+goal_ahead	Апераджэнне плана (кніг): %s
+goal_behind	Адставанне ад плана (кніг): %s
+goal_on_track	Усё паводле плана
+hash_check	Адбітак EPUB: 
+in_library	У бібліятэцы
+kb_abc	абв
+kb_backspace	Сцерці
+kb_more	123
+kb_ok	OK
+kb_shift	Рэгістр
+kb_space	Прагал
+kb_title	Пошук у YBX
+keep_book	Пакінуць кнігу
+keep_open	Не закрывайце YBX, пакуль кніга не спампуецца.
+kosync_check	Праверыць ключ
+kosync_get	Атрымаць даныя для падключэння
+kosync_hide	Схаваць даныя ўваходу
+kosync_hint	Сінхранізацыя пазіцыі чытання
+kosync_https	Калі прылада падтрымлівае HTTPS: https://%s/api/v1/crosspoint/kosync
+kosync_intro	Атрымайце асобны ключ і ўвядзіце яго ўручную ў наладах KOSync на гэтай прыладзе.
+kosync_invalid	Сервер даслаў несапраўдны ключ.
+kosync_ok	Сервер прымае ключ. Праверце сінхранізацыю на самой чыталцы.
+kosync_pass	Пароль:
+kosync_rejected	Сервер адхіліў ключ (HTTP %d). Атрымайце новы.
+kosync_reveal	Паказаць даныя ўваходу
+kosync_server	Сервер:
+kosync_user	Імя карыстальніка: ybx
+last_error	Апошняя памылка спампоўвання
+loading	Загрузка
+min	 хв
+msg_check	Звярніце ўвагу
+msg_ok	Гатова
+nav_activity	Статыстыка
+nav_library	Бібліятэка
+nav_search	Пошук
+no_books	На гэтай паліцы пакуль няма кніг
+no_description	У гэтай кнігі няма апісання.
+no_match	Кніг не знойдзена
+no_match_body	Праверце напісанне ці ўвядзіце іншую назву або імя аўтара.
+offline_body	Уключыце Wi-Fi у наладах прылады і вярніцеся ў YBX. Спампаваныя кнігі адкрываюцца без сеткі.
+offline_no	Не спампавана
+offline_retry	Падключыцца нанова
+offline_sub	Даступна без сеткі
+offline_title	Падключыцеся да Wi-Fi
+offline_yes	Даступна без сеткі
+open_book	Адкрыць кнігу
+open_downloads	Спампаваныя кнігі
+open_library	Адкрыць бібліятэку
+open_reason_invalid	прылада не прымае гэту назву файла; адкрыйце кнігу праз «Усе файлы»
+open_reason_not_found	файла больш няма на карце памяці
+open_reason_not_supported	на прыладзе няма праграмы для гэтага фармату
+open_refused	прылада не адкрывае файл: яго няма, фармат не падтрымліваецца або карта недаступная
+open_saved_as	Захавана як %s
+open_unsupported_hint	Каб адкрываць кнігі з праграмы, патрэбна навейшая прашыўка. Файл захаваўся. Адкрыйце «Усе файлы» і выберыце кнігу.
+open_unsupported_title	Кніга захавана
+pair_approve	Пацвердзіце ўваход на тэлефоне і выберыце «Праверыць».
+pair_check	Праверыць
+pair_code_expired	Тэрмін мінуў
+pair_denied	Тэрмін дзеяння кода мінуў або ўваход адхілены.
+pair_enter_code	і ўвядзіце гэты код
+pair_expired_body	Атрымайце новы код для падключэння.
+pair_expired_title	Патрэбны новы код
+pair_new_code	Атрымаць новы код
+pair_on_phone	На тэлефоне адкрыйце
+pair_open	Адкрыйце my.ybx.app/pair на тэлефоне.
+pair_pending	Уваход пакуль не пацверджаны. Пацвердзіце на тэлефоне і праверце зноў.
+pair_slow	Яшчэ рана. Пачакайце некалькі секунд і праверце зноў.
+pair_title	Падключыць YBX
+paired_body	Ваша бібліятэка гатовая
+position_sync_title	Сінхранізацыя пазіцыі
+provider	Сэрвіс
+read_now	Чытаць
+reading_progress	Ход чытання
+ready	Гатова да чытання
+ready_body	Кніга захавана на прыладзе. Яе можна чытаць без сеткі.
+received_kib	Атрымана %d КБ
+recorded	Час чытання за дзень
+remove_body	Кніга застанецца ў бібліятэцы YBX. Будзе выдалены толькі файл на гэтай прыладзе.
+remove_download	Выдаліць спампаваную кнігу
+remove_q	Выдаліць з гэтай прылады?
+removed	Кніга выдалена з прылады.
+retry_reports	Даслаць справаздачы нанова
+run_check	Запусціць праверку памяці
+saved_queue_full	Кніга захавана, але справаздачу пра спампоўванне не ўдалося дадаць у чаргу.
+saving_book	Захаванне кнігі…
+search_query	Назва ці аўтар
+search_results	Вынікі пошуку
+select_day	Выберыце дзень
+selected	Выбрана
+server	Сервер
+server_auto	Аўта
+server_eu	Еўропа
+server_main	Асноўны
+server_note	Калі ўключана абнаўленне экрана ці сінхранізацыя перад сном, выключыце і зноў уключыце адпаведную наладу.
+server_pt	Партугалія
+session_body	Сеанс YBX скончыўся. Спампаваныя кнігі па-ранейшаму даступныя.
+session_title	Увайдзіце зноў
+sessions	Сеансы
+settings	Налады
+settings_account	Уліковы запіс
+settings_help	Даведка і дыягностыка
+settings_kb_kk	Казахская раскладка
+settings_kb_kk_sub	Дадае казахскія літары на экранную клавіятуру
+settings_keyboard	Клавіятура
+settings_kosync	KOSync
+settings_language	Мова
+settings_reader_cp	Прашыўка: CrossPoint
+settings_reader_stock	XTApp API 2.26
+settings_reading	Сінхранізацыя пазіцыі
+settings_sleep	Экран сну
+shelf_all	Усе кнігі
+shelf_device	На прыладзе
+shelf_finished	Прачытана
+shelf_label	Паліца
+shelf_reading	Чытаю
+shelf_uploaded	Мае запампоўкі
+shelf_want	Хачу прачытаць
+signout	Выйсці
+signout_body	Даныя ўваходу будуць выдалены толькі з гэтай прылады. Іншыя прылады застануцца падключанымі, а спампаваныя кнігі захаваюцца.
+signout_q	Выйсці на гэтай прыладзе?
+sleep_bad_card	Сервер даслаў выяву, непрыдатную для гэтага экрана. Засталася папярэдняя.
+sleep_before	Абнаўляць перад сном
+sleep_busy	Крыху пачакайце перад абнаўленнем выявы.
+sleep_cache_failed	Не ўдалося падрыхтаваць памяць для выявы.
+sleep_confirm_stock	Пацвердзіце на прыладзе. Для Off wallpaper выберыце Default.
+sleep_hint_cp	У наладах экрана сну прашыўкі выберыце Custom або Cover + Custom.
+sleep_hint_stock	Пацвердзіце выбар на прыладзе. Для Off wallpaper мусіць быць зададзена Default.
+sleep_incomplete	Выява атрымана не цалкам. Засталася папярэдняя.
+sleep_need_card	Спачатку абнавіце выяву.
+sleep_net_failed	Не ўдалося далучыцца да сервера (%s). Засталася папярэдняя выява.
+sleep_not_ours	Цяперашні экран сну не ад YBX.
+sleep_opts_cp	Працуе праз захаваную сетку Wi-Fi пры зарадзе вышэй за 20%. У рэжыме Quick Resume абнаўленне прапускаецца, застаецца цяперашняя выява.
+sleep_opts_stock	Эксперыментальная функцыя Licorice: патрэбны доступ да сеткі падчас сну. Пры няўдачы застанецца цяперашняя выява.
+sleep_preview	Абнавіце выяву для прагляду
+sleep_refresh_card	Абнавіць выяву
+sleep_refresh_failed	Не ўдалося абнавіць выяву (HTTP %d). Засталася папярэдняя.
+sleep_refresh_opts	Аўтаабнаўленне
+sleep_restore	Вярнуць звычайны экран сну
+sleep_restore_failed	Не ўдалося вярнуць звычайны экран сну.
+sleep_restore_requested	Дасланы запыт на вяртанне звычайнага экрана сну.
+sleep_restored	Звычайны экран сну вернуты.
+sleep_save_failed	Не ўдалося захаваць выяву. Засталася папярэдняя.
+sleep_saved	Выява экрана сну абноўлена.
+sleep_select_failed	Не ўдалося задаць экран сну YBX.
+sleep_selected_cp	Выбрана. У наладах экрана сну прашыўкі выберыце Custom.
+sleep_setting_failed	Не ўдалося захаваць наладу аўтаабнаўлення.
+sleep_setting_saved	Налада аўтаабнаўлення захавана.
+sleep_too_big	Выява завялікая. Засталася папярэдняя.
+sleep_use	Выкарыстоўваць экран сну YBX
+sort_added	Паводле даты дадання
+sort_author	Паводле аўтара
+sort_label	Сартаванне
+sort_opds	Як на паліцы
+sort_progress	Паводле ходу чытання
+sort_title	Паводле назвы
+started	Пачатак
+storage_body	YBX стварае невялікі часовы файл, дапісвае ў яго, чытае і выдаляе. Вашы кнігі не змяняюцца.
+storage_check	Праверка памяці
+storage_failed	Памылка праверкі памяці: 
+storage_ok	Стварэнне, дапісванне, чытанне і выдаленне: паспяхова
+storage_test	Праверыць памяць для спампоўвання
+stores_body	Яндэкс Кнігі, WB Books і ЛітРэс можна падключыць на сайце YBX. Адскануйце код тэлефонам:
+stores_how	Як падключыць
+stores_refresh	Абнавіць бібліятэку
+stores_steps	Увайдзіце ў YBX, падключыце краму, затым вярніцеся і абнавіце бібліятэку.
+stores_title	Падключыць крамы
+support_title	Даведка і дыягностыка
+sync_accepted	YBX прыняў пазіцыю чытання. Дастаўка ў Яндэкс адбываецца асобна.
+sync_before_sleep	Сінхранізаваць перад сном
+sync_done	Пазіцыя чытання сінхранізавана.
+sync_downloads	Даслаць справаздачы пра спампоўванне
+sync_intro	Пазіцыя чытання дасылаецца, калі вы адкрываеце YBX. Неадпраўленыя справаздачы застаюцца ў чарзе.
+sync_needs_cp	Для сінхранізацыі чытання патрэбна прашыўка CrossPoint.
+sync_no_document	Не ўдалося вызначыць спампаваны файл для YBX.
+sync_no_key	Ключа KOSync няма або ён адхілены. Адкрыйце налады KOSync і атрымайце даныя для падключэння.
+sync_no_match	Вы чыталі кнігі, але сярод іх няма кніг з YBX. Дасылаць няма чаго.
+sync_no_reader_match	Апошнія даныя чытання не адпавядаюць ніводнай кнізе з YBX. Спачатку адкрыйце спампаваную кнігу ў сістэмнай чыталцы.
+sync_no_reading	На гэтай прыладзе яшчэ нічога не чыталі.
+sync_none	Няма чаго дасылаць.
+sync_note	Адкрывайце спампаваныя кнігі праз YBX, каб пазіцыя чытання трапляла ў бібліятэку. Для сінхранізацыі перад сном патрэбны зарад вышэй за 20%.
+sync_now	Сінхранізаваць цяпер
+sync_pending	Справаздача яшчэ не адпраўлена (HTTP %d). Спроба паўторыцца.
+sync_pending_all	Некаторыя справаздачы яшчэ ў чарзе.
+sync_queue_error	Чарга пазіцый чытання пашкоджана. Справаздачы захаваны.
+sync_rate_limited	YBX просіць дасылаць запыты радзей. Справаздача застаецца ў чарзе.
+sync_reader_body	Дасылае пазіцыі кніг YBX. Хвіліны лічыць сервер; секунды з прылады толькі для параўнання.
+sync_reader_days	Прачытана: %s
+sync_reader_hour	%d гадз %d хв
+sync_reader_min	%d хв
+sync_reader_none	Чытанне яшчэ не запісана. Адкрыйце спампаваную кнігу і крыху пачытайце.
+sync_reader_queued	%s
+sync_reader_sent	У чарзе на адпраўку: %s
+sync_reader_streak	Дзён запар: %s
+sync_reader_title	Статыстыка чытання на гэтай прыладзе
+sync_reader_today	Сёння: %s
+sync_reader_total	Усяго: %s
+sync_reported	Справаздача пра спампоўванне адпраўлена. Яшчэ ў чарзе: %d
+sync_save_failed	Не ўдалося захаваць наладу сінхранізацыі.
+sync_saved	Налада сінхранізацыі чытання захавана.
+sync_sd_error	Даслана, але даныя на карце памяці не абноўлены. Адпраўка паўторыцца.
+sync_stock_body	Licorice не перадае YBX звесткі пра сеансы чытання. Статыстыка з воблака па-ранейшаму даступная.
+sync_stock_title	Недаступна ў завадской прашыўцы
+sync_track_failed	Не ўдалося ўключыць адсочванне чытання. Праверце карту памяці.
+sync_unmapped	YBX не распазнаў гэту кнігу, таму справаздача выдалена з чаргі.
+technical	Тэхнічныя звесткі
+try_again	Паспрабаваць зноў
+try_other	Выберыце іншую паліцу або знайдзіце кнігу паводле назвы ці аўтара.
+unavailable	Звестак няма.
+upcoming	Наперадзе
+update_available	Даступная версія YBX %s
+update_available_body	Версія %s, %d КіБ. Спампаваць?
+update_check	Праверыць абнаўленні
+update_check_failed	Не ўдалося праверыць абнаўленні
+update_checking	Правяраем абнаўленні…
+update_close	Закрыць акно абнаўлення
+update_download_failed	Не ўдалося спампаваць абнаўленне. Паспрабуйце зноў.
+update_downloading	Спампоўванне абнаўлення… %d%%
+update_install	Як усталяваць
+update_later	Пазней
+update_none	У вас найноўшая версія
+update_none_body	YBX XTApp не патрабуе абнаўлення.
+update_now	Спампаваць абнаўленне
+update_ready_title	Абнаўленне гатова
+update_saved	Пакет захаваны: %s
+update_saved_hint	Каб усталяваць абнаўленне, адкрыйце спампаваны пакет у раздзеле «Усе файлы».
+update_title	Абнаўленне
+view_day	Адкрыць дзень
+welcome_body	Падключыце YBX, каб праглядаць паліцы і спампоўваць кнігі на гэту прыладу.
+welcome_title	Усе вашы кнігі ў адной бібліятэцы

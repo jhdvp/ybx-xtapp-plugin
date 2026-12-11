@@ -14,6 +14,38 @@
 local SleepCard = require('app.sleep_card')
 local card          -- { image = layer, invert = boolean, decoded = boolean }
 local note
+-- This entry is also run from sleep. Keep its two messages local instead
+-- of loading the foreground UI or its dictionaries. Lock sessions share
+-- ctx.state with the main app (XTApp contract §15); no private file or
+-- network access is needed to read the user's language.
+local labels = {
+  en={"Open YBX and refresh the sleep screen picture.", "Could not show the picture. Open YBX and refresh it."},
+  ru={"Откройте YBX и обновите заставку.", "Не удалось показать заставку. Обновите её в YBX."},
+  kk={"YBX қолданбасын ашып, ұйқы экранының суретін жаңартыңыз.", "Суретті көрсету мүмкін болмады. Оны YBX қолданбасында жаңартыңыз."},
+  uk={"Відкрийте YBX й оновіть заставку.", "Не вдалося показати заставку. Оновіть її в YBX."},
+  be={"Адкрыйце YBX і абнавіце застаўку.", "Не ўдалося паказаць застаўку. Абнавіце яе ў YBX."},
+  uz={"YBX ilovasini oching va uyqu ekrani rasmini yangilang.", "Rasmni koʻrsatib boʻlmadi. Uni YBX ilovasida yangilang."},
+  ky={"YBX колдонмосун ачып, уйку экранынын сүрөтүн жаңыртыңыз.", "Сүрөттү көрсөтүү мүмкүн болгон жок. Аны YBX колдонмосунда жаңыртыңыз."},
+  tg={"YBX-ро кушоед ва тасвири экрани хобро нав кунед.", "Тасвир намоиш дода нашуд. Онро дар YBX нав кунед."},
+  hy={"Բացեք YBX-ը և թարմացրեք քնի էկրանի պատկերը։", "Պատկերը չհաջողվեց ցուցադրել։ Թարմացրեք այն YBX-ում։"},
+  ka={"გახსენით YBX და განაახლეთ ძილის ეკრანის სურათი.", "სურათის ჩვენება ვერ მოხერხდა. განაახლეთ ის YBX-ში."},
+  az={"YBX tətbiqini açın və yuxu ekranının şəklini yeniləyin.", "Şəkli göstərmək mümkün olmadı. Onu YBX tətbiqində yeniləyin."},
+  tk={"YBX programmasyny açyň we uky ekranynyň suratyny täzeläň.", "Suraty görkezip bolmady. Ony YBX programmasynda täzeläň."},
+  ro={"Deschide YBX și actualizează imaginea ecranului de repaus.", "Imaginea nu a putut fi afișată. Actualizeaz-o în YBX."},
+}
+local function normalize(value)
+  if type(value) ~= 'string' or #value > 40 then return nil end
+  local code = value:lower():gsub('_','-')
+  code = code:match('^(%a%a)$') or code:match('^(%a%a)%-[%w%-]+$')
+  return code == 'ua' and 'uk' or code
+end
+local function words(ctx)
+  local lang = normalize(ctx.state and ctx.state.lang)
+  if labels[lang] then return labels[lang] end
+  local system = normalize(ctx.i18n and ctx.i18n.locale)
+  -- English and Russian are the target locales reported by API 2.26.
+  return labels[system == 'en' and 'en' or 'ru']
+end
 
 local function release_card()
   if card and card.image then pcall(function() card.image:release() end) end
@@ -83,13 +115,13 @@ end
 
 local function load_card(ctx)
   release_card()
+  note = 1
   local ok, current = pcall(function() return SleepCard.current(ctx.storage, ctx.json) end)
   if not ok or type(current) ~= 'table' or type(current.bytes) ~= 'string' then
-    note = 'Open YBX and refresh the sleep card.'
     return
   end
   card = build_from_bits(ctx, current.bytes) or build_from_decode(ctx, current.bytes)
-  if not card then note = 'The stored card could not be drawn.' end
+  note = 2
 end
 
 function on_load(ctx)
@@ -115,13 +147,15 @@ function on_draw(ctx, g)
         if draw_card(g) then return end
       end
     end
-    note = 'The card could not be drawn.'
   end
 
-  local font = ctx.fonts.medium
+  local text = words(ctx)[note or 1]
+  -- The system UI language may use a different script. Use the actual
+  -- displayed text as the sample (all entries are under the 256-byte cap).
+  local font = ctx.fonts:size(24, text) or ctx.fonts.medium
   local mark=ctx.package:image('ybx_brand_88')
   if mark then g:image(mark,20,264,{w=48,h=48}) end
   g:text(20, 330, 'YBX.app', { font = font })
   g:text_box(20, 372, ctx.screen.width - 40, 120,
-    note or 'Open YBX and refresh the sleep card.', { font = font, wrap = 'word' })
+    text, { font = font, wrap = 'word' })
 end

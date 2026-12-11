@@ -1,0 +1,339 @@
+about_body	YBX üçin garaşsyz programma. YBX ady we nyşany YBX-e degişlidir. ybx.app
+about_book	Kitap barada
+about_title	Programma barada
+account_books_stay	Ýüklenen kitaplar bu enjamda galar.
+account_connected	YBX-e birikdirildi
+account_disconnect	Enjamy aýyr
+account_kept	Bu enjamda YBX sazlamalary başdaky ýagdaýa getirip bolmady. Hasap üýtgemedi.
+account_manage	Kitap hyzmatlaryny we kitaphanaňyzy my.ybx.app saýtynda dolandyryň.
+account_not_connected	Birikdirilmedik
+account_signout	Bu enjamda hasapdan çyk
+active_time	Okalan wagt
+activity_awards	Üstünlikler
+activity_books_year	%s: okalan kitaplar
+activity_calendar	Senenama
+activity_goal	Ýyllyk maksat
+activity_streak	Yzygiderli günler
+activity_time	Okalan wagt
+activity_today	Şu gün
+activity_try_later	Soňra gaýtadan synanyşyň. Ýüklenen kitaplary okap bilersiňiz.
+activity_unavailable	Heniz okalyş statistikasy ýok
+activity_week	Şu hepde
+all_providers	Ähli hyzmatlar
+apply_filters	Kitaplary görkez
+award_title	Üstünlik
+awards_hint	Bu ýerde gazanan we indiki gazanyp boljak üstünlikleriňiz görkeziler.
+awards_none	Heniz üstünlik ýok
+back	Yza
+back_to_library	Kitaphana dolan
+book_actions	Kitap bilen amallar
+book_stats_title	Okalyş statistikasy
+busy_body	YBX-e birikýär
+busy_download	Ýüklenýär
+busy_hint	Ýüklenen kitaplary tora birikmän hem okap bilersiňiz.
+busy_title	Täzelenýär
+calendar_hint	Nokat okalan günleri belleýär
+calendar_no_date	Serwer şu günüň senesini ibermedi.
+calendar_retry	Statistikany täzeden açyp, gaýtadan synanyşyň.
+calendar_title	Okalan gün
+calendar_unavailable	Senenama elýeterli däl
+cancel	Ýatyr
+cancelled	Ýatyryldy
+catalog_partial	Käbir çeşmeler jogap bermedi. Gaýtadan synanyşmak üçin täzeläň.
+catalog_tab_all	Ählisi
+catalog_tab_device	Enjamda
+catalog_title	Kitaphanaňyz
+check_device_storage	Enjamyň ýadyny barla
+check_storage	Ýady barla
+clippings_get	Sitatalar üçin açar al
+clippings_intro	Aýratyn açar bilen KOSync sitatalary we bellikleriňizi YBX-e iberip biler. Munuň üçin enjamdaky KOSync sitatalary sinhronlamagy goldamalydyr.
+clippings_invalid	Serwer sitatalar üçin ýaramsyz açar iberdi.
+clippings_note	Ony KOSync sazlamalarynda okalan ýeriň açarynyň ýerine giriziň.
+clippings_revoke	Sitatalaryň açaryny ýatyr
+clippings_revoked	Sitatalaryň açary ýatyryldy.
+clippings_title	Sitatalar we bellikler
+close_app	YBX-i ýap
+conn_help	Baglanyşyk kynçylyklary
+connect	YBX-e birik
+connect_first	Ilki YBX hasabyňyzy birikdiriň.
+connected	Birikdirildi
+continue_none	Okalyp başlanan kitap ýok
+continue_none_body	YBX kitaphanaňyzdan bir kitaby okap başlaň. Ol şu ýerde görner.
+continue_reading	Okamagy dowam et
+data_sources	Maglumat: 
+day_note	Diňe günüň jemi görkezilýär, aýry-aýry okalyşlar däl.
+details_title	Ýüklemäniň jikme-jigi
+diagnostics_hint	Okalan wagta goşulmaýar
+diagnostics_title	Okalan sekuntlary deňeşdir
+disconnect	Baglanyşygy kes
+disconnect_body	Bu enjam YBX-den aýrylar. Täzeden birikmek üçin täze kod gerek. Ýüklenen kitaplar galar.
+disconnect_q	Bu enjam aýrylsynmy?
+disconnected	Enjam YBX-den aýryldy.
+download	Ýükle
+download_cancelled	Ýükleme ýatyryldy.
+downloaded	Ýüklendi
+downloaded_kib	%d KB ýüklendi
+earned	Alyndy
+empty_offline	Enjamda entek kitap ýok
+empty_offline_cta	Wi-Fi bolmasa-da okamak üçin kitaphanadan kitap ýükläň.
+err_already	Kitap eýýäm ýüklenen. «Okamak» saýlaň.
+err_append	Enjamyň programma üpjünçiligi faýly bölekleýin ýazyp bilmeýär.
+err_book_id	Kitabyň ID-si nädogry.
+err_catalog	Serwer nädogry kitap sanawyny iberdi.
+err_create	Ýükleme faýly döredilmedi.
+err_download_timeout	Ýükleme wagty gutardy. Gaýtadan synanyşyň.
+err_first	Ilki bu kitaby ýükläň.
+err_full	Ýükleme sanawy doly (32 kitap). Ilki bir kitaby aýryň.
+err_http	Serwer ýalňyşlygy (HTTP %d): 
+err_https	Ýükleme salgysy howpsuz däl. HTTPS gerek.
+err_no_local	Bu kitap enjamda ýok.
+err_no_network	Tor ýok. Wi-Fi baglanyşygyny barlaň.
+err_no_response	Serwer jogap bermedi. Gaýtadan synanyşyň.
+err_no_slot	Ýüklenjek faýl üçin boş at tapylmady.
+err_open	Kitaby açyp bolmady: 
+err_rate	Haýyş aşa köp. Bir minut garaşyp, gaýtadan synanyşyň.
+err_remove	Kitap faýly pozulmady.
+err_remove_meta	Okalyş maglumatlary pozulmady. Kitap saklandy.
+err_removed	Bu enjam YBX hasabyndan aýrylan. Sazlamalar > Hasap bölüminde hasapdan çykyp, täzeden birikdiriň.
+err_request	Haýyş iberilmedi: 
+err_source	Bu dükan entek birikdirilmedik. Ony ybx.app saýtynda birikdiriň.
+err_timeout	Haýyşyň wagty gutardy. Gaýtadan synanyşyň.
+err_too_big	Kitap enjamyň 8 MB ýükleme çäginden uly.
+err_too_big_32	Kitap 32 MB çäginden uly.
+err_unavailable	Kitaphana häzir elýeterli däl. Soňra gaýtadan synanyşyň.
+err_wait	Biraz garaşyp, gaýtadan synanyşyň.
+failed_body	Ýükleme tamamlanmady. Beýleki kitaplaryňyz üýtgemedi.
+failed_title	Kitaby saklap bolmady
+filter	Süzgüç
+find_book	Indiki kitabyňyzy tapyň
+find_book_body	Birikdirilen ähli hyzmatlarda ady ýa-da awtory boýunça gözläň.
+finished	Okalyp gutarylan
+goal_ahead	Meýilnamadan %s kitap öňde
+goal_behind	Meýilnamadan %s kitap yzda
+goal_on_track	Meýilnama laýyk
+hash_check	EPUB sanly yzy: 
+in_library	Kitaphanaňyzda
+kb_abc	abc
+kb_backspace	Poz
+kb_more	123
+kb_ok	OK
+kb_shift	Baş harp
+kb_space	Boşluk
+kb_title	YBX-de gözle
+keep_book	Kitaby sakla
+keep_open	Ýükleme tamamlanýança YBX-i ýapmaň.
+kosync_check	Açary barla
+kosync_get	Sazlama maglumatlaryny al
+kosync_hide	Giriş maglumatlaryny gizle
+kosync_hint	Okalan ýeri sinhronla
+kosync_https	Enjam HTTPS-i goldaýan bolsa: https://%s/api/v1/crosspoint/kosync
+kosync_intro	Aýratyn açar alyň we ony bu enjamyň KOSync sazlamalaryna el bilen giriziň.
+kosync_invalid	Serwer nädogry açar iberdi.
+kosync_ok	Serwer açary kabul etdi. Sinhronlamany enjamda barlaň.
+kosync_pass	Açar söz:
+kosync_rejected	Serwer açary kabul etmedi (HTTP %d). Täze açar alyň.
+kosync_reveal	Giriş maglumatlaryny görkez
+kosync_server	Serwer:
+kosync_user	Ulanyjy ady: ybx
+last_error	Soňky ýükleme ýalňyşlygy
+loading	Ýüklenýär
+min	 min
+msg_check	Üns beriň
+msg_ok	Taýýar
+nav_activity	Statistika
+nav_library	Kitaphana
+nav_search	Gözleg
+no_books	Bu tekjede heniz kitap ýok
+no_description	Kitabyň beýany ýok.
+no_match	Gabat gelýän kitap tapylmady
+no_match_body	Ýazylyşyny barlaň ýa-da başga at ýa awtor bilen gözläň.
+offline_body	Enjamyň sazlamalarynda Wi-Fi-y açyp, YBX-e dolanyň. Ýüklenen kitaplar torsuz hem açylýar.
+offline_no	Ýüklenmedik
+offline_retry	Täzeden birik
+offline_sub	Torsuz okap bolýar
+offline_title	Wi-Fi toruna birigiň
+offline_yes	Torsuz okap bolýar
+open_book	Kitaby aç
+open_downloads	Ýüklenen kitaplar
+open_library	Kitaphanany aç
+open_reason_invalid	enjam bu faýl adyny kabul etmeýär; ony «All Files» bölüminden açyň
+open_reason_not_found	faýl indi ýat kartasynda ýok
+open_reason_not_supported	enjamda bu formaty açýan programma ýok
+open_refused	enjam faýly açmaýar: faýl ýok, format goldanylmaýar ýa-da karta elýeterli däl bolmagy mümkin
+open_saved_as	%s ady bilen saklandy
+open_unsupported_hint	Bu ulgamda kitaby programmadan açyp bolmaýar; enjamyň programma üpjünçiliginiň täze wersiýasy gerek. Faýl enjamda: kitaby «All Files» bölüminden açyň.
+open_unsupported_title	Kitap saklandy
+pair_approve	Telefonda girişi tassyklaň, soň «Barla» saýlaň.
+pair_check	Barla
+pair_code_expired	Wagty gutardy
+pair_denied	Koduň wagty gutardy ýa-da giriş ret edildi.
+pair_enter_code	we şu kody giriziň
+pair_expired_body	Birikmek üçin täze kod alyň.
+pair_expired_title	Täze kod gerek
+pair_new_code	Täze kod al
+pair_on_phone	Telefonda şu salgyny açyň:
+pair_open	Telefonda my.ybx.app/pair salgysyny açyň.
+pair_pending	Entek tassyklanmady. Telefonda tassyklaň we täzeden barlaň.
+pair_slow	Entek ir. Birnäçe sekunt garaşyp, täzeden barlaň.
+pair_title	YBX-e birik
+paired_body	Kitaphanaňyz taýýar
+position_sync_title	Okalan ýeri sinhronlamak
+provider	Hyzmat
+read_now	Okamak
+reading_progress	Okalan bölek
+ready	Okamaga taýýar
+ready_body	Kitap enjamda saklandy. Ony tora birikmän hem okap bilersiňiz.
+received_kib	%d KB alyndy
+recorded	Şol gün okalan wagt
+remove_body	Kitap YBX kitaphanaňyzda galar. Diňe şu enjamdaky faýl pozular.
+remove_download	Ýüklenen nusgany aýyr
+remove_q	Bu enjamdan aýrylsynmy?
+removed	Kitap enjamdan aýryldy.
+retry_reports	Hasabatlary täzeden iber
+run_check	Ýady barla
+saved_queue_full	Kitap saklandy, ýöne ýükleme hasabaty nobata goşulmady.
+saving_book	Kitap saklanýar…
+search_query	Ady ýa-da awtory
+search_results	Gözleg netijeleri
+select_day	Güni saýla
+selected	Saýlanan
+server	Serwer
+server_auto	Awto
+server_eu	Ýewropa
+server_main	Esasy
+server_note	Uka geçmezden öň täzeleme ýa-da sinhronlama açyk bolsa, ony öçürip täzeden açyň.
+server_pt	Portugaliýa
+session_body	YBX seansyňyz tamamlandy. Ýüklenen kitaplar henizem elýeterli.
+session_title	Hasaba täzeden giriň
+sessions	Seanslar
+settings	Sazlamalar
+settings_account	Hasap
+settings_help	Kömek we barlaglar
+settings_kb_kk	Gazakça klawiatura
+settings_kb_kk_sub	Ekran klawiaturasyna gazak harplaryny goşýar
+settings_keyboard	Klawiatura
+settings_kosync	KOSync
+settings_language	Dil
+settings_reader_cp	Enjamyň programma üpjünçiligi: CrossPoint
+settings_reader_stock	XTApp API 2.26
+settings_reading	Okalan ýeri sinhronlamak
+settings_sleep	Uky ekrany
+shelf_all	Ähli kitaplar
+shelf_device	Enjamda
+shelf_finished	Okalyp gutarylan
+shelf_label	Tekje
+shelf_reading	Okaýaryn
+shelf_uploaded	Ýüklän kitaplarym
+shelf_want	Okamak isleýärin
+signout	Hasapdan çyk
+signout_body	Bu enjamda hasapdan çykarsyňyz. Beýleki enjamlar birikdirilen galar, ýüklenen kitaplar pozulmaz.
+signout_q	Bu enjamda hasapdan çykylsynmy?
+sleep_bad_card	Serweriň iberen suraty bu ekrana gabat gelmeýär. Öňki surat galdy.
+sleep_before	Uka geçmezden öň täzele
+sleep_busy	Suraty täzelemezden öň biraz garaşyň.
+sleep_cache_failed	Surat üçin ýady taýýarlap bolmady.
+sleep_confirm_stock	Enjamda tassyklaň. «Off wallpaper» üçin «Default» saýlanan bolmaly.
+sleep_hint_cp	Enjamyň uky sazlamalarynda «Custom» ýa-da «Cover + Custom» saýlaň.
+sleep_hint_stock	Saýlawy enjamda tassyklaň. «Off wallpaper» üçin «Default» saýlaň.
+sleep_incomplete	Surat doly gelmedi. Öňki surat galdy.
+sleep_need_card	Ilki suraty täzeläň.
+sleep_net_failed	Serwere birigip bolmady (%s). Öňki surat galdy.
+sleep_not_ours	Häzirki uky ekrany YBX-e degişli däl.
+sleep_opts_cp	Zarýad 20 göterimden ýokary bolsa, ýatda saklanan Wi-Fi tory ulanylýar. Quick Resume täzelenmäni geçirip goýberýär we häzirki surat galýar.
+sleep_opts_stock	Licorice-de synag mümkinçiligi: uky wagty tora birikmek gerek. Başartmasa, häzirki surat galar.
+sleep_preview	Suraty görmek üçin täzeläň
+sleep_refresh_card	Suraty täzele
+sleep_refresh_failed	Surat täzelenmedi (HTTP %d). Öňki surat galdy.
+sleep_refresh_opts	Awtomatik täzeleme
+sleep_restore	Öňki uky ekranyny dikelt
+sleep_restore_failed	Öňki uky ekranyny dikeldip bolmady.
+sleep_restore_requested	Öňki uky ekranyny dikeltmek soraldy.
+sleep_restored	Öňki uky ekrany dikeldildi.
+sleep_save_failed	Suraty saklap bolmady. Öňki surat galdy.
+sleep_saved	Uky ekranynyň suraty täzelendi.
+sleep_select_failed	YBX uky ekranyny sazlap bolmady.
+sleep_selected_cp	Saýlandy. Enjamyň uky sazlamalarynda «Custom» saýlaň.
+sleep_setting_failed	Awtomatik täzeleme sazlamasy saklanmady.
+sleep_setting_saved	Awtomatik täzeleme sazlamasy saklandy.
+sleep_too_big	Surat aşa uly. Öňki surat galdy.
+sleep_use	YBX uky ekranyny ulan
+sort_added	Goşulan senesi
+sort_author	Awtor boýunça
+sort_label	Tertipleme
+sort_opds	OPDS tekjesindäki tertip
+sort_progress	Okalan bölege görä
+sort_title	Ady boýunça
+started	Başlangyjy
+storage_body	YBX kiçi wagtlaýyn faýl döredýär, içine ýazgy goşýar, okaýar we pozýar. Kitaplaryňyz üýtgemeýär.
+storage_check	Ýady barlamak
+storage_failed	Ýady barlamak başartmady: 
+storage_ok	Döretmek, goşmak, okamak we pozmak: OK
+storage_test	Ýükleme üçin ýady barla
+stores_body	Yandex Books, WB Books we LitRes YBX saýtynda birikdirilýär. Kody telefon bilen skanirläň:
+stores_how	Nädip birikmeli
+stores_refresh	Kitaphanany täzele
+stores_steps	YBX-e giriň we dükany birikdiriň. Soňra dolanyp, kitaphanany täzeläň.
+stores_title	Dükanlary birikdir
+support_title	Kömek we barlaglar
+sync_accepted	YBX okalan ýeri kabul etdi. Yandex-e ibermek aýratyn ýerine ýetirilýär.
+sync_before_sleep	Uka geçmezden öň sinhronla
+sync_done	Okalan ýer sinhronlandy.
+sync_downloads	Ýükleme hasabatlaryny iber
+sync_intro	YBX açylanda okalan ýer iberilýär. Iberilmedik maglumatlar nobatda galýar.
+sync_needs_cp	Okalan ýeri sinhronlamak üçin CrossPoint programma üpjünçiligi gerek.
+sync_no_document	Ýüklenen faýly YBX üçin kesgitläp bolmady.
+sync_no_key	KOSync açary ýok ýa-da ret edildi. KOSync sazlamalaryny açyp, birikme maglumatlaryny alyň.
+sync_no_match	Okalan kitaplaryň hiç biri YBX-den däl. Ibermäge maglumat ýok.
+sync_no_reader_match	Soňky okalyşlarda YBX-den ýüklenen kitap ýok. Ilki şol kitaplaryň birini enjamyň okyjy programmasynda açyň.
+sync_no_reading	Bu enjamda entek hiç zat okalmady.
+sync_none	Ibermäge maglumat ýok.
+sync_note	Okalan ýer kitaphanaňyza iberiler ýaly, ýüklenen kitaplary YBX arkaly açyň. Uka geçmezden öň sinhronlamak üçin zarýad 20 göterimden ýokary bolmaly.
+sync_now	Häzir sinhronla
+sync_pending	Hasabat entek iberilmedi (HTTP %d). Täzeden iberiler.
+sync_pending_all	Käbir hasabatlar entek nobatda.
+sync_queue_error	Okalyş hasabatlarynyň nobaty zeperlenipdir. Hasabatlar saklandy.
+sync_rate_limited	YBX haýyşlary seýrek ibermegi sorady. Hasabat nobatda galýar.
+sync_reader_body	YBX kitaplarynyň okalan ýeri iberilýär. Minutlary serwer hasaplaýar. Enjamyň sekuntlary diňe deňeşdirmek üçindir.
+sync_reader_days	Okalan: %s
+sync_reader_hour	%d sag %d min
+sync_reader_min	%d min
+sync_reader_none	Entek okalyş hasaba alynmady. Ýüklenen kitaby açyp biraz okaň.
+sync_reader_queued	%s
+sync_reader_sent	Iberiş nobatyndaky hasabatlar: %s
+sync_reader_streak	Yzygiderli: %s gün
+sync_reader_title	Enjamdaky okalyş statistikasy
+sync_reader_today	Şu gün: %s
+sync_reader_total	Jemi: %s
+sync_reported	Ýükleme hasabaty iberildi. Nobatda: %d
+sync_save_failed	Sinhronlama sazlamasy saklanmady.
+sync_saved	Okalyşy sinhronlama sazlamasy saklandy.
+sync_sd_error	Iberildi, ýöne ýat kartasyna ýazyp bolmady. Täzeden iberiler.
+sync_stock_body	Licorice okalyş seanslaryny YBX-e habar bermeýär. Bulutdaky statistikaňyzy görüp bilersiňiz.
+sync_stock_title	Adaty programma üpjünçiliginde elýeterli däl
+sync_track_failed	Okalan ýeri yzarlamagy açyp bolmady. Ýat kartasyny barlaň.
+sync_unmapped	YBX bu kitaby tanamady (unmapped). Hasabat aýryldy.
+technical	Tehniki maglumatlar
+try_again	Gaýtadan synanyş
+try_other	Başga tekjäni saýlaň ýa-da ady ýa awtory boýunça gözläň.
+unavailable	Jikme-jik maglumat ýok.
+upcoming	Indikiler
+update_available	YBX %s elýeterli
+update_available_body	Wersiýa %s, %d KiB. Ýüklensinmi?
+update_check	Täzelemeleri barla
+update_check_failed	Täzelemeleri barlap bolmady
+update_checking	Täzelemeler barlanýar…
+update_close	Ýap
+update_download_failed	Täzelemäni ýükläp bolmady. Gaýtadan synanyşyň.
+update_downloading	Täzeleme ýüklenýär… %d%%
+update_install	Nädip gurnamaly
+update_later	Soň
+update_none	Iň täze wersiýany ulanýarsyňyz
+update_none_body	YBX XTApp iň täze wersiýada.
+update_now	Täzelemäni ýükle
+update_ready_title	Täzeleme taýýar
+update_saved	Bukja saklandy: %s
+update_saved_hint	Täzelemäni gurnamak üçin ýüklenen bukjany «All Files» bölüminden açyň.
+update_title	Täzeleme
+view_day	Güni aç
+welcome_body	Tekjeleriňizi görmek we bu enjama kitap ýüklemek üçin YBX-e birigiň.
+welcome_title	Ähli kitaplaryňyz bir kitaphanada

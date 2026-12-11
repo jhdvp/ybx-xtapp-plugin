@@ -888,6 +888,12 @@ end
 function F.revoke_view()
   ui.auto_pair=false;ui.auto_library=false;auto_reader_sync=false;view='revoke_cleanup';redraw('')
 end
+-- A session boundary invalidates both a pending background check and any
+-- native offer dialog already shown (which need not reply until much later).
+-- This tag contains no credential and is never persisted.
+function F.update_session_reset()
+  ui.update_session={};ui.update_req=nil;ui.update_result=nil;ui.update_retry_after=nil
+end
 local function save_token(value,cleanup)
   if c.state.revoke_state and not cleanup then F.revoke_view();return false end
   if value~=token or cleanup then
@@ -903,6 +909,7 @@ local function save_token(value,cleanup)
         if not ok or not cleared then say('account_kept');return false end
       end
     end -- a revoke cleanup has already attempted and verified all producer stops
+    F.update_session_reset()
     events={};c.state.event_owner=event_id()
     F.diagnostics_cancel();ui.diagnostics_collect=true
     c.state.kosync_key=nil;c.state.sync_status=nil;c.state.links=nil;c.state.doc_hashes=nil
@@ -1739,6 +1746,7 @@ local function revoke()
   if not F.revoke_commit() then
     c.state.token=prior;c.state.revoke_state=nil;say('account_kept');return
   end
+  F.update_session_reset()
   token='';quiet_cancel();F.diagnostics_cancel()
   ui.credentials=nil;ui.reveal=false;ui.clip_key=nil;ui.clip_url=nil;ui.data={};ui.book_details=nil;ui.book_detail=nil
   ui.loaded=false;ui.library_cache=nil;ui.auto_library=false;items={};events={}
@@ -2083,10 +2091,15 @@ function F.update_snooze(m)
   c.state.update_skip_until=epoch()+86400
   c:save_state()
 end
-function F.update_prompt(m)
+function F.update_prompt(m,session)
+  local function current()
+    return ui.update_session==session and token~='' and not c.state.revoke_state
+        and c.state.update_available==m
+  end
+  if not current() then return end
   if c.capabilities and c.capabilities.dialog and type(c.dialog)=='table' and c.dialog.confirm then
     c.dialog:confirm({title=T('update_available',m.version),text=T('update_available_body',m.version,math.floor((m.size+512)//1024))},function(_,yes)
-      if c.state.update_available~=m then return end
+      if not current() then return end
       if yes then go('update') else F.update_snooze(m) end
     end)
     return
@@ -2094,18 +2107,22 @@ function F.update_prompt(m)
   go('update')
 end
 function F.update_check(manual)
-  if ui.update_downloading then return end
+  if ui.update_downloading or c.state.revoke_state or (not manual and token=='') then return end
   if ui.update_req and now()<ui.update_req.deadline then
     if manual then ui.update_req.manual=true;redraw('') end
     return
   end
   -- A delayed or duplicate callback must never replace a newer check.
   local req={manual=manual,deadline=now()+25000*(server_mode()=='auto' and #F.auto_order or 1)}
+  local session=ui.update_session
+  local function current()
+    return ui.update_req==req and ui.update_session==session and not c.state.revoke_state
+  end
   ui.update_req=req
   ui.update_result=nil
   if manual then redraw('') end
   F.update_fetch('/xtapp/gancao/latest.json?v='..VERSION,nil,function(resp,status)
-    if ui.update_req~=req then return end
+    if not current() then return end
     ui.update_req=nil
     local m,outcome
     if status==200 then
@@ -2127,8 +2144,8 @@ function F.update_check(manual)
     if not m or req.manual or view=='update' then return end
     if c.state.update_skip_version==m.version and stamp>0
         and stamp<(tonumber(c.state.update_skip_until) or 0) then return end
-    F.update_prompt(m)
-  end,function() return ui.update_req==req end)
+    F.update_prompt(m,session)
+  end,current)
 end
 function F.update_auto()
   if ui.update_retry_after and now()<ui.update_retry_after then return end
@@ -2552,7 +2569,7 @@ local function prefetch()
 end
 function on_load(ctx)
   c=ctx;LANGS.fonts={}
-  ui.update_result=nil;ui.update_req=nil;ui.update_retry_after=nil;ui.update_show_ready=false
+  F.update_session_reset();ui.update_show_ready=false
   -- Stored offers omit channel metadata; revalidate version, URL, size and digest before use.
   local offer=c.state.update_available
   if offer~=nil then
@@ -3201,7 +3218,7 @@ function on_tick()
   prefetch()
 end
 function on_leave()
-  ui.update_req=nil;ui.update_result=nil
+  F.update_session_reset()
   local job=ui.update_downloading
   if job then ui.update_downloading=nil;pcall(function() job.storage:remove(job.name) end) end
   F.diagnostics_cancel()

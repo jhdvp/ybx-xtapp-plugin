@@ -15,7 +15,7 @@ local function rig()
     local ctx={state=clone(persisted),fonts={small=font,medium=font,large=font},files=store,storage=store,
       clock={millis=function()return 0 end,now=function()return {epoch_sec=0} end},json={encode=function()return '{}' end,decode=function()return {} end},
       set_tick=function()end,invalidate=function()end,quit=function()end,package={image=function()return nil end},
-      net={keep_wifi=function()end,request=function(_,opts,cb) h.network[#h.network+1]={url=opts.url,cb=cb,auth=opts.headers.Authorization};return {cancel=function()end} end},
+      net={keep_wifi=function()end,request=function(_,opts,cb) h.network[#h.network+1]={url=opts.url,cb=cb,auth=opts.headers and opts.headers.Authorization};return {cancel=function()end} end},
       crosspoint_sleep_refresh=function(v)h.stop_calls.refresh=(h.stop_calls.refresh or 0)+1;if h.failrefresh then error('synthetic stop failure') end;h.refresh=v~=nil;return true end,
       crosspoint_reader_upload=function(v)h.stop_calls.upload=(h.stop_calls.upload or 0)+1;if h.failupload then return nil,'io_error' end;h.upload=v~=nil;return true end,
       save_state=function(self)if h.sfail or (h.failafter and self.state.revoke_state~='pending') then return nil,'io_error' end;persisted=clone(self.state);return true end}
@@ -37,6 +37,21 @@ local function rig()
   function h.safe()assert(persisted.token=='' and h.ctx.state.token=='' and files['demo.epub']=='fictional ebook' and #h.ctx.state.downloads==1);end
   function h.count()local n=0;for _,p in ipairs(h.network)do if p.url:find('/auth/revoke',1,true) then n=n+1 end end;return n end
   function h.tick()env.on_tick()end
+  function h.auto(dialog)
+    h.ctx.clock.now=function()return {epoch_sec=1796950000}end
+    h.ctx.json.decode=function(_,body)
+      if body=='catalog' then return {items={},warnings={}} end
+      if body=='offer' then return {app='ybx-xtapp',channel='gancao',min_api='2.26',version='1.7.4',
+        url='/xtapp/YBX-1.7.4.xtapp',size=128,sha256=string.rep('a',64)} end
+      return {}
+    end
+    if dialog then h.ctx.capabilities={dialog=true};h.ctx.dialog={confirm=function(_,opts,fn)h.confirm=fn end} end
+    h.tick();local catalog=h.network[#h.network];assert(catalog and catalog.url:find('/catalog/',1,true))
+    catalog.cb(h.ctx,{status=200,body='catalog',headers={}})
+    local req=h.network[#h.network];assert(req.url:find('/xtapp/gancao/latest.json',1,true) and not req.auth)
+    return function()req.cb(h.ctx,{status=200,body='offer',headers={}})end
+  end
+  function h.leave()env.on_leave(h.ctx)end
   h.boot=boot;boot();return h
 end
 local h=rig();h.sfail=true;h.start();assert(h.count()==0 and h.ctx.state.token=='LOCAL-FIXTURE' and h.draw():find('account unchanged',1,true))
@@ -67,3 +82,39 @@ local copy=require('app.revoke_copy');for _,c in ipairs{'en','ru','kk','uk','be'
   assert(copy.finish[c] and copy.confirm[c] and copy.background[c]);assert(type(copy.confirmed[c])=='string' and utf8.len(copy.confirmed[c]));assert(type(copy.unknown[c])=='string' and utf8.len(copy.unknown[c]))
 end
 print('PASS: revoke quarantine before remote I/O; no stale session after confirmed revoke, loss of confirmation, power loss or failed cleanup; offline EPUB and safe local retry')
+
+-- Full crossing from catalog callback -> background manifest callback and manual
+-- disconnect -> later HTTP completion; no test shortcut into app internals.
+local function warning(h) return h.draw():find('not confirmed',1,true)~=nil end
+for _,native in ipairs{false,true} do
+  local x=rig();local reply=x.auto(native)
+  x.start();x.ack(503);assert(warning(x))
+  reply();assert(warning(x),'late automatic OTA must not hide uncertain disconnect')
+  assert(not x.ctx.state.update_available and not x.ctx.state.update_checked_at and not x.confirm,
+    'discard stale result, no new dialog or persistence')
+  x.safe();x.click('Finish local cleanup');assert(warning(x),'keep local-only result after acknowledgement')
+  assert(x.count()==1)
+  -- Non-interfering control: normal automatic offers still appear.
+  local y=rig();local deliver=y.auto(native);deliver()
+  if native then assert(y.confirm);y.confirm(y.ctx,true) end
+  assert(y.draw():find('Download update',1,true),'signed-in user still sees automatic OTA')
+end
+for _,yes in ipairs{true,false} do
+  local x=rig();local deliver=x.auto(true);deliver();assert(x.confirm)
+  x.start();x.ack(503);assert(warning(x));x.confirm(x.ctx,yes)
+  assert(warning(x) and not x.ctx.state.update_skip_version,'stale native dialog cannot navigate or snooze')
+  x.click('Finish local cleanup');x.confirm(x.ctx,yes)
+  assert(warning(x) and not x.ctx.state.update_skip_version,'clearing quarantine must not revive old dialog')
+  local y=rig();local old=y.auto(true);old();local delayed=y.confirm;y.leave();y.boot()
+  delayed(y.ctx,yes);assert(not y.ctx.state.update_skip_version and not y.draw():find('Download update',1,true))
+end
+do
+  local x=rig();local deliver=x.auto(false);x.start();x.ack(204);assert(x.draw():find('disconnected',1,true))
+  deliver();assert(x.draw():find('disconnected',1,true) and not x.ctx.state.update_available)
+  local z=rig();local late=z.auto(false);z.click('Settings');z.click('Account')
+  z.click('Sign out on this reader');z.click('Sign out');assert(z.ctx.state.token=='')
+  late();assert(not z.ctx.state.update_available and not z.draw():find('Download update',1,true),'local sign-out also invalidates old offer')
+  local y=rig();local good=y.auto(true);good();y.confirm(y.ctx,false)
+  assert(y.ctx.state.update_skip_version=='1.7.4','normal native Later stays functional')
+end
+print('PASS: automatic OTA and delayed native yes/no cannot hide revoke recovery or revive an invalidated session; normal automatic offers still work')

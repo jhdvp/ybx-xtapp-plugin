@@ -1,12 +1,14 @@
 const fs=require('fs');const path=require('path');const {LuaFactory}=require('wasmoon');
 (async()=>{const root=path.resolve(__dirname,'../source/ybx-studio');const lua=await new LuaFactory().createEngine();try{
-for(const f of ['index.lua','lockscreen.lua','app/sync.lua','app/reading.lua','app/sleep_card.lua','app/diagnostics.lua','app/updater.lua','app/revoke_copy.lua']){const code=fs.readFileSync(path.join(root,f),'utf8');lua.global.set('sourceText',code);await lua.doString('assert(load(sourceText))');}
+for(const f of ['index.lua','lockscreen.lua']){const code=fs.readFileSync(path.join(root,f),'utf8');lua.global.set('sourceText',code);await lua.doString('assert(load(sourceText))');}
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json')));const app=fs.readFileSync(path.join(root,'index.lua'),'utf8');if(!app.includes(`local VERSION = '${manifest.version}'`))throw Error('Version mismatch');
-for(const name of ['sync','diagnostics','updater','reading','sleep_card','revoke_copy']) await lua.doString('package.preload["app.'+name+'"]=function()\n'+fs.readFileSync(path.join(root,'app/'+name+'.lua'),'utf8')+'\nend');
-for (const name of fs.readdirSync(path.join(root,'app')).filter(f=>/^locale_[a-z]+\.lua$/.test(f))) {
-  const key=name.slice(0,-4), src=fs.readFileSync(path.join(root,'app',name),'utf8');
-  await lua.doString('package.preload["app.'+key+'"]=function()\n'+src+'\nend');
+// Compile every packaged module as its own chunk, including lock-screen dependencies.
+for (const file of fs.readdirSync(path.join(root,'app')).filter(f=>/^[a-z_]+\.lua$/.test(f))) {
+  lua.global.set('moduleSource',fs.readFileSync(path.join(root,'app',file),'utf8'));
+  const key='app.'+file.slice(0,-4);
+  await lua.doString(`package.preload["${key}"]=assert(load(moduleSource,"@app/${file}"))`);
 }
+await lua.doString('moduleSource=nil');
 lua.global.set('testResource',name=>fs.readFileSync(path.join(root,'data',name),'utf8'));
 await lua.doString(`function readLocaleFixture(code)
  local raw=testResource('i18n-'..code..'.tsv');local dict={}

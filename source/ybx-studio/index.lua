@@ -511,7 +511,7 @@ local function T(key,...)
   return v
 end
 -- Helpers grouped in one table: the main chunk is close to Lua's 200-local limit.
-local F={}
+local F={viewport=require('app.viewport')}
 -- Book file names: "<Author> - <Title>.epub". The firmware's storage rules are
 -- not fully known (an early probe said no spaces; Cyrillic is untested), so
 -- every candidate is tried with an empty write first and the first name the
@@ -1874,7 +1874,7 @@ local function pick(font,s)
   -- script samples; never retain untrusted book titles or a previous session.
   local key=(font or 'small')..sample
   local cached=LANGS.fonts[key];if cached then return cached end
-  local chosen=ctx.fonts.size and ctx.fonts:size(px,sample)
+  local chosen=ctx.fonts.size and ctx.fonts:size(F.vp and F.viewport.px(F.vp,px) or px,sample)
   if not chosen or not chosen.px then
     chosen=font=='compact' and (ctx.fonts.small or ctx.fonts.medium or ctx.fonts.large)
       or (px>=28 and ctx.fonts.large or ctx.fonts.medium)
@@ -1889,7 +1889,8 @@ local function rtext(g,right,y,s,font) text(g,right-width(s,font),y,s,font) end
 width=function(s,font)
   local f=pick(font,s)
   local ok,w=pcall(function() return f:measure(s) end)
-  return ok and type(w)=='number' and w or (utf8.len(s) or #s)*12
+  local measured=ok and type(w)=='number' and w or (utf8.len(s) or #s)*12
+  return F.vp and math.ceil(measured*F.vp.d/F.vp.n) or measured
 end
 local function fit(s,pixels,font)
   s=short_utf8(s,768)
@@ -2000,8 +2001,10 @@ local function icon(g,name,x,y,size)
   end
 end
 local function hit(g,x,y,w,h,action,label)
-  local n=#buttons+1;buttons[n]={x=x,y=y,w=w,h=h,action=action,label=label}
+  local n=#buttons+1
   if ui.focus and selected_index==n then g:rect(x-2,y-2,w+4,h+4) end
+  if F.vp then x,y,w,h=F.viewport.box(F.vp,x,y,w,h) end
+  buttons[n]={x=x,y=y,w=w,h=h,action=action,label=label}
 end
 local function ib(g,name,x,y,action,label)
   hit(g,x,y,48,48,action,label);icon(g,name,x+12,y+12)
@@ -2040,6 +2043,13 @@ local function back()
   if view=='detail' or view=='download_ready' then go(return_view);return end
   if parent[view]=='catalog' then library() elseif parent[view]=='sleep' then enter_sleep() else go(parent[view] or 'catalog') end
 end
+-- API 2.26 §§6,13,27: the host inverts the whole frame after drawing.
+-- Compensate only QR pixels (including the encoder's four-module border).
+function F.draw_qr(g,code,x,y,size)
+  local ok,dark=pcall(function() return c.device:display().dark end)
+  g:image(code,x,y,{w=size,h=size,invert=ok and dark==true})
+end
+
 -- Where to connect Yandex Books, WB Books and LitRes: a QR code and link to ybx.app.
 function F.open_stores(from)
   ui.stores_back=from;F.drop_stores_qr()
@@ -2711,6 +2721,9 @@ enter_sleep=function()
   go('sleep')
 end
 function on_draw(_,g)
+  local p=F.viewport.profile(c,g)
+  if p~=F.vp then F.vp=p;LANGS.fonts={};F.kb_hold_stop() end
+  g=F.viewport.graphics(p,g)
   if not glyph_budget then glyph_budget=true;pcall(function() c.budget:extend() end) end
   if view~=drawn_view then selected_index=1;drawn_view=view end
   buttons={};g:clear()
@@ -2740,7 +2753,7 @@ function on_draw(_,g)
   elseif view=='pair' then
     header_ui(g,T('pair_title'),welcome)
     paragraph(g,24,88,T('pair_on_phone'),432,2,'compact');section(g,152,'my.ybx.app/pair')
-    if pair_qr then g:image(pair_qr,148,212,{w=184,h=184}) end
+    if pair_qr then F.draw_qr(g,pair_qr,148,212,184) end
     paragraph(g,24,430,T('pair_enter_code'),432,2,'compact');text(g,24,490,pairing and fit(pairing.user,432,'large') or T('pair_code_expired'),'large')
     paragraph(g,24,558,message~='' and message or T('pair_approve'),432,3)
     action(g,700,T('pair_check'),poll,'check')
@@ -3108,7 +3121,7 @@ function on_draw(_,g)
   elseif view=='stores' then
     header_ui(g,T('stores_title'),back)
     paragraph(g,24,96,T('stores_body'),432,3)
-    if ui.stores_qr then g:image(ui.stores_qr,140,196,{w=200,h=200}) else icon(g,'wifi',216,260,48) end
+    if ui.stores_qr then F.draw_qr(g,ui.stores_qr,140,196,200) else icon(g,'wifi',216,260,48) end
     local site=STORES_URL:sub(9);text(g,(480-width(site,'medium'))/2,408,site,'medium')
     paragraph(g,24,460,T('stores_steps'),432,4)
     action(g,700,T('stores_refresh'),function() F.drop_stores_qr();ui.tab='Library';query='';page=1;catalog(true) end,'refresh')

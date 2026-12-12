@@ -2,6 +2,11 @@
 -- No calls to the foreground app, network, device, storage writer or Studio.
 assert(type(lockscreenSource) == 'string')
 local checks=0
+-- Bounds are golden physical pixels, independent of the app's rounding logic.
+local cards={
+ x4_pro={480,800,0,480},x4_classic={480,800,0,480},
+ neo={552,768,45,461},x6={758,1024,72,614},
+}
 local sample = {
  en={'Open YBX','Could not'},ru={'Откройте','Не удалось'},kk={'YBX қолданбасын','Суретті'},
  uk={'Відкрийте','Не вдалося'},be={'Адкрыйце','Не ўдалося'},uz={'YBX ilovasini','Rasmni'},
@@ -10,6 +15,7 @@ local sample = {
  ro={'Deschide','Imaginea'},
 }
 local function run(profile,saved,system,which,expected,note)
+ local width,height,left,card_width=table.unpack(cards[profile])
  local encoded,src={},{}
  local texts,probes={},{}
  local is_ok=which=='success'
@@ -24,11 +30,15 @@ local function run(profile,saved,system,which,expected,note)
    if which=='missing' then return nil end
    return {bytes=lockbytes}
  end}
- local env=setmetatable({require=function(module_name)assert(module_name=='app.sleep_card');return module end},{__index=_G})
+ local env=setmetatable({require=function(module_name)
+   if module_name=='app.viewport' then return require(module_name) end
+   assert(module_name=='app.sleep_card')
+   return module
+ end},{__index=_G})
  assert(load(lockscreenSource,'YBX lock','t',env))()
  local font={line_height=24}
  local ctx={state=saved and {lang=saved} or {}, i18n=system and {locale=system} or nil,
-   lock={reason='timer'},storage={},json={}, screen={width=480,height=800},
+   lock={reason='timer'},storage={},json={}, screen={width=width,height=height},
    device={model=profile},capabilities={image_decode=(is_ok or which=='draw_failed')},
    image={decode=function()return encoded end},package={image=function()return nil end},
    fonts={medium=font,size=function(_,px,text)
@@ -41,15 +51,21 @@ local function run(profile,saved,system,which,expected,note)
  end
  ctx.net=setmetatable({},{__index=function()error('must not fetch')end})
  ctx.save_state=function()error('must not change state')end
- local g={clear=function()end,image=function(_,img)
-   if is_ok then assert(img==encoded);return end
+ local drawn
+ local g={clear=function()end,image=function(_,img,x,y,opts)
+   drawn={image=img,x=x,y=y,opts=opts}
+   if is_ok then return end
    return nil,'test_draw_failure'
  end,text=function()end,text_box=function(_,x,y,w,h,t,o)
-   assert(x==20 and w==440 and y+h<=800 and o.font==font and o.wrap=='word')
+   assert(x==20 and w==width-40 and y+h<=height and o.font==font and o.wrap=='word')
    texts[#texts+1]=t
  end}
  env.on_load(ctx);env.on_draw(ctx,g)
- if is_ok then assert(#texts==0 and #probes==0,'healthy card should bypass all fallback text and font requests')
+ if is_ok then
+   assert(#texts==0 and #probes==0,'healthy card should bypass all fallback text and font requests')
+   assert(drawn and drawn.image==encoded and drawn.x==left and drawn.y==0)
+   if width==480 then assert(drawn.opts==nil,'X4 stays native')
+   else assert(drawn.opts.w==card_width and drawn.opts.h==height,'sleep card size') end
  else
    local expected_prefix=sample[expected][note]
    assert(#texts==1 and #probes==1 and probes[1]==texts[1], 'probe and rendered text differ')
@@ -57,7 +73,7 @@ local function run(profile,saved,system,which,expected,note)
  end
  checks=checks+1
 end
-for _,p in ipairs{'x4_pro','x4_classic'} do
+for _,p in ipairs{'x4_pro','x4_classic','neo','x6'} do
  for lang in pairs(sample) do
    run(p,lang,'en','missing',lang,1)
    run(p,lang,'en','no_image',lang,2)

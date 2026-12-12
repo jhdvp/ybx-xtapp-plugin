@@ -1,9 +1,10 @@
--- Screen regression for the published X4 Pro and X4 Classic portrait layout.
+-- Portrait layouts on Classic, Pro, Neo and X6.
 -- The draw callback and input dispatch are real app code. No network/credentials.
 -- Font metrics are deliberately conservative fixtures, not a firmware emulator.
 local function fixture(device, language, with_stats, options)
   options=options or {}
   local h={drawn={},ink={},focus={},pending={},files={},json={},serial=0}
+  local screen=options.screen or {width=480,height=800}
   local function font(size)
     return {size=size,measure=function(_,s)
       local w=0
@@ -20,7 +21,11 @@ local function fixture(device, language, with_stats, options)
     end}
   end
   local fonts={small=font(20),medium=font(24),large=font(30)}
-  if device=='X4 Pro' then
+  if options.scalable then
+    fonts.size=function(_,n)
+      local f=font(n);f.px=n;return f
+    end
+  elseif device=='X4 Pro' then
     -- Named native font handles without the optional .px property.
     fonts.size=function(_,n,sample) if options.probes then options.probes[sample or '<none>']=true end;return n>=28 and fonts.large or n>=24 and fonts.medium or fonts.small end
   end
@@ -45,6 +50,7 @@ local function fixture(device, language, with_stats, options)
       h.pending[#h.pending+1]={opts=opts,fn=fn};return {cancel=function()end}
     end},
   }
+  ctx.screen=screen
   if with_stats then
     ctx.reader={
       summary=function()return {total_sec=780,today_sec=59,streak_days=1}end,
@@ -57,13 +63,21 @@ local function fixture(device, language, with_stats, options)
   end
   local env=setmetatable({},{__index=_G});assert(load(appSource,'YBX visuals','t',env))()
   local function box(x,y,w,b)
-    assert(x>=0 and y>=0 and x+w<=480 and y+b<=800,
+    assert(x>=0 and y>=0 and x+w<=screen.width and y+b<=screen.height,
       ('%s/%s draw outside screen [%d,%d,%d,%d]'):format(device,language,x,y,w,b))
   end
   local g={
-    clear=function()h.drawn={};h.ink={};h.focus={}end,
-    line=function(_,x,y,x2,y2)table.insert(h.ink,{'line',x,y,x2,y2})end,
-    image=function()end,
+    size=function()return screen.width,screen.height end,
+    clear=function()h.drawn={};h.ink={};h.focus={};h.images={}end,
+    line=function(_,x,y,x2,y2)
+      -- The bottom navigation separator ends on the right edge.
+      box(x,y,0,0);box(x2,y2,0,0)
+      table.insert(h.ink,{'line',x,y,x2,y2})
+    end,
+    image=function(_,img,x,y,opts)
+      box(x,y,opts.w,opts.h)
+      h.images[img]={x=x,y=y,w=opts.w,h=opts.h,invert=opts.invert}
+    end,
     rect=function(_,x,y,w,b)box(x,y,w,b);h.focus[#h.focus+1]={x,y,w,b};table.insert(h.ink,{'rect',x,y,w,b})end,
     fill_rect=function(_,x,y,w,b)box(x,y,w,b);table.insert(h.ink,{'fill',x,y,w,b})end,
     text=function(_,x,y,s,o)
@@ -76,11 +90,13 @@ local function fixture(device, language, with_stats, options)
   function h.tick()env.on_tick(ctx);h.draw()end
   function h.restart()env.on_leave(ctx);env.on_load(ctx);h.draw()end
   function h.key(name)assert(env.on_input(ctx,{type='key',key=name,phase='up'}));h.draw()end
+  function h.tap(x,y)
+    assert(env.on_input(ctx,{type='pointer',phase='up',gesture='tap',x=x,y=y}))
+    h.draw()
+  end
   function h.activate(x,y)
     h.draw()
-    if device=='X4 Pro' then
-      assert(env.on_input(ctx,{type='pointer',phase='up',gesture='tap',x=x,y=y}));h.draw();return
-    end
+    if device~='X4 Classic' then return h.tap(x,y) end
     local function on_target()
       for _,r in ipairs(h.focus) do
         if x>=r[1] and x<r[1]+r[3] and y>=r[2] and y<r[2]+r[4] and r[3]~=86 then return true end
@@ -149,6 +165,65 @@ local summary={today='2026-12-11',today_minutes={value=11},current_streak_days={
     {date='2026-12-07',minutes=6},{date='2026-12-08',minutes=0,sources={}},
     {date='2026-12-09',minutes=7},{date='2026-12-10',minutes=10},{date='2026-12-11',minutes=11}},
 }
+-- Physical pixel expectations from the portrait specifications. Keep them
+-- independent of viewport.lua, especially at the half-open button edges.
+for _,p in ipairs{
+  {name='X4 Pro',width=480,height=800,connect={24,624,456,680},qr={148,212,184},title=30},
+  {name='Neo',width=552,height=768,connect={68,599,483,653},qr={187,204,177},title=29},
+  {name='X6',width=758,height=1024,connect={103,799,656,870},qr={261,271,236},title=38},
+} do
+  local screen={width=p.width,height=p.height}
+  local h=fixture(p.name,'en',false,{screen=screen,unpaired=true,scalable=true})
+  local function title_size()
+    for _,r in ipairs(h.drawn) do if r.s=='YBX.app' then return r.px end end
+    error('missing YBX title')
+  end
+  assert(title_size()==p.title,'font did not follow the viewport')
+  -- Resize and restore within one app session. Cached handles must be refreshed.
+  screen.width,screen.height=480,800;h.draw();assert(title_size()==30)
+  screen.width,screen.height=p.width,p.height;h.draw();assert(title_size()==p.title)
+  local x,y,right,bottom=table.unpack(p.connect)
+  h.tap(x-1,y);h.tap(right,y);h.tap(x,y-1);h.tap(x,bottom)
+  assert(#h.pending==0,'tap outside button activated pairing')
+  local qr={release=function()end}
+  h.ctx.qr={encode=function()return qr end}
+  h.tap(x,y)
+  h.reply('/auth/device',{device_code='synthetic',user_code='XX22'})
+  local function check_qr(dark)
+    local image=assert(h.images[qr],'missing pairing QR')
+    assert(image.x==p.qr[1] and image.y==p.qr[2] and image.w==p.qr[3] and image.h==image.w)
+    assert(image.invert==dark,'wrong QR contrast for display mode')
+  end
+  check_qr(false) -- no display API in this host
+  h.ctx.device={display=function()return {dark=true} end};h.draw();check_qr(true)
+  h.ctx.device.display=function()return {dark=false} end;h.draw();check_qr(false)
+  h.key('back');h.tap(right-1,bottom-1)
+  assert(#h.pending==1 and h.pending[1].opts.url:find('/auth/device',1,true))
+  print('PASS: '..p.name..' scaled fonts, pairing tap boundaries, Back and QR contrast')
+end
+
+for _,p in ipairs{
+  {name='Neo',width=552,height=768,info={346,161},qr={179,188,192},stats={434,723}},
+  {name='X6',width=758,height=1024,info={474,215},qr={251,251,256},stats={590,964}},
+} do
+  for _,code in ipairs{'en','ru','kk','uk','be','uz','ky','tg','hy','ka','az','tk','ro'} do
+    local h=fixture(p.name,code,true,{screen=p,scalable=true})
+    h.load_catalog()
+    local qr={release=function()end}
+    h.ctx.qr={encode=function()return qr end}
+    h.ctx.device={display=function()return {dark=true} end}
+    h.tap(table.unpack(p.info))
+    local image=assert(h.images[qr],'store information tap missed')
+    assert(image.x==p.qr[1] and image.y==p.qr[2] and image.w==p.qr[3] and image.h==image.w and image.invert)
+    h.key('back')
+    h.tap(table.unpack(p.stats))
+    h.reply('/reading/summary?',summary)
+    local metrics=h.words(0,p.width,130,390)
+    local label=locale[code] and locale[code].metrics[1] or readLocaleFixture(code).activity_time
+    assert(metrics:find(label,1,true),p.name..'/'..code..': missing statistics label '..label)
+  end
+  print('PASS: '..p.name..' library, stores, QR and statistics in 13 languages')
+end
 local calendar_rows={
   {date='2026-12-01',minutes=0},{date='2026-12-10',minutes=5,observed=false},
   {date='2026-12-11',minutes={value=11}},

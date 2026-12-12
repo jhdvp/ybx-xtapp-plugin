@@ -4,18 +4,27 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  validate:
+  source:
+    name: Source and host tests
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/validate_source.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-audit --no-fund --prefix tests
+      - run: npm ci --no-audit --no-fund --prefix tests
       - run: npm test --prefix tests
       - run: node tests/run-studio-tests.js
+      - run: python3 -m unittest discover -s tests -p "test_studio_locale_data.py"
+
+  # Keep the original required check on every ref, including draft PRs.
+  # A missing official export must block release without suppressing host tests.
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/validate_source.py
       - run: python3 -m unittest discover -s tests -p "test_release_pipeline.py"

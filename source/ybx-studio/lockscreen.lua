@@ -7,11 +7,12 @@
 -- a lock session may run without it, which is exactly how the card failed to
 -- appear. The stored rows go into a layer through set_bits instead: required,
 -- no capability, available in a lock session (section 11, 2.21). The BMP is
--- already the screen size, so nothing is scaled.
+-- original 480x800 canvas; other verified portrait sizes fit it without cropping.
 --
 -- BMP bit and palette order are honoured: a row stored bottom-up is turned over,
 -- and a palette whose entry 0 is black means a 0 bit is ink, drawn inverted.
 local SleepCard = require('app.sleep_card')
+local Viewport = require('app.viewport')
 local card          -- { image = layer, invert = boolean, decoded = boolean }
 local note
 -- This entry is also run from sleep. Keep its two messages local instead
@@ -102,11 +103,18 @@ end
 -- Draw the card; returns true when something reached the screen.
 -- g:image returns nothing on success and nil, "code" on failure, so both
 -- returns are checked instead of one.
-local function draw_card(g)
+local function draw_card(ctx,g)
   if not card then return false end
   local opts = card.invert and { invert = true } or nil
+  local x,y=0,0
+  local p=Viewport.profile(ctx,g)
+  if p then
+    local w,h
+    x,y,w,h=Viewport.box(p,0,0,SleepCard.width,SleepCard.height)
+    opts=opts or {};opts.w=w;opts.h=h
+  end
   local ok, err = pcall(function()
-    local _, failure = g:image(card.image, 0, 0, opts)
+    local _, failure = g:image(card.image, x, y, opts)
     return failure
   end)
   if not ok or err then return false end
@@ -133,7 +141,7 @@ function on_input() return false end
 
 function on_draw(ctx, g)
   g:clear(0)
-  if draw_card(g) then return end
+  if draw_card(ctx,g) then return end
 
   -- The invert option needs the image_transform capability; when it is missing,
   -- draw the same layer through the decoder instead, which applies no transform.
@@ -144,7 +152,7 @@ function on_draw(ctx, g)
       if swapped then
         release_card()
         card = swapped
-        if draw_card(g) then return end
+        if draw_card(ctx,g) then return end
       end
     end
   end

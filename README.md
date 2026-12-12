@@ -79,22 +79,27 @@ XTApp передаёт позицию через KOSync, а сервер оце�
 
 ## Тесты и проверка
 
-Тесты исполняют Lua-приложение в wasmoon (Lua 5.4) на моках хоста — нативный Lua
-не нужен.
+Задание CI `Source and host tests` запускает Lua в wasmoon (Lua 5.4) и проверяет
+словари. Эти проверки можно запускать до экспорта пакета. Тесты имитируют
+экраны X4 Pro и Classic (480×800), Neo (552×768) и X6 (758×1024). Отрисовка
+шрифтов и сканирование QR-кодов на физических устройствах требуют отдельной проверки.
 
 ```bash
-npm install --prefix tests
+npm ci --prefix tests
 npm test --prefix tests          # tests/run-tests.js
 node tests/run-studio-tests.js
-python3 -m unittest discover -s tests -p test_release_pipeline.py
-python tools/validate_source.py  # официальный экспорт Studio и запись выпуска
+python3 -m unittest discover -s tests -p test_studio_locale_data.py
 ```
 
-`validate_source.py` проверяет исходники и заголовок пакета: манифест,
-дрейф встроенного модуля, версию и точную длину зашифрованной code-секции.
-Сами байты code-секции зашифрованы ключом устройства, поэтому без образа
-прошивки не читаются; длина при этом точна и ловит пакет, собранный из старых
-исходников.
+Независимое задание `validate` проверяет готовность выпуска на каждом PR,
+включая черновики. Без официального экспорта текущей версии оно завершается
+ошибкой. Для выпуска нужны пакет Studio, запись о проверке его хеша и сверка
+всех десяти словарей с содержимым этого же пакета.
+
+```bash
+python3 tools/validate_source.py
+python3 -m unittest discover -s tests -p test_release_pipeline.py
+```
 
 ## Безопасность
 

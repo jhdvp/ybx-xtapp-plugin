@@ -672,7 +672,10 @@ function F.source_name(src)
   if src=='ybx_reader' or src=='reader' then return 'YBX' end
   local p=PROVIDERS[src];return p and (p[lang_at] or p[1]) or src
 end
-function F.provider_name(id) local p=PROVIDERS[id];return p and (p[lang_at] or p[1]) or nil end
+function F.provider_name(id)
+  if id=='litres_sub' then return F.provider_name('litres')..' · '..(F.litres_labels[lang] or F.litres_labels.en)[2] end
+  local p=PROVIDERS[id];return p and (p[lang_at] or p[1]) or nil
+end
 -- Cyrillic upper case, since string.upper only folds ASCII here.
 local CASE={['а']='А',['б']='Б',['в']='В',['г']='Г',['д']='Д',['е']='Е',['ё']='Ё',['ж']='Ж',['з']='З',['и']='И',['й']='Й',['к']='К',['л']='Л',['м']='М',['н']='Н',['о']='О',['п']='П',['р']='Р',['с']='С',['т']='Т',['у']='У',['ф']='Ф',['х']='Х',['ц']='Ц',['ч']='Ч',['ш']='Ш',['щ']='Щ',['ъ']='Ъ',['ы']='Ы',['ь']='Ь',['э']='Э',['ю']='Ю',['я']='Я',['ә']='Ә',['і']='І',['ң']='Ң',['ғ']='Ғ',['ү']='Ү',['ұ']='Ұ',['қ']='Қ',['ө']='Ө',['һ']='Һ'}
 -- Keyboard layouts. Russian is always available, Kazakh is optional (settings).
@@ -978,6 +981,11 @@ local function request(path, body, auth, done, headers, on_data, save, timeout, 
         busy=false; active=nil
         if type(resp)~='table' then say('err_no_response'); return end
         if status>0 then note_host(host) end
+        -- LitRes entitlement can expire between listing and fetching a book.
+        -- Its provider 403 is not a YBX 401. Native save may omit the body.
+        if status==403 and auth and download_file and path:match('^/books/litres%-%-%d+/download%?') then
+          clear_partial();say('failed_title');return
+        end
         if (status==401 or status==403) and auth then if download_file then clear_partial() end; if not save_token('') then return end; view='expired'; redraw(''); return end
         if status==429 then
           if download_file then clear_partial() end
@@ -1331,24 +1339,30 @@ function F.sort_name(value)
   end
 end
 local function catalog_path(sh,pg,q,so)
-  local paths={yandex='/catalog?shelf=all',wb='/wb/catalog?stock=1',litres='/litres/catalog?stock=1'}
+  local paths={yandex='/catalog?shelf=all',wb='/wb/catalog?stock=1',litres='/litres/catalog?stock=1',litres_sub='/litres/subscription?stock=1'}
   -- page_size makes the stride explicit; limit stays the item count. Callers
   -- that omit the marker keep the server's legacy lookahead behaviour.
   local path=(paths[sh] or '/catalog/all?kind='..sh)..'&page='..pg..'&page_size=3&limit=3&v='..VERSION
   local s=so or sort
   if q~='' then
     path=path..'&q='..encode(q)
-  elseif s and s~='' then
+  elseif sh~='litres_sub' and s and s~='' then
     path=path..'&sort='..s
   end
   return path
 end
 local function page_key(sh,pg) return sh..'|'..pg..'|'..sort end
+-- ui.loaded holds the displayed page identity or false. The last cacheable
+-- shelf can be different (partial pages, search); never infer identity from it.
+function F.catalog_id() return page_key(shelf,page)..'|'..query end
 function F.catalog_incomplete(data)
   return data.incomplete==true or (type(data.warnings)=='table' and next(data.warnings)~=nil)
 end
+function F.litres_notice(item)
+  return item and (item.id=='ybx-litres-inactive' or item.id=='ybx-connect-litres')
+end
 local function show_page(list,incomplete)
-  items=list;ui.loaded=true
+  items=list;ui.loaded=F.catalog_id()
   if query=='' then ui.library_cache=not incomplete and {items=items,page=page,shelf=shelf,sort=sort} or nil end
   ui.catalog_partial=incomplete and true or nil
   view='catalog';selected_index=1;redraw('')
@@ -1374,7 +1388,12 @@ local function revalidate_page(sh,pg)
 end
 catalog=function(force)
   ui.auto_library=false
-  local key=query=='' and page_key(shelf,page) or nil
+  -- A failed/cancelled switch must not relabel old rows. A failed refresh
+  -- of this exact page keeps its last contents, including on LitRes.
+  if ui.loaded and ui.loaded~=F.catalog_id() then
+    items={};ui.loaded=false;ui.catalog_partial=nil
+  end
+  local key=query=='' and shelf~='litres_sub' and page_key(shelf,page) or nil
   local cached=key and cache.pages[key]
   if cached and force~=true then
     show_page(cached)
@@ -2075,7 +2094,10 @@ local function library()
   -- The notice belongs to the last shown page. Restoring a complete cached
   -- page here replaces a page that may have been partial (e.g. Search), so the
   -- old warning must not follow the restored page.
-  if cache then ui.catalog_partial=nil;items=cache.items;page=cache.page;shelf=cache.shelf;sort=cache.sort or sort or 'opds';go('catalog') else shelf='reading';page=1;catalog() end
+  if cache and cache.shelf=='litres_sub' then
+    shelf=cache.shelf;page=cache.page;go('catalog');catalog(true);return
+  end
+  if cache then ui.catalog_partial=nil;items=cache.items;page=cache.page;shelf=cache.shelf;sort=cache.sort or sort or 'opds';ui.loaded=F.catalog_id();go('catalog') else shelf='reading';page=1;catalog() end
 end
 local function back()
   if view=='stores' then
@@ -2333,6 +2355,7 @@ end
 -- Яндекс Книги / WB Книги / ЛитРес lists. Tapping the active store goes back
 -- to All books.
 function F.store_buttons(g,y)
+  local current=shelf=='litres_sub' and 'litres' or shelf
   -- Fixed adjacent hit zones on both X4 models; font metrics cannot push a
   -- provider into Info or Filters. 24..284 are reserved for these chips.
   local x=24;local widths={100,44,100}
@@ -2340,13 +2363,29 @@ function F.store_buttons(g,y)
     local id,label=st[1],st[2][lang_at] or st[2][1]
     local w=widths[i]
     hit(g,x,y,w,44,function()
-      ui.tab='Library';query='';page=1;shelf=shelf==id and 'all' or id;catalog()
+      ui.tab='Library';query='';page=1;shelf=current==id and 'all' or id;catalog()
     end,label)
     rounded(g,x,y,w,44,8)
-    if shelf==id then rounded(g,x+1,y+1,w-2,42,7);rounded(g,x+2,y+2,w-4,40,6) end
+    if current==id then rounded(g,x+1,y+1,w-2,42,7);rounded(g,x+2,y+2,w-4,40,6) end
     local shown=fit(label,i==2 and w-4 or w-12,'compact')
     text(g,x+(w-width(shown,'compact'))/2,y+12,shown,'compact')
     x=x+w+8
+  end
+end
+-- Names of two lists, not a claim about a book's ownership or a user's plan.
+F.litres_labels={
+  en={'Purchases','Subscription'},ru={'Покупки','Подписка'},kk={'Сатып алған','Жазылым'},
+  uk={'Покупки','Підписка'},be={'Пакупкі','Падпіска'},ky={'Сатып алган','Жазылуу'},
+  tg={'Харидҳо','Обуна'},hy={'Գնումներ','Բաժանորդագրություն'},ka={'შენაძენები','გამოწერა'},
+  uz={'Xaridlar','Obuna'},az={'Alışlar','Abunəlik'},tk={'Satyn alnan','Abuna'},ro={'Achiziții','Abonament'},
+}
+function F.litres_tabs(g)
+  local labels=F.litres_labels[lang] or F.litres_labels.en
+  for i,id in ipairs{'litres','litres_sub'} do
+    local x=24+(i-1)*160
+    hit(g,x,14,156,48,function() shelf=id;page=1;catalog(true) end,labels[i])
+    text(g,x,26,fit(labels[i],154,'compact'),'compact')
+    if shelf==id then fill(g,x,60,150,3) end
   end
 end
 local function tabs(g)
@@ -2609,7 +2648,7 @@ local function prefetch()
     if not fresh[key] then jobs[#jobs+1]={key,function() return revalidate_page(sh,pg) end} end
   end
   page_job('reading',1);page_job('all',1)
-  if view=='catalog' and query=='' and #items==3 then page_job(shelf,page+1) end
+  if view=='catalog' and query=='' and shelf~='litres_sub' and #items==3 then page_job(shelf,page+1) end
   if not fresh.profile then jobs[#jobs+1]={'profile',function() return quiet('/reading/summary?limit=6',F.store_profile) end} end
   if not fresh.awards then jobs[#jobs+1]={'awards',function() return quiet('/achievements?limit=20',F.store_awards) end} end
   local today=cache.profile and cache.profile.today
@@ -2721,7 +2760,7 @@ function on_load(ctx)
   if token~='' then cache_load() else cache={pages={},order={}};fresh={} end
   -- Open straight onto the cached Reading shelf; on_tick then refreshes it quietly.
   shelf='reading';page=1;query=''
-  if token~='' and cache.pages[page_key('reading',1)] then items=cache.pages[page_key('reading',1)];ui.loaded=true end
+  if token~='' and cache.pages[page_key('reading',1)] then items=cache.pages[page_key('reading',1)];ui.loaded=F.catalog_id() end
   if c.state.revoke_state then
     if ui.revoke_bg_failed or c.state.revoke_state~='confirmed' then F.revoke_view()
     else F.revoke_cleanup(false,true) end
@@ -2825,7 +2864,9 @@ function on_draw(_,g)
   elseif view=='catalog' or view=='downloads' then
     local local_view=view=='downloads';local list=local_view and (c.state.downloads or {}) or items
     local catalog_refresh=not local_view and (ui.tab~='Search' or ui.catalog_partial) and function() catalog(true) end or nil
-    header_ui(g,ui.tab=='Search' and not local_view and T('nav_search') or 'YBX',nil,true,catalog_refresh)
+    local lit=not local_view and ui.tab~='Search' and (shelf=='litres' or shelf=='litres_sub')
+    header_ui(g,lit and '' or ui.tab=='Search' and not local_view and T('nav_search') or 'YBX',nil,true,catalog_refresh)
+    if lit then F.litres_tabs(g) end
     if ui.tab=='Search' and not local_view then
       hit(g,24,88,432,56,search,T('search_query'));rounded(g,24,88,432,56);icon(g,'search',40,104);text(g,80,104,fit(query,350))
     else tabs(g) end
@@ -2833,13 +2874,18 @@ function on_draw(_,g)
       F.store_buttons(g,146)
       hit(g,292,146,44,44,function() F.open_stores('catalog') end,T('stores_title'));rounded(g,292,146,44,44,8);icon(g,'info',302,156)
       local label=T('filter');local shown=fit(label,100,'compact')
-      hit(g,344,146,112,44,function() local store=PROVIDERS[shelf] and shelf;ui.filter_shelf=store and 'all' or shelf;ui.provider=store or '';ui.filter_sort=sort or 'opds';go('filters') end,label)
+      hit(g,344,146,112,44,function() local store=(lit or PROVIDERS[shelf]) and shelf;ui.filter_shelf=store and 'all' or shelf;ui.provider=store or '';ui.filter_sort=sort or 'opds';go('filters') end,label)
       rounded(g,344,146,112,44,8);text(g,344+(112-width(shown,'compact'))/2,158,shown,'compact')
     else text(g,24,162,local_view and T('offline_sub') or T('search_results')) end
     if view=='catalog' and ui.catalog_partial then icon(g,'warning',24,190,20);text(g,56,190,fit(T('catalog_partial'),400)) end
     local start=local_view and ((ui.local_page-1)*3+1) or 1
-    if #list==0 then empty(g,local_view and T('empty_offline') or ui.tab=='Search' and T('no_match') or T('no_books'),local_view and T('empty_offline_cta') or ui.tab=='Search' and T('no_match_body') or T('try_other'),'book') end
+    if not local_view and F.litres_notice(list[1]) then
+      empty(g,list[1].title,list[1].description,'info')
+    elseif not local_view and not ui.loaded and not ui.auto_library then
+      action(g,420,T('try_again'),function() catalog(true) end,'refresh')
+    elseif #list==0 then empty(g,local_view and T('empty_offline') or ui.tab=='Search' and T('no_match') or T('no_books'),local_view and T('empty_offline_cta') or ui.tab=='Search' and T('no_match_body') or T('try_other'),'book') end
     for i=start,math.min(start+2,#list) do
+      if not local_view and F.litres_notice(list[i]) then break end
       local item=list[i];book_row(g,210+(i-start)*150,item,function() selected=item;return_view=view;go('detail') end)
     end
     local current=local_view and ui.local_page or page
@@ -2855,9 +2901,9 @@ function on_draw(_,g)
       local y=136+(i-1)*66;hit(g,24,y,432,62,function() ui.filter_shelf=t[2];redraw() end,t[1]);text(g,24,y+20,t[1]);if ui.filter_shelf==t[2] then icon(g,'check',428,y+20) end;line(g,24,y+62,456,y+62)
     end
     section(g,500,T('provider'));row(g,540,F.provider_name(ui.provider) or T('all_providers'),function() go('provider') end)
-    row(g,620,T('sort_label'),function() go('sort') end,nil,F.sort_name(ui.filter_sort or sort) or T('sort_opds'))
+    if ui.provider~='litres_sub' then row(g,620,T('sort_label'),function() go('sort') end,nil,F.sort_name(ui.filter_sort or sort) or T('sort_opds')) end
     action(g,700,T('apply_filters'),function()
-      local s=ui.filter_sort or sort or 'opds'
+      local s=ui.provider=='litres_sub' and sort or ui.filter_sort or sort or 'opds'
       local sort_changed=s~=sort
       sort=s
       if c.state then c.state.sort=sort; c:save_state() end
@@ -2876,7 +2922,7 @@ function on_draw(_,g)
     end
   elseif view=='provider' then
     header_ui(g,T('provider'),back)
-    for i,t in ipairs{{T('all_providers'),''},{F.provider_name('yandex'),'yandex'},{F.provider_name('wb'),'wb'},{F.provider_name('litres'),'litres'}} do row(g,110+(i-1)*76,t[1],function() ui.provider=t[2];go('filters') end,nil,ui.provider==t[2] and T('selected') or nil) end
+    for i,t in ipairs{{T('all_providers'),''},{F.provider_name('yandex'),'yandex'},{F.provider_name('wb'),'wb'},{F.provider_name('litres'),'litres'},{F.provider_name('litres_sub'),'litres_sub'}} do row(g,110+(i-1)*76,t[1],function() ui.provider=t[2];go('filters') end,nil,ui.provider==t[2] and T('selected') or nil) end
   elseif view=='detail' then
     header_ui(g,'',back)
     local saved=selected and local_book(selected.id)

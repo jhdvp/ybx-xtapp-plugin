@@ -155,6 +155,124 @@ local function fixture(device, language, with_stats, options)
   env.on_load(ctx);h.draw();return h
 end
 
+-- Static stock shelves: each user selects a list, never a purchase. Real
+-- draw/input/net callbacks; the fixture records requests without sending any.
+do
+  local function rows(first,n)
+    local result={}
+    for i=first,first+n-1 do
+      result[#result+1]={id='litres--'..i,title='Book '..i,author='Test',download_url='/books/litres--'..i..'/download'}
+    end
+    return {items=result}
+  end
+  local function expect(h,path)
+    local q
+    for _,job in ipairs(h.pending) do
+      if job.opts.url:find('/api/v1/crosspoint/',1,true) then
+        assert(not q and job.opts.method=='GET','unexpected extra request');q=job
+      end
+    end
+    if not path then assert(not q,'notice must not be a book');return end
+    assert(q and q.opts.url:find(path,1,true),'missing request '..path)
+    return q
+  end
+  local function sub(h,page,body)
+    local path='/litres/subscription?stock=1&page='..page..'&page_size=3&limit=3&v='
+    assert(not expect(h,path).opts.url:find('&sort=',1,true));h.reply(path,body)
+  end
+  local function open(device)
+    local h=fixture(device,'ru',false);h.load_catalog();h.activate(230,168)
+    h.reply('/litres/catalog?stock=1&page=1&page_size=3&limit=3',rows(7,1))
+    assert(h.words(24,344,26,64)=='Покупки Подписка')
+    h.activate(244,36);return h
+  end
+  for _,device in ipairs{'X4 Pro','X4 Classic'} do
+    local h=fixture(device,'ru',false);h.load_catalog();h.activate(230,168)
+    local failed=expect(h,'/litres/catalog?')
+    failed.fn(h.ctx,{status=503,ok=false,headers={}});h.draw();h.key('back')
+    assert(not h.words(0,480,210,630):find('Тихая библиотека',1,true),'prior shelf was labelled as purchases')
+    h.activate(244,36);h.reply('/litres/subscription?',rows(1,1))
+    assert(h.words(130,456,210,270)=='Book 1')
+    h=open(device)
+    sub(h,1,rows(1,3));h.activate(316,684);sub(h,2,rows(4,1))
+    assert(h.words(130,456,210,270)=='Book 4')
+    h.activate(158,684);sub(h,1,rows(1,3))
+    h.activate(70,36);h.reply('/litres/catalog?stock=1&page=1',rows(7,1))
+    assert(h.words(130,456,210,270)=='Book 7')
+    h.activate(244,36);sub(h,1,{items={}})
+    assert(h.words(0,480,300,415):find('пока нет книг',1,true));expect(h,nil)
+    h.activate(230,168);expect(h,'/catalog/all?kind=all&page=1')
+    for _,notice in ipairs{{'ybx-litres-inactive','Нет активной подписки ЛитРес'},
+      {'ybx-connect-litres','Переподключите ЛитРес'},{'ybx-connect-litres','Подключите ЛитРес'}} do
+      h=open(device)
+      sub(h,1,{items={{id=notice[1],title=notice[2],description='Info',author='YBX',download_url=''}}})
+      assert(h.words(0,480,320,410):find(notice[2],1,true))
+      if device=='X4 Pro' then h.tap(200,265);h.tap(200,730) end
+      expect(h,nil)
+    end
+    h=open(device)
+    h.key('back');h.key('back')
+    sub(h,1,rows(55,1)) -- late callback from the cancelled request
+    assert(not h.words(0,480,210,630):find('Book',1,true),'cancelled tab leaked stale items')
+    h.activate(215,445);h.reply('/litres/subscription?',rows(8,1))
+    assert(h.words(130,456,210,270)=='Book 8')
+    for _,code in ipairs{403,401} do
+      h=open(device);sub(h,1,rows(5,1))
+      local token,owner=h.ctx.state.token,h.ctx.state.event_owner
+      h.activate(220,265);h.activate(230,725)
+      local r=expect(h,'/books/litres--5/download?v=')
+      local file=assert(h.ctx.state.pending);h.files[file]='partial'
+      r.fn(h.ctx,{status=code,ok=false,headers={}});h.draw()
+      assert(not h.files[file] and not h.ctx.state.pending and #(h.ctx.state.downloads or {})==0)
+      assert(code==403 and h.ctx.state.token==token and h.ctx.state.event_owner==owner
+        or code==401 and h.ctx.state.token=='')
+    end
+    for _,route in ipairs{{68,'/catalog?shelf=all'},{154,'/wb/catalog?stock=1'}} do
+      h=open(device);sub(h,1,rows(5,1));h.activate(route[1],168);expect(h,route[2])
+    end
+    h=fixture(device,'ru',false);h.load_catalog();h.activate(390,168)
+    h.activate(200,570);h.activate(200,440);h.activate(200,725);sub(h,1,rows(5,1))
+    print('PASS LitRes stock lists, notices, paging, provider routes and 403/401: '..device)
+  end
+end
+
+-- Identity belongs to the displayed page, not the last cacheable response.
+-- Include incomplete shelves and searches, and keep same-page refresh failures readable.
+do
+  for _,p in ipairs{
+    {'X4 Pro',480,800,230,154,168,376,36,212,444},
+    {'X4 Classic',480,800,230,154,168,376,36,212,444},
+    {'Neo',552,768,266,193,161,406,35,249,426},
+    {'X6',758,1024,366,269,215,553,46,343,568},
+  } do
+    local h=fixture(p[1],'en',false,{screen={width=p[2],height=p[3]},scalable=true})
+    local function drawn(s) return h.words(0,p[2],0,p[3]):find(s,1,true)~=nil end
+    local function fail(path)
+      for i,r in ipairs(h.pending) do
+        if r.opts.url:find(path,1,true) then
+          table.remove(h.pending,i);r.fn(h.ctx,{status=503,ok=false,headers={}});h.draw();h.key('back');return
+        end
+      end
+      error('request missing: '..path)
+    end
+    local owned={items={{id='litres--101',title='Owned1',author='Fixture'}}}
+    local wb={items={{id='wb--505',title='Other5',author='Fixture'}}}
+    h.load_catalog();h.activate(p[4],p[6]);h.reply('/litres/catalog?',owned)
+    h.activate(p[7],p[8]);fail('/litres/catalog?')
+    assert(drawn('Owned1'),'refresh lost the last complete page')
+    h.activate(p[5],p[6]);fail('/wb/catalog?')
+    assert(not drawn('Owned1') and drawn('Try again'),'purchase remained under WB')
+    h.activate(p[9],p[10]);h.key('back');h.key('back')
+    h.reply('/wb/catalog?',wb)
+    assert(not drawn('Owned1') and not drawn('Other5') and drawn('Try again'),'cancelled switch changed the page')
+    h.activate(p[9],p[10]);h.reply('/wb/catalog?',wb)
+    assert(drawn('Other5') and not drawn('Owned1'),'wrong shelf after retry')
+    h.activate(p[7],p[8]);h.key('back');h.key('back');h.reply('/wb/catalog?',owned)
+    assert(drawn('Other5') and not drawn('Owned1'),'cancelled refresh lost the last complete page')
+    print('PASS LitRes to WB: failed or cancelled switch vs same-page refresh, retry, late callback: '..p[1])
+  end
+end
+
 local locale={
   ru={filter='Фильтр',metrics={'Время чтения','Дней подряд','Книг за 2026'},
     sync_title='Статистика чтения с этого устройства',sync_body='Отправляет позиции книг YBX. Минуты считает сервер. Секунды ридера нужны только для сравнения.',filter_view='Показать книги'},

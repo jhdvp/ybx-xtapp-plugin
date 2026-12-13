@@ -199,8 +199,8 @@ select_day	Виберіть день
 selected	Вибрано
 server	Сервер
 server_auto	Авто
-server_eu	Європа
-server_main	Основний
+server_eu	Чехія
+server_main	Росія
 server_note	Якщо ввімкнено оновлення екрана чи синхронізацію перед сном, вимкніть і знову ввімкніть відповідну опцію.
 server_pt	Португалія
 session_body	Сеанс YBX завершився. Завантажені книги й далі доступні.

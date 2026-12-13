@@ -199,8 +199,8 @@ select_day	Ընտրել օր
 selected	Ընտրված է
 server	Սերվեր
 server_auto	Ինքնաշխատ
-server_eu	Եվրոպա
-server_main	Հիմնական
+server_eu	Չեխիա
+server_main	Ռուսաստան
 server_note	Եթե միացված է քնելուց առաջ թարմացումը կամ համաժամացումը, անջատեք ու նորից միացրեք այն։
 server_pt	Պորտուգալիա
 session_body	Ձեր YBX աշխատաշրջանն ավարտվել է։ Ներբեռնված գրքերը դեռ հասանելի են։

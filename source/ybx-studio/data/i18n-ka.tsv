@@ -199,8 +199,8 @@ select_day	დღის არჩევა
 selected	არჩეულია
 server	სერვერი
 server_auto	ავტომატური
-server_eu	ევროპა
-server_main	მთავარი
+server_eu	ჩეხეთი
+server_main	რუსეთი
 server_note	თუ ძილის წინ განახლება ან სინქრონიზაცია ჩართულია, გამორთეთ და ისევ ჩართეთ.
 server_pt	პორტუგალია
 session_body	თქვენი YBX სესია დასრულდა. ჩამოტვირთული წიგნები კვლავ ხელმისაწვდომია.

@@ -422,7 +422,7 @@ sync_done={'Reading progress synced.','Прогресс чтения синхр�
  clippings_invalid={'The server sent an unsuitable quotes key.','Сервер прислал неподходящий ключ цитат.','Сервер жарамсыз дәйексөз кілтін жіберді.'},
  -- server mirror
  server={'Server','Сервер','Сервер'},
- server_auto={'Auto','Авто','Авто'}, server_main={'Main','Основной','Негізгі'}, server_eu={'Europe','Европа','Еуропа'},
+ server_auto={'Auto','Авто','Авто'}, server_main={'Russia','Россия','Ресей'}, server_eu={'Czechia','Чехия','Чехия'},
  server_pt={'Portugal','Португалия','Португалия'},
  server_note={'If sleep refresh or sync before sleep is on, turn it off and on again.','Если включены автообновление или синхронизация перед сном, выключите и включите их снова.','Автожаңарту не ұйықтар алдындағы синхрондау қосулы болса, оны өшіріп, қайта қосыңыз.'},
  err_removed={'This reader was removed in your YBX account. Sign out in Settings > Account and connect it again.','Это устройство удалено в кабинете YBX. Выйдите в «Настройки → Аккаунт» и подключите его заново.','Бұл құрылғы YBX кабинетінде жойылған. «Баптаулар → Аккаунт» бөлімінде шығып, қайта қосыңыз.'},
@@ -1867,7 +1867,7 @@ end
 LANGS.sample={
   en=" %&'()+,-./012368:;>?ABCDEFGHIKLMNOPQRSTUVWXYabcdefghijklmnopqrstuvwxyz…",
   ru=" %()+,-./012368:?ABCDEFHIKLOPQRSTUWXYabcdefhiklmnoprstuvwxy«»АБВГДЕЗИКЛМНОПРСТУФХЦЧЭЯабвгдежзийклмнопрстуфхцчшщыьэюяё—…→",
-  kk=" %()+,-./012368:?ABCDEFHIKLOPQRSTUWXYabcdefhiklmnoprstuvwxy«»ІАБДЕЖЗКЛМНОПРСТФШЯабвгдежзийклмнопрстуфхцшыэяіғҚқңүҰұӘәӨө—…→",
+  kk=" %()+,-./012368:?ABCDEFHIKLOPQRSTUWXYabcdefhiklmnoprstuvwxy«»ІАБДЕЖЗКЛМНОПРСТФЧШЯабвгдежзийклмнопрстуфхцшыэяіғҚқңүҰұӘәӨө—…→",
   uk=" %()+,-./012368:;?ABCDEFHIKLOPQRSTUWXYabcdefhiklmnoprstuvwxy«»ЄІЇАБВГДЕЗКЛМНОПРСТУФХЦЧШЩЯабвгдежзийклмнопрстуфхцчшщьюяєіїҐґ’…→−",
   be=" %()+,-./012368:;?ABCDEFHIKLOPQRSTUWXYabcdefhiklmnoprstuvwxy«»ІЎАБВГДЕЗКЛМНПРСТУФХЦЧШЭЯабвгдежзйклмнопрстуфхцчшыьэюяёіў’…→−",
   uz=" %'()+,-./012368:;>?ABCDEFHIJKLMNOPQRSTUWXYabcdefghijklmnopqrstuvwxyz«»ʻʼ’…−",

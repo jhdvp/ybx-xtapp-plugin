@@ -199,8 +199,8 @@ select_day	Alege o zi
 selected	Selectat
 server	Server
 server_auto	Automat
-server_eu	Europa
-server_main	Principal
+server_eu	Cehia
+server_main	Rusia
 server_note	Dacă ai activat actualizarea sau sincronizarea înainte de repaus, dezactiveaz-o și activeaz-o din nou.
 server_pt	Portugalia
 session_body	Sesiunea YBX s-a încheiat. Cărțile descărcate rămân disponibile.

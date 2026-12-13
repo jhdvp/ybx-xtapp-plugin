@@ -21,13 +21,14 @@ local function fixture(device, language, with_stats, options)
     end}
   end
   local fonts={small=font(20),medium=font(24),large=font(30)}
-  if options.scalable then
-    fonts.size=function(_,n)
+  fonts.size=function(_,n,sample)
+    assert(#sample>0 and #sample<=256 and utf8.len(sample))
+    if options.probes then options.probes[sample]=true end
+    local tag=sample:find('Ֆ') and 'hy' or sample:find('ჭ') and 'ka'
+    if (tag and (not options.cover or options.cover(tag,n,sample))) or (not tag and options.scalable) then
       local f=font(n);f.px=n;return f
     end
-  elseif device=='X4 Pro' then
-    -- Named native font handles without the optional .px property.
-    fonts.size=function(_,n,sample) if options.probes then options.probes[sample or '<none>']=true end;return n>=28 and fonts.large or n>=24 and fonts.medium or fonts.small end
+    return n>=28 and fonts.large or n>=24 and fonts.medium or fonts.small
   end
   local store={
     read=function(_,n)return h.files[n] end,write=function(_,n,v)h.files[n]=v;return true end,
@@ -81,6 +82,9 @@ local function fixture(device, language, with_stats, options)
     rect=function(_,x,y,w,b)box(x,y,w,b);h.focus[#h.focus+1]={x,y,w,b};table.insert(h.ink,{'rect',x,y,w,b})end,
     fill_rect=function(_,x,y,w,b)box(x,y,w,b);table.insert(h.ink,{'fill',x,y,w,b})end,
     text=function(_,x,y,s,o)
+      if options.cover and (s:find('[\212-\214]') or s:find('\225[\130-\131]')) then
+        assert(o.font.px,'unsupported native text passed to stock font: '..s)
+      end
       local w=o.font:measure(s);box(x,y,w,o.font.size)
       h.drawn[#h.drawn+1]={x=x,y=y,s=s,w=w,px=o.font.size}
     end,
@@ -519,3 +523,119 @@ do
   assert(h.ctx.state.update_available.version=='9.9.9','callback from prior launch ignored')
   print('PASS: duplicate/late/current-vs-newer callback, older mirror, nil request, and app restart preserve last verified OTA record')
 end
+
+-- Simulate §07: scale only if one face contains every sample glyph; a
+-- present but incompatible TTF returns a named handle with no .px.
+for _,device in ipairs{'X4 Pro','X4 Classic'} do
+  for _,c in ipairs{{'hy','Հայերեն','Armenian','Армянский',280,'Ֆ'},{'ka','ქართული','Georgian','Грузинский',365,'ჭ'}} do
+    local tag,native,english,russian,y,missing=table.unpack(c)
+    local mode='stock'
+    local function cover(code,n,sample)
+      if sample:find('Я',1,true) then return false end
+      if mode=='error' then error('unavailable') end
+      if mode=='stock' or tag~=code then return false end
+      if mode=='partial' then return not sample:find(missing,1,true) end
+      if mode=='sizes' then return n~=30 end
+      return true
+    end
+    for _,sys in ipairs{'ru','en'} do
+      mode='stock'
+      local h=fixture(device,sys,false,{system=sys,cover=cover})
+      h.load_catalog();h.activate(430,38);h.activate(230,455);h.activate(315,687)
+      local saves=0;h.ctx.save_state=function() saves=saves+1;return true end
+      local function name() return h.words(96,386,y-6,y+20) end
+      local label=sys=='ru' and russian or english
+      for _,unsupported in ipairs{'stock','partial','sizes','error'} do
+        mode=unsupported;h.draw();assert(name()==label..' (TTF)',name())
+        h.activate(200,y);assert(saves==0 and h.ctx.state.lang==sys)
+        assert(h.words(40,440,405,535):find(label..':',1,true))
+        h.key('back')
+      end
+      mode='compatible';h.draw();assert(name()==native)
+      h.activate(200,y);assert(h.ctx.state.lang==tag and saves==1)
+      assert(h.words(220,425,441,490)==native,'settings name')
+      h.restart();h.load_catalog()
+      assert(h.words(168,306,84,132)==readLocaleFixture(tag).catalog_tab_all)
+      h.activate(430,38);mode='stock';h.draw()
+      assert(h.words(40,440,405,535):find(label..':',1,true))
+      assert(h.ctx.state.lang==tag);h.key('back');h.restart();local count=#h.pending;h.tick()
+      assert(h.words(40,440,405,535):find(label..':',1,true))
+      assert(h.ctx.state.lang==tag and #h.pending==count)
+      h.key('back');h.load_catalog()
+      assert(h.words(344,456,146,190)==locale[sys].filter)
+      mode='compatible';h.restart();h.load_catalog()
+      h.activate(430,38);h.activate(230,455);h.activate(162,687);h.activate(200,114)
+      assert(h.ctx.state.lang=='en','can return to English')
+    end
+  end
+end
+print('PASS: HY/KA on X4 Pro and Classic: stock, partial face, unavailable size, font error, picker, persistence, fresh draw, restart and return')
+
+-- Losing the preferred face *after* the picker is drawn cannot commit a
+-- broken override. Missing size API still leaves a functional named face.
+do
+  local h=fixture('X4 Pro','en',false,{system='en'})
+  h.load_catalog();h.tap(430,38);h.tap(230,455);h.tap(315,687)
+  assert(h.words(96,386,274,300)=='Հայերեն')
+  h.ctx.fonts.size=nil
+  h.tap(200,280)
+  assert(h.ctx.state.lang=='en' and h.words(40,440,405,535):find('Armenian:'))
+  h.key('back');assert(h.words(96,386,359,385)=='Georgian (TTF)')
+end
+
+-- A guarded face disappears while a screen is open. Regenerate UI copy
+-- without losing the operation, pending arguments or user input.
+for _,tag in ipairs{'hy','ka'} do
+  for _,scenario in ipairs{'search','empty','invalid','http','inflight','save','storage','request'} do
+    local on=true
+    local h=fixture('X4 Pro',tag,false,{system='en',cover=function() return on end})
+    h.load_catalog()
+    if scenario=='search' or scenario=='empty' then
+      h.activate(238,753);h.activate(150,110)
+      if scenario=='search' then
+        h.tap(34,750);h.tap(35,540) -- 123, then 1
+        assert(h.words(22,456,96,145)=='1')
+      end
+    elseif scenario=='invalid' then
+      h.activate(373,38);h.reply('/catalog/',{items='not-a-list'})
+    elseif scenario=='request' then
+      h.ctx.net.request=function() return nil,'fixture % offline' end;h.tap(373,38)
+    elseif scenario=='http' or scenario=='inflight' then
+      h.tap(373,38)
+      if scenario=='http' then
+        local job=h.pending[#h.pending];assert(job.opts.url:find('/catalog/',1,true))
+        job.fn(h.ctx,{status=418,body=h.ctx.json:encode({error='demo % detail'})})
+        h.draw()
+      end
+    elseif scenario=='storage' then
+      h.tap(430,38);h.tap(230,390);h.tap(230,190);h.tap(200,720)
+    else
+      h.tap(430,38);h.tap(230,455)
+      h.ctx.save_state=function() return nil,'io_error' end
+      h.tap(200,tag=='hy' and 365 or 280)
+    end
+    on=false;h.draw();assert(h.ctx.state.lang==tag)
+    local notice=h.words(40,440,405,535)
+    if scenario=='search' or scenario=='empty' then
+      assert(h.words(76,440,18,70)=='Search YBX')
+      if scenario=='search' then
+        assert(h.words(22,456,96,145)=='1');h.tap(404,750)
+        assert(h.pending[#h.pending].opts.url:find('&q=1',1,true))
+      end
+    elseif scenario=='invalid' then
+      assert(notice=='The server sent an invalid book list.',notice)
+    elseif scenario=='request' then
+      assert(notice=='Could not send the request: fixture % offline',notice)
+    elseif scenario=='http' then
+      assert(notice=='Server error (HTTP 418): demo % detail',notice)
+    elseif scenario=='inflight' then
+      h.reply('/catalog/',{warnings={},items={}})
+      assert(h.words(344,456,146,190)=='Filter')
+    elseif scenario=='storage' then
+      assert(h.words(24,456,444,640)=='This firmware cannot write downloads in parts.')
+    else
+      assert(notice=='Could not change language. The previous setting was kept.',notice)
+    end
+  end
+end
+print('PASS: 16 live fallback scenarios: search text & submit, errors incl. HTTP status and literal detail, in-flight callback, failed selection, storage')

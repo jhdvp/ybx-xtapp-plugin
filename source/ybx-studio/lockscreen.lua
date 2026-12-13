@@ -40,9 +40,7 @@ local function normalize(value)
   code = code:match('^(%a%a)$') or code:match('^(%a%a)%-[%w%-]+$')
   return code == 'ua' and 'uk' or code
 end
-local function words(ctx)
-  local lang = normalize(ctx.state and ctx.state.lang)
-  if labels[lang] then return labels[lang] end
+local function system_words(ctx)
   local system = normalize(ctx.i18n and ctx.i18n.locale)
   -- English and Russian are the target locales reported by API 2.26.
   return labels[system == 'en' and 'en' or 'ru']
@@ -157,10 +155,15 @@ function on_draw(ctx, g)
     end
   end
 
-  local text = words(ctx)[note or 1]
+  local lang = normalize(ctx.state and ctx.state.lang)
+  local text = (labels[lang] or system_words(ctx))[note or 1]
   -- The system UI language may use a different script. Use the actual
   -- displayed text as the sample (all entries are under the 256-byte cap).
-  local font = ctx.fonts:size(24, text) or ctx.fonts.medium
+  local ok,font = pcall(function() return ctx.fonts:size(24, text) end)
+  if not ok or not font or ((lang=='hy' or lang=='ka') and not font.px) then
+    if lang=='hy' or lang=='ka' then text=system_words(ctx)[note or 1] end
+    font=ctx.fonts.medium
+  end
   local mark=ctx.package:image('ybx_brand_88')
   if mark then g:image(mark,20,264,{w=48,h=48}) end
   g:text(20, 330, 'YBX.app', { font = font })

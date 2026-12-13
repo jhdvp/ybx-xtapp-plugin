@@ -489,6 +489,7 @@ function LANGS.read(ctx,tag)
 end
 function LANGS.choose(index,save)
   local tag=LANGS[index][1]
+  if not LANGS.available(tag) then return false,'font' end
   local bundle
   if index>3 then
     local ok,mod=pcall(LANGS.read,c,tag)
@@ -775,9 +776,29 @@ end
 local function tick_rate(fast)
   pcall(function() c:set_tick(fast and 100 or 1000) end)
 end
-local function redraw(s) if s then message=short_utf8(s,256);ui.message_ok=false;ui.message_key=nil end; c:invalidate() end
--- A translated status message; success keys get a "Done" title.
-local function say(key,...) redraw(T(key,...));ui.message_ok=OK_MESSAGES[key] or false;ui.message_key=key end
+-- Persistent UI stores keys and format values, never translated snapshots.
+-- This is transient only. Keep external details as data, not format strings.
+function F.copy(key,detail,...)
+  if type(detail)=='string' then detail=short_utf8(detail,256) end
+  return {marker=F.copy,key=key,detail=detail,args=table.pack(...)}
+end
+function F.resolve_copy(s)
+  if type(s)~='table' or s.marker~=F.copy then return s end
+  if s.key=='@save' then return LANGS.save_error[lang] or LANGS.save_error.ru end
+  if s.key=='@revoke' then return F.revoke_notice('pending') end
+  local label=T(s.key,table.unpack(s.args,1,s.args.n))
+  return short_utf8(label..(F.resolve_copy(s.detail) or ''),256)
+end
+local function redraw(s)
+  if s then
+    message=type(s)=='table' and s or short_utf8(s,256)
+    ui.message_ok=false;ui.message_key=nil
+  end
+  c:invalidate()
+end
+local function say(key,...)
+  redraw(F.copy(key,nil,...));ui.message_ok=OK_MESSAGES[key] or false;ui.message_key=key
+end
 local function encode(s)
   return (tostring(s):gsub('[^%w%-_%.~]',function(x) return string.format('%%%02X',string.byte(x)) end))
 end
@@ -968,7 +989,7 @@ local function request(path, body, auth, done, headers, on_data, save, timeout, 
       end)
     end)
     if not ok or not handle then
-      if generation==request_id then request_id=request_id+1;busy=false;if download_file then clear_partial() end;redraw(T('err_request')..tostring(err or handle)) end
+      if generation==request_id then request_id=request_id+1;busy=false;if download_file then clear_partial() end;redraw(F.copy('err_request',tostring(err or handle))) end
     elseif generation==request_id and busy then active=handle
     else pcall(function() handle:cancel() end) end
   end
@@ -1010,7 +1031,7 @@ local function failure(resp,status)
   elseif status==502 or status==503 or status==504 then say('err_unavailable')
   elseif status==0 then say('err_no_network')
   -- CrossPoint reports 'error'; stock Licorice names the same field 'err'.
-  else redraw(T('err_http',status)..tostring(data.error or data.err or '-')) end
+  else redraw(F.copy('err_http',tostring(data.error or data.err or '-'),status)) end
 end
 -- Match the native plugin's best-effort Unix time (zero when unset).
 local function epoch()
@@ -1371,7 +1392,7 @@ catalog=function(force)
   end)
 end
 local function search()
-  kb_open(T('kb_title'),query,function(text)
+  kb_open(query,function(text)
     if type(text)=='string' and text:match('%S') then query=short_utf8(text,128);ui.tab='Search';shelf='all';page=1;catalog()
     else view='search';ui.focus=false;redraw('') end
   end,'search')
@@ -1405,17 +1426,17 @@ end
 local function open_reason_text(code)
   local key=code=='not_found' and 'open_reason_not_found' or code=='not_supported' and 'open_reason_not_supported'
     or code=='invalid_argument' and 'open_reason_invalid' or nil
-  return key and T(key) or short_utf8(tostring(code),80)
+  return key and F.copy(key) or short_utf8(tostring(code),80)
 end
 local function files_folder()
   return (type(c.files)=='table' and type(c.files.path)=='string' and c.files.path) or 'AppFiles/ybx'
 end
 local function open_book()
   local file=local_book(selected.id)
-  if not file then redraw(T('err_first')); return end
+  if not file then say('err_first'); return end
   local support=reader_can_open(file)
   if support=='device' then ui.open_hint=files_folder()..'/'..file;view='open_unsupported';ui.focus=false;redraw('');return end
-  if support=='file' then redraw(T('err_open')..T('open_refused'));return end
+  if support=='file' then redraw(F.copy('err_open',F.copy('open_refused')));return end
   if reader_supported() and token~='' then
     local tracked,result=pcall(function()
       return remember_reader_book(file,selected.id) and c.storage:write('reader-owner.txt',c.state.event_owner) and c.storage:write(file..'.track',c.state.event_owner)
@@ -1434,8 +1455,8 @@ local function open_book()
   c.state.last_hash_ok=document~=nil
   c:save_state()
   local ok,result,reason=pcall(function() return c.system:open('file',{name=file}) end)
-  if not ok then redraw(T('err_open')..short_utf8(tostring(result),80))
-  elseif type(reason)=='string' then redraw(T('err_open')..open_reason_text(reason)) end
+  if not ok then redraw(F.copy('err_open',short_utf8(tostring(result),80)))
+  elseif type(reason)=='string' then redraw(F.copy('err_open',open_reason_text(reason))) end
 end
 local function append_service()
   local candidates={book_store}
@@ -1462,7 +1483,7 @@ local function download()
   -- Stream through ctx.storage whenever the bounded append path exists; the
   -- firmware save only remains for hosts without an append method.
   local native_save=rawget(c,'crosspoint_reader_events')==nil
-  if not native_save and not (storage and append) then ui.download_error=T('err_append')..' (Append API unavailable on this firmware.)';view='download_error';redraw('');return end
+  if not native_save and not (storage and append) then ui.download_error=F.copy('err_append',' (Append API unavailable on this firmware.)');view='download_error';redraw('');return end
   if download_file then clear_partial() end
   if not selected or type(selected.id)~='string' or #selected.id>256 then say('err_book_id');return end
   if local_book(selected.id) then say('err_already');return end
@@ -1490,7 +1511,7 @@ local function download()
     download_bytes=0;download_prefix=''
     if not native_save then
       local ok,result=pcall(function() return book_store:write(filename,'') end)
-      if not ok or not result then clear_partial();ui.download_error=T('err_create');view='download_error';redraw('');return end
+      if not ok or not result then clear_partial();ui.download_error=F.copy('err_create');view='download_error';redraw('');return end
     end
     local write_error=nil
     local started=now()
@@ -1529,11 +1550,11 @@ local function download()
           clear_partial();ui.download_error='Download failed (HTTP '..status..'; '..seen..(reason and (', '..reason) or '')..').'
           view='download_error';redraw('');return
         end
-        if download_bytes>32*1024*1024 then write_error=T('err_too_big_32') end
+        if download_bytes>32*1024*1024 then write_error=F.copy('err_too_big_32') end
       end
       -- Stock Licorice aborts a native save above 8 MiB and reports limit_exceeded.
       if not write_error and reason=='limit_exceeded' then
-        write_error=T('err_too_big')
+        write_error=F.copy('err_too_big')
       end
       if write_error or status~=200 or download_bytes<4 or download_prefix~='PK\3\4' then
         local saved=tonumber(resp.saved)
@@ -1559,7 +1580,7 @@ local function download()
       if type(chunk)~='string' or write_error then return end
       keep_wifi(); request_started=now(); chunks=chunks+1
       if #download_prefix<4 then download_prefix=(download_prefix..chunk):sub(1,4) end
-      if download_bytes+#chunk>32*1024*1024 then write_error=T('err_too_big_32')
+      if download_bytes+#chunk>32*1024*1024 then write_error=F.copy('err_too_big_32')
       else
         -- Hand the host's chunk straight to storage: the host already allocated
         -- it, and a second Lua copy doubles peak heap during a long transfer.
@@ -1576,7 +1597,7 @@ local function download()
         if not write_error then
           local before=download_bytes;download_bytes=download_bytes+#chunk
           if gc then pcall(gc) end
-          if before//262144~=download_bytes//262144 then redraw(T('downloaded_kib',download_bytes//1024)) end
+          if before//262144~=download_bytes//262144 then say('downloaded_kib',download_bytes//1024) end
         end
       end
       if write_error then
@@ -1735,7 +1756,7 @@ function F.revoke_cleanup(acknowledge_unknown,jobs_already_stopped)
   c.state.revoke_state=nil
   if not F.revoke_commit() then c.state.revoke_state=phase;F.revoke_view();return end
   view='welcome';ui.auto_pair=false
-  if phase=='confirmed' then say('disconnected') else redraw(F.revoke_notice('pending')) end
+  if phase=='confirmed' then say('disconnected') else redraw(F.copy('@revoke')) end
 end
 local function revoke()
   if c.state.revoke_state then F.revoke_view();return end
@@ -1830,7 +1851,7 @@ end
 local function selftest()
   local name='ybx-test.txt'
   local service,append=append_service()
-  if not service then ui.notice=T('err_append');view='storage';redraw('');return end
+  if not service then ui.notice=F.copy('err_append');view='storage';redraw('');return end
   local ok,err=pcall(function()
     assert(service:write(name,'YBX'))
     assert(append(service,name,' test'))
@@ -1838,10 +1859,10 @@ local function selftest()
     assert(result=='YBX test','Read-back mismatch: type='..type(result)..', size='..tostring(service:size(name))..', bytes='..(type(result)=='string' and #result or 0)..', value='..(type(result)=='string' and string.format('%q',result:sub(1,16)) or tostring(reason)))
     assert(service:remove(name))
   end)
-  ui.notice=ok and T('storage_ok') or T('storage_failed')..short_utf8(err,160);view='storage';redraw('')
+  ui.notice=ok and F.copy('storage_ok') or F.copy('storage_failed',short_utf8(err,160));view='storage';redraw('')
 end
--- §07: the short sample selects a face compatible with this script. An
--- unavailable face must fall back to stock named fonts without hiding content.
+-- §07: the short sample selects a face compatible with this script. A
+-- stock handle (no .px) is not evidence that HY/KA glyphs are available.
 -- Repertoire of locale messages + national keys, each under the 256-byte API cap.
 LANGS.sample={
   en=" %&'()+,-./012368:;>?ABCDEFGHIKLMNOPQRSTUVWXYabcdefghijklmnopqrstuvwxyz…",
@@ -1852,34 +1873,58 @@ LANGS.sample={
   uz=" %'()+,-./012368:;>?ABCDEFHIJKLMNOPQRSTUWXYabcdefghijklmnopqrstuvwxyz«»ʻʼ’…−",
   ky=" %'()+,-./012368:;?ABCDEFHIKLOPQRSTUWXYabcdefhiklmnoprstuvwxy«»АБДЕЖЗИКЛМНОПРСТУФЦЧШЭЯабвгдежзийклмнопрстуфхцчшыэюяёҢңҮүӨө…→−",
   tg=" %()+,-./012368:;?ABCDEFHIKLOPQRSTUWXYabcdefhiklmnoprstuvwxy«»АБВГДЗИКЛМНОПРСТФХЧШЭЯабвгдежзийклмнопрстуфхчшъэяёҒғҚқҲҳҶҷӢӣӮӯ…→−",
-  hy=" %()+,-./012368:ABCDEFHIKLOPQRSTUWXYabcdefhiklmnoprstuvwxy«»КЛРЯгдеикнстԱԲԳԴԵԶԷԸԹԺԻԼԽԾԿՀՁՂՃՄՅՆՇՈՉՊՋՌՍՎՏՐՑՒՓՔՕՖ՝՞աբգդեզէըթժիլխծկհձղճմյնշոչպջռսվտրցւփքօֆև։․…",
-  ka=" %()+,-./012368:>?ABCDEFHIKLOPQRSTUWXYabcdefhiklmnoprstuvwxyКЛРЯгдеикнстაბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ“„…",
+  hy=" %()+,-./0123456789:;>?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz«»ԱԲԳԴԵԶԷԸԹԺԻԼԽԾԿՀՁՂՃՄՅՆՇՈՉՊՋՌՍՎՏՐՑՒՓՔՕՖ՝՞աբգդեզէըթժիլխծկհձղճմյնշոչպջռսվտրցւփքօֆև։․…",
+  ka=" %()+,-./0123456789:;>?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzაბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ“„…",
   az=" %()+,-./012368:;>?ABCDEFGHIKLMNOPQRSTUVWXYabcdefghiklmnopqrstuvwxyz«»ÇÖÜçöüĞğİıŞşƏə…−",
   tk=" %()+,-./012368:;>?ABCDEFGHIJKLMNOPQRSTUWXYZabcdefghijklmnoprstuvwxyz«»ÄÇÖÜÝäçöüýŇňŞşŽž…−",
   ro=" %()+,-./012368:;>?ABCDEFGHIKLMNOPQRSTUVWXYZabcdefghijklmnoprstuvwxyzÂÎâîĂăȘșȚț”„…−",
 }
 local FONT_PX={large=30,medium=24,small=20,compact=20}
-local function pick(font,s)
-  local sample=LANGS.sample[LANGS.preview or lang] or 'Aa'
-  -- Exonyms on the language picker and titles may use a different script.
-  -- UTF-8 literal ranges cannot be tested with Lua's byte-oriented patterns.
-  if type(s)=='string' and (s:find('[\212-\214]') or s:find('\225[\130-\131]')) then
-    for _,cp in utf8.codes(s) do
-      if cp>=0x0531 and cp<=0x058F then sample=LANGS.sample.hy;break
-      elseif cp>=0x10A0 and cp<=0x10FF then sample=LANGS.sample.ka;break end
-    end
-  end
-  local ctx=c;local px=FONT_PX[font] or FONT_PX.small
-  -- Same handle for layout and paint. At most four styles × the app's fixed
-  -- script samples; never retain untrusted book titles or a previous session.
-  local key=(font or 'small')..sample
+-- On stock X4 a named face may paint these scripts as boxes. Test every
+-- actual UI size; the picker, measure and paint reuse the very same handles.
+LANGS.needs_ttf={hy={'Armenian','Армянский'},ka={'Georgian','Грузинский'}}
+function LANGS.font(tag,font)
+  local px=FONT_PX[font] or FONT_PX.small
+  local key=tag..(font or 'small')
   local cached=LANGS.fonts[key];if cached then return cached end
-  local chosen=ctx.fonts.size and ctx.fonts:size(F.vp and F.viewport.px(F.vp,px) or px,sample)
-  if not chosen or not chosen.px then
-    chosen=font=='compact' and (ctx.fonts.small or ctx.fonts.medium or ctx.fonts.large)
-      or (px>=28 and ctx.fonts.large or ctx.fonts.medium)
+  local fonts=c.fonts
+  local ok,chosen=pcall(function()
+    if not fonts.size then return nil end
+    return fonts:size(F.vp and F.viewport.px(F.vp,px) or px,LANGS.sample[tag])
+  end)
+  if not ok or not chosen or not chosen.px then
+    chosen=font=='compact' and (fonts.small or fonts.medium or fonts.large)
+      or (px>=28 and fonts.large or fonts.medium)
   end
   LANGS.fonts[key]=chosen;return chosen
+end
+function LANGS.available(tag)
+  if not LANGS.needs_ttf[tag] then return true end
+  -- Small and compact share a physical size, so share their successful probe.
+  for _,style in ipairs{'medium','small','large'} do
+    local f=LANGS.font(tag,style)
+    if not (f and f.px) then return false end
+  end
+  LANGS.fonts[tag..'compact']=LANGS.fonts[tag..'small']
+  return true
+end
+function LANGS.font_notice(tag)
+  local name=LANGS.needs_ttf[tag]
+  if lang=='ru' then return name[2]..': выберите шрифт приложений с поддержкой языка и откройте YBX снова.' end
+  return name[1]..': select a compatible Apps font and reopen YBX.'
+end
+local function pick(font,s)
+  local tag=LANGS.preview or lang
+  -- Titles and the search keyboard can differ from the current UI script.
+  if type(s)=='string' then
+    if s:find('[\212-\214]') or s:find('\225[\130-\131]') then
+      for _,cp in utf8.codes(s) do
+        if cp>=0x0531 and cp<=0x058F then tag='hy';break
+        elseif cp>=0x10A0 and cp<=0x10FF then tag='ka';break end
+      end
+    elseif LANGS.needs_ttf[tag] and s:find('[\208-\211]') then tag='ru' end
+  end
+  return LANGS.font(tag,font)
 end
 local function text(g,x,y,s,font)
   s=tostring(s or '');g:text(math.floor(x),math.floor(y),s,{font=pick(font,s)})
@@ -1900,6 +1945,7 @@ local function fit(s,pixels,font)
   return out..'...'
 end
 local function paragraph(g,x,y,s,pixels,lines,font)
+  s=F.resolve_copy(s)
   local words={};for word in short_utf8(s,768):gmatch('%S+') do words[#words+1]=word end
   local at=1;local step=font=='large' and 34 or 28
   for row=1,lines do
@@ -2331,9 +2377,9 @@ local function switch(g,y,label,on,fn,sub,compact)
   else text(g,24,y+22,fit(label,350)) end
   pill(g,392,y+(h-34)//2,on);line(g,24,y+h,456,y+h)
 end
-local kb={active=false,title='',text='',callback=nil,layout='en',shift=false,digits=false,return_view='search'}
-kb_open=function(title,text,callback,return_view)
-  kb.active=true;kb.title=title or '';kb.text=type(text)=='string' and text or ''
+local kb={active=false,text='',callback=nil,layout='en',shift=false,digits=false,return_view='search'}
+kb_open=function(text,callback,return_view)
+  kb.active=true;kb.text=type(text)=='string' and text or ''
   kb.callback=callback;kb.shift=false;kb.digits=false
   if not kb.chosen then kb.layout=lang=='kk' and (c.state.kb_kk and 'kk' or 'ru') or (KB_ROWS[lang] and lang or 'en') end
   if kb.layout=='kk' and not c.state.kb_kk then kb.layout='ru' end
@@ -2436,7 +2482,7 @@ local function kb_letters(row)
   return keys
 end
 local function kb_draw(g)
-  header_ui(g,kb.title,kb_close,false)
+  header_ui(g,T('kb_title'),kb_close,false)
   rounded(g,20,86,440,58)
   text(g,32,104,fit(kb.text~='' and kb.text or '',400,'medium'),'medium')
   if kb.text=='' then
@@ -2545,7 +2591,7 @@ end
 local function cancel()
   local downloading=download_file~=nil
   request_id=request_id+1;if active then pcall(function() active:cancel() end) end
-  active=nil;busy=false;clear_partial();if downloading then go('detail',T('download_cancelled')) else say('cancelled') end
+  active=nil;busy=false;clear_partial();if downloading then go('detail',F.copy('download_cancelled')) else say('cancelled') end
 end
 
 -- Idle prefetch: one quiet request at a time, only on browsing screens and
@@ -2578,7 +2624,7 @@ local function prefetch()
   end
 end
 function on_load(ctx)
-  c=ctx;LANGS.fonts={}
+  c=ctx;F.vp=F.viewport.profile(c,{});LANGS.fonts={};kb.chosen=false
   F.update_session_reset();ui.update_show_ready=false
   -- Stored offers omit channel metadata; revalidate version, URL, size and digest before use.
   local offer=c.state.update_available
@@ -2598,11 +2644,12 @@ function on_load(ctx)
     saved=(idx==1 or idx==2) and idx or 2
   end
   ui.lang_fallback=nil
-  if not LANGS.choose(saved,false) then
+  local loaded,reason=LANGS.choose(saved,false)
+  if not loaded then
     local ok,system=pcall(function() return c.i18n.locale end)
     local idx=ok and LANGS.resolve(system)==1 and 1 or 2
     LANGS.choose(idx,false)
-    ui.lang_fallback=idx==1 and 'Could not load the saved language. Showing English. Your setting is unchanged.'
+    ui.lang_fallback=reason=='font' and LANGS.font_notice(LANGS[saved][1]) or idx==1 and 'Could not load the saved language. Showing English. Your setting is unchanged.'
       or 'Не удалось загрузить выбранный язык. Показан русский. Ваша настройка не изменена.'
   end
   local okf,files_service=pcall(function() return c.files end)
@@ -2723,6 +2770,21 @@ end
 function on_draw(_,g)
   local p=F.viewport.profile(c,g)
   if p~=F.vp then F.vp=p;LANGS.fonts={};F.kb_hold_stop() end
+  -- A font/appearance change can happen without a new Lua VM. Retry on
+  -- the picker and in an active guarded UI, not on unrelated screens.
+  if view=='language' or LANGS.needs_ttf[lang] then
+    LANGS.fonts={}
+    if not LANGS.available(lang) then
+      local old=lang
+      LANGS.choose(LANGS.resolve(c.i18n and c.i18n.locale)==1 and 1 or 2,false)
+      if LANGS.needs_ttf[kb.layout] then kb.chosen=false;kb.layout=lang end
+      -- Never block timeouts, QR expiry or other ongoing operations.
+      if not busy and message=='' and (view=='settings' or view=='language') then
+        message=LANGS.font_notice(old);selected_index=1
+        ui.message_ok=false;ui.message_key=nil
+      end
+    end
+  end
   g=F.viewport.graphics(p,g)
   if not glyph_budget then glyph_budget=true;pcall(function() c.budget:extend() end) end
   if view~=drawn_view then selected_index=1;drawn_view=view end
@@ -2952,13 +3014,21 @@ function on_draw(_,g)
     local p=ui.language_page or 1
     for i=(p-1)*6+1,math.min(p*6,#LANGS) do
       local y=90+((i-1)%6)*86;local l=LANGS[i]
+      local tag,label=l[1],l[2]
+      local preview=tag
+      if not LANGS.available(tag) then
+        preview=lang=='ru' and 'ru' or 'en'
+        label=LANGS.needs_ttf[tag][preview=='ru' and 2 or 1]..' (TTF)'
+      end
       hit(g,24,y,432,76,function()
-        if LANGS.choose(i,true) then kb.chosen=false;go('settings') else
-          redraw(LANGS.save_error[lang] or LANGS.save_error.ru)
-        end
-      end,l[2])
-      text(g,28,y+20,l[1]:upper(),'medium');LANGS.preview=l[1]
-      text(g,96,y+20,fit(l[2],290,'medium'),'medium');LANGS.preview=nil
+        LANGS.fonts={} -- recheck before changing either the state or the dictionary
+        local ok,why=LANGS.choose(i,true)
+        if ok then kb.chosen=false;go('settings')
+        elseif why=='font' then selected_index=1;redraw(LANGS.font_notice(tag))
+        else redraw(F.copy('@save')) end
+      end,label)
+      text(g,28,y+20,tag:upper(),'medium');LANGS.preview=preview
+      text(g,96,y+20,fit(label,290,'medium'),'medium');LANGS.preview=nil
       if i==lang_at then icon(g,'check',416,y+24,22) end;line(g,24,y+75,456,y+75)
     end
     pager(g,666,p,p>1 and function() ui.language_page=p-1;redraw('') end or nil,
@@ -3067,7 +3137,7 @@ function on_draw(_,g)
     if ui.download_error then section(g,610,T('last_error'));paragraph(g,24,650,ui.download_error,432,5) end
   elseif view=='storage' then
     header_ui(g,T('storage_check'),back);icon(g,'storage',212,112,56)
-    section(g,224,T('storage_test'));paragraph(g,24,280,T('storage_body'),432,5)
+    paragraph(g,24,224,T('storage_test'),432,2,'medium');paragraph(g,24,280,T('storage_body'),432,5)
     if ui.notice~='' then paragraph(g,24,444,ui.notice,432,7) end
     action(g,700,T('run_check'),selftest,'storage')
   elseif view=='offline' then
@@ -3207,7 +3277,7 @@ function on_tick()
       download_bytes=size
       if size>32*1024*1024 then
         request_id=request_id+1;if active then pcall(function() active:cancel() end) end
-        active=nil;busy=false;clear_partial();ui.download_error=T('err_too_big_32');view='download_error';redraw('');return
+        active=nil;busy=false;clear_partial();ui.download_error=F.copy('err_too_big_32');view='download_error';redraw('');return
       end
     end
   end
@@ -3224,7 +3294,7 @@ function on_tick()
     request_id=request_id+1
     if active then pcall(function() active:cancel() end) end
     active=nil;busy=false
-    if download_file then clear_partial();ui.download_error=T('err_download_timeout');view='download_error';redraw('')
+    if download_file then clear_partial();ui.download_error=F.copy('err_download_timeout');view='download_error';redraw('')
     else say('err_timeout') end
   end
   F.diagnostics_tick()

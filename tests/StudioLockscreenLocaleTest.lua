@@ -14,7 +14,7 @@ local sample = {
  ka={'გახსენით','სურათის'},az={'YBX tətbiqini','Şəkli'},tk={'YBX programmasyny','Suraty'},
  ro={'Deschide','Imaginea'},
 }
-local function run(profile,saved,system,which,expected,note)
+local function run(profile,saved,system,which,expected,note,stock)
  local width,height,left,card_width=table.unpack(cards[profile])
  local encoded,src={},{}
  local texts,probes={},{}
@@ -36,7 +36,7 @@ local function run(profile,saved,system,which,expected,note)
    return module
  end},{__index=_G})
  assert(load(lockscreenSource,'YBX lock','t',env))()
- local font={line_height=24}
+ local font={line_height=24};if not stock then font.px=24 end
  local ctx={state=saved and {lang=saved} or {}, i18n=system and {locale=system} or nil,
    lock={reason='timer'},storage={},json={}, screen={width=width,height=height},
    device={model=profile},capabilities={image_decode=(is_ok or which=='draw_failed')},
@@ -68,7 +68,7 @@ local function run(profile,saved,system,which,expected,note)
    else assert(drawn.opts.w==card_width and drawn.opts.h==height,'sleep card size') end
  else
    local expected_prefix=sample[expected][note]
-   assert(#texts==1 and #probes==1 and probes[1]==texts[1], 'probe and rendered text differ')
+   assert(#texts==1 and #probes==1 and (stock or probes[1]==texts[1]), 'probe and rendered text differ')
    assert(texts[1]:sub(1,#expected_prefix)==expected_prefix,profile..': '..tostring(saved)..' '..which..' → '..texts[1])
  end
  checks=checks+1
@@ -80,6 +80,10 @@ for _,p in ipairs{'x4_pro','x4_classic','neo','x6'} do
    run(p,lang,'en','inverted_failed',lang,2)
    run(p,lang,'en','draw_failed',lang,2)
    run(p,lang,'en','success')
+ end
+ for _,code in ipairs{'hy','ka'} do
+   run(p,code,'en','missing','en',1,true)
+   run(p,code,'ru','draw_failed','ru',2,true)
  end
  run(p,'ua','en','missing','uk',1);run(p,'UK_UA','en','missing','uk',1)
  run(p,nil,'en','missing','en',1);run(p,nil,'zh','missing','ru',1)

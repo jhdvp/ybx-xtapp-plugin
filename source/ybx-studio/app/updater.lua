@@ -1,6 +1,7 @@
 -- Official Gancao channel; full SHA-256 verification of the stored package.
 local M={MAX_BYTES=1048576,CHANNEL='gancao',MIN_API='2.26'}
 function M.manifest(current, doc)
+  -- Second result is authoritative only after validating the entire channel record.
   if type(doc)~='table' or doc.app~='ybx-xtapp' or doc.channel~='gancao' or doc.min_api~='2.26' then return nil end
   local function parts(v)
     if type(v)~='string' or #v>32 then return nil end
@@ -12,12 +13,14 @@ function M.manifest(current, doc)
   end
   local a,b=parts(current),parts(doc.version)
   if not a or not b then return nil end
-  local newer=false
-  for i=1,3 do if b[i]~=a[i] then newer=b[i]>a[i];break end end
-  if not newer or doc.url~='/xtapp/YBX-'..doc.version..'.xtapp' then return nil end
+  local order=0
+  for i=1,3 do if b[i]~=a[i] then order=b[i]>a[i] and 1 or -1;break end end
+  if doc.url~='/xtapp/YBX-'..doc.version..'.xtapp' then return nil end
   if type(doc.size)~='number' or doc.size%1~=0 or doc.size<128 or doc.size>M.MAX_BYTES then return nil end
   if type(doc.sha256)~='string' or #doc.sha256~=64 or not doc.sha256:match('^[0-9a-f]+$') then return nil end
-  return {version=doc.version,url=doc.url,size=doc.size,sha256=doc.sha256,notes=type(doc.notes)=='string' and doc.notes or ''}
+  if order==0 then return nil,'current' end
+  if order<0 then return nil,'behind' end -- older mirror is not proof this is the latest version
+  return {version=doc.version,url=doc.url,size=doc.size,sha256=doc.sha256,notes=type(doc.notes)=='string' and doc.notes or ''},'newer'
 end
 function M.verify(ctx,store,name,size,expected)
   if type(size)~='number' or size%1~=0 or size<128 or size>M.MAX_BYTES

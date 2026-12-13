@@ -767,3 +767,61 @@ for _,tag in ipairs{'hy','ka'} do
   end
 end
 print('PASS: 16 live fallback scenarios: search text & submit, errors incl. HTTP status and literal detail, in-flight callback, failed selection, storage')
+
+-- Per-export TSV readback is manual and offline. Host mock uses a
+-- deterministic token, not a claim to have hashed an official package.
+for _,device in ipairs{'X4 Pro','X4 Classic'} do
+  local h=fixture(device,'en',false)
+  local reads,hashes,released,seen=0,0,0,{}
+  local fault
+  h.ctx.package.size=function(_,name)
+    if name=='i18n-ka.tsv' and fault=='large' then return 36865 end
+    return #testResource(name)
+  end
+  h.ctx.package.read=function(_,name)
+    reads=reads+1
+    local raw=testResource(name)
+    if name=='i18n-ka.tsv' then
+      if fault=='missing' then return nil,'not_found' end
+      if fault=='short' then return raw:sub(1,-2) end
+      if fault=='lf' then return raw:sub(1,-2)..' ' end
+      if fault=='exception' then error('synthetic') end
+    end
+    return raw
+  end
+  h.ctx.hash={sha256=function(_,s)
+    hashes=hashes+1
+    assert(s:sub(-1)=='\n' and #s<=36864)
+    if fault=='digest' then return 'bad' end
+    return string.rep('x',32)
+  end}
+  h.ctx.hex={encode=function(_,s) assert(#s==32);return string.rep('78',32) end}
+  local code={release=function() released=released+1 end}
+  h.ctx.qr={encode=function(_,payload,opts)
+    assert(#payload<=1024 and opts.size==400)
+    if fault=='qr' then return nil,'limit_exceeded' end
+    seen[#seen+1]=payload;return code
+  end}
+  h.load_catalog();h.activate(430,38);h.activate(225,393);h.activate(220,401)
+  local pending=#h.pending
+  assert(reads==0)
+  h.activate(202,732)
+  local payload=assert(seen[1])
+  assert(payload:match('^YBX%-TSV1|%d+%.%d+%.%d+|'))
+  local tags={}
+  for tag,digest in payload:gmatch('|(%l%l)=(%x+)') do
+    assert(not tags[tag] and digest==string.rep('78',32));tags[tag]=true
+  end
+  for tag in ('uk be uz ky tg hy ka az tk ro'):gmatch('%l%l') do assert(tags[tag]) end
+  assert(reads==10 and hashes==10 and #h.pending==pending and h.images[code])
+  h.draw();assert(reads==10)
+  h.key('back');assert(released==1)
+  for _,bad in ipairs{'large','missing','short','lf','exception','digest','qr'} do
+    fault=bad;h.activate(202,732)
+    assert(not h.images[code] and #seen==1 and #h.pending==pending)
+    assert(h.words(40,440,405,535):find('TSV SHA-256:',1,true))
+    h.key('back')
+  end
+  fault=nil;h.activate(202,732);assert(#seen==2);h.restart();assert(released==2)
+end
+print('PASS: manual TSV readback, QR bounds, no partial report, repeated draw, Back & leave')

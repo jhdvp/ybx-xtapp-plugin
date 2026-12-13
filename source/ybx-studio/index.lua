@@ -2077,7 +2077,11 @@ end
 local enter_sleep
 local STORES_URL=HOSTS.main..'/?tab=sources'
 function F.drop_stores_qr() if ui.stores_qr then pcall(function() ui.stores_qr:release() end);ui.stores_qr=nil end end
+function F.drop_receipt()
+  if ui.receipt then pcall(function() ui.receipt:release() end);ui.receipt=nil end
+end
 local function go(name,msg)
+  if view=='receipt' and name~='receipt' then F.drop_receipt() end
   if name=='about' then ui.update_show_ready=F.update_has_file() end
   if view=='stores' and name~='stores' then F.drop_stores_qr() end
   if view=='sleep' and name~='sleep' then
@@ -2099,7 +2103,20 @@ local function library()
   end
   if cache then ui.catalog_partial=nil;items=cache.items;page=cache.page;shelf=cache.shelf;sort=cache.sort or sort or 'opds';ui.loaded=F.catalog_id();go('catalog') else shelf='reading';page=1;catalog() end
 end
+function F.open_receipt()
+  F.drop_receipt()
+  local ok,qr,failed=pcall(function()
+    if c.budget and c.budget.extend then c.budget:extend() end
+    local payload,tag=require('app.package_receipt')(c,APP_VERSION)
+    if not payload then return nil,tag end
+    local code=c.qr:encode(payload,{size=400})
+    return code
+  end)
+  if not ok or not qr then redraw('TSV SHA-256: '..(failed or 'QR')..' !');return end
+  ui.receipt=qr;go('receipt')
+end
 local function back()
+  if view=='receipt' then go('about');return end
   if view=='stores' then
     F.drop_stores_qr();local to=ui.stores_back or 'catalog'
     if to=='catalog' then library() else go(to) end
@@ -3234,6 +3251,12 @@ function on_draw(_,g)
     end,'info') end
     if c.state.last_hash_ok~=nil then text(g,24,624,T('hash_check')..(c.state.last_hash_ok and 'OK' or '—')) end
     text(g,24,660,'YBX XTApp '..APP_VERSION)
+    row(g,704,'TSV SHA-256',F.open_receipt,'info')
+  elseif view=='receipt' then
+    header_ui(g,'TSV SHA-256',back)
+    F.draw_qr(g,ui.receipt,40,136,400)
+    text(g,24,562,'YBX '..APP_VERSION..' / 10 TSV')
+    action(g,700,T('back'),back,'back',true)
   elseif view=='stores' then
     header_ui(g,T('stores_title'),back)
     paragraph(g,24,96,T('stores_body'),432,3)
@@ -3356,6 +3379,7 @@ function on_tick()
   prefetch()
 end
 function on_leave()
+  F.drop_receipt()
   F.update_session_reset()
   local job=ui.update_downloading
   if job then ui.update_downloading=nil;pcall(function() job.storage:remove(job.name) end) end

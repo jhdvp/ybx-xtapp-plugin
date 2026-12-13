@@ -2056,7 +2056,7 @@ local function ib(g,name,x,y,action,label)
   hit(g,x,y,48,48,action,label);icon(g,name,x+12,y+12)
 end
 local enter_sleep
-local STORES_URL='https://ybx.app'
+local STORES_URL=HOSTS.main..'/?tab=sources'
 function F.drop_stores_qr() if ui.stores_qr then pcall(function() ui.stores_qr:release() end);ui.stores_qr=nil end end
 local function go(name,msg)
   if name=='about' then ui.update_show_ready=F.update_has_file() end
@@ -2096,7 +2096,7 @@ function F.draw_qr(g,code,x,y,size)
   g:image(code,x,y,{w=size,h=size,invert=ok and dark==true})
 end
 
--- Where to connect Yandex Books, WB Books and LitRes: a QR code and link to ybx.app.
+-- Where to connect Yandex Books, WB Books and LitRes: the Sources tab in the YBX account.
 function F.open_stores(from)
   ui.stores_back=from;F.drop_stores_qr()
   local ok,qr=pcall(function() return c.qr:encode(STORES_URL) end)
@@ -3192,7 +3192,16 @@ function on_draw(_,g)
     header_ui(g,T('stores_title'),back)
     paragraph(g,24,96,T('stores_body'),432,3)
     if ui.stores_qr then F.draw_qr(g,ui.stores_qr,140,196,200) else icon(g,'wifi',216,260,48) end
-    local site=STORES_URL:sub(9);text(g,(480-width(site,'medium'))/2,408,site,'medium')
+    -- Keep the complete route readable even if the QR encoder is unavailable.
+    local site=STORES_URL:sub(9)
+    local style=width(site,'medium')<=432 and 'medium' or 'compact'
+    if width(site,style)<=432 then
+      text(g,(480-width(site,style))/2,408,site,style)
+    else
+      local host,path=site:match('^([^/]+)(/.*)$')
+      text(g,(480-width(host,style))/2,400,host,style)
+      text(g,(480-width(path,style))/2,428,path,style)
+    end
     paragraph(g,24,460,T('stores_steps'),432,4)
     action(g,700,T('stores_refresh'),function() F.drop_stores_qr();ui.tab='Library';query='';page=1;catalog(true) end,'refresh')
   elseif view=='keyboard' then

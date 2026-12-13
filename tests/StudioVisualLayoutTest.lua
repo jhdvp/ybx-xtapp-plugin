@@ -207,6 +207,7 @@ for _,p in ipairs{
 end
 
 for _,p in ipairs{
+  {name='X4 Pro',width=480,height=800,info={313,168},qr={140,196,200},stats={405,753}},
   {name='Neo',width=552,height=768,info={346,161},qr={179,188,192},stats={434,723}},
   {name='X6',width=758,height=1024,info={474,215},qr={251,251,256},stats={590,964}},
 } do
@@ -214,11 +215,20 @@ for _,p in ipairs{
     local h=fixture(p.name,code,true,{screen=p,scalable=true})
     h.load_catalog()
     local qr={release=function()end}
-    h.ctx.qr={encode=function()return qr end}
+    local payload
+    h.ctx.qr={encode=function(_,url) payload=url;return qr end}
     h.ctx.device={display=function()return {dark=true} end}
     h.tap(table.unpack(p.info))
     local image=assert(h.images[qr],'store information tap missed')
     assert(image.x==p.qr[1] and image.y==p.qr[2] and image.w==p.qr[3] and image.h==image.w and image.invert)
+    assert(payload=='https://my.ybx.app/?tab=sources')
+    local function verify_caption()
+      local caption=h.words(0,p.width,image.y+image.h,image.y+image.h+math.floor(p.height*60/800))
+      assert(caption==payload:sub(9),p.name..' stores link: '..caption)
+    end
+    verify_caption()
+    h.ctx.device.display=function()return {dark=false} end;h.draw();verify_caption()
+    assert(not h.images[qr].invert)
     h.key('back')
     h.tap(table.unpack(p.stats))
     h.reply('/reading/summary?',summary)

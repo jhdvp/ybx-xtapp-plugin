@@ -41,8 +41,8 @@ local function rig()
     h.ctx.clock.now=function()return {epoch_sec=1796950000}end
     h.ctx.json.decode=function(_,body)
       if body=='catalog' then return {items={},warnings={}} end
-      if body=='offer' then return {app='ybx-xtapp',channel='gancao',min_api='2.26',version='1.7.5',
-        url='/xtapp/YBX-1.7.5.xtapp',size=128,sha256=string.rep('a',64)} end
+      if body=='offer' then return {app='ybx-xtapp',channel='gancao',min_api='2.26',version='9.9.9',
+        url='/xtapp/YBX-9.9.9.xtapp',size=128,sha256=string.rep('a',64)} end
       return {}
     end
     if dialog then h.ctx.capabilities={dialog=true};h.ctx.dialog={confirm=function(_,opts,fn)h.confirm=fn end} end
@@ -115,6 +115,6 @@ do
   z.click('Sign out on this reader');z.click('Sign out');assert(z.ctx.state.token=='')
   late();assert(not z.ctx.state.update_available and not z.draw():find('Download update',1,true),'local sign-out also invalidates old offer')
   local y=rig();local good=y.auto(true);good();y.confirm(y.ctx,false)
-  assert(y.ctx.state.update_skip_version=='1.7.5','normal native Later stays functional')
+  assert(y.ctx.state.update_skip_version=='9.9.9','normal native Later stays functional')
 end
 print('PASS: automatic OTA and delayed native yes/no cannot hide revoke recovery or revive an invalidated session; normal automatic offers still work')

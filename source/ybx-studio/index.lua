@@ -90,7 +90,7 @@ end)()
 -- each use exactly one host.
 local HOSTS={main='https://my.ybx.app',eu='https://emy.ybx.app',pt='https://pmy.ybx.app'}
 local API_PATH='/api/v1/crosspoint'
-local VERSION = '1.7.4'
+local VERSION = '1.7.5'
 local APP_VERSION = VERSION -- the app follows the CrossPoint plugin version
 local c, message, buttons, busy = nil, '', {}, false
 
@@ -2156,7 +2156,7 @@ function F.update_newer(current,candidate)
 end
 function F.update_manifest(doc) return Updater.manifest(VERSION,doc) end
 -- Raw host request outside /api/v1 (the update catalog lives at /xtapp/).
-function F.update_fetch(path,on_data,done,alive)
+function F.update_fetch(path,save,done,alive)
   local base=api_host()
   local function send(host,hops)
     local url=host..path
@@ -2169,13 +2169,10 @@ function F.update_fetch(path,on_data,done,alive)
         send(F.next_host(host),hops+1);return
       end
       if status>0 then note_host(host_of(url)) end
-      if status==200 and on_data and type(resp.body)=='string' and #resp.body>0 then
-        pcall(on_data,net_ctx or c,resp.body)
-      end
       done(resp,status)
     end
     local ok,handle=pcall(function()
-      return c.net:request({url=url,method='GET',timeout_ms=20000},finish)
+      return c.net:request({url=url,method='GET',timeout_ms=save and 60000 or 20000,save=save},finish)
     end)
     if not ok or not handle then finish(nil,nil) end
   end
@@ -2257,7 +2254,7 @@ function F.update_has_file()
       or r.file~='YBX-'..r.version..'.xtapp' then return false end
   -- Cheap presence check on entry; the complete saved package was already
   -- hash-checked before update_ready was written. Do not treat this as re-verification.
-  local storage=append_service()
+  local storage=book_save=='files' and book_store
   if not storage then return false end
   local ok,exists=pcall(function()
     local n=storage:size(r.file)
@@ -2268,39 +2265,23 @@ function F.update_has_file()
 end
 function F.update_download(m)
   if ui.update_downloading or download_file or busy then return end
-  local storage,append=append_service()
-  if not (storage and append) then say('update_download_failed');return end
+  -- API 2.18+ saves atomically. resp.body truncates at 128 KiB and
+  -- private storage cannot hold the package or expose it to the installer.
+  if book_save~='files' then say('update_download_failed');return end
+  local storage=book_store
   local name='YBX-'..m.version..'.xtapp'
-  pcall(function() storage:remove(name) end)
-  local created,result=pcall(function() return storage:write(name,'') end)
-  if not created or not result then say('update_download_failed');return end
-  local job={name=name,size=m.size,bytes=0,error=nil,drawn_at=now(),storage=storage}
+  local job={}
   ui.update_downloading=job
   view='update';tick_rate(true);redraw('')
-  F.update_fetch(m.url..'?v='..VERSION,function(_,chunk)
-    local u=ui.update_downloading
-    if not u or u.error or type(chunk)~='string' then return end
-    if not u.extended then c.budget:extend();u.extended=true end
-    if u.bytes+#chunk>m.size or u.bytes+#chunk>Updater.MAX_BYTES then u.error='size';return end
-    for offset=1,#chunk,262144 do
-      local piece=(offset==1 and #chunk<=262144) and chunk or chunk:sub(offset,offset+262143)
-      local ok,written=pcall(append,storage,name,piece)
-      if not ok or not written then u.error='write';return end
-    end
-    u.bytes=u.bytes+#chunk
-    keep_wifi()
-  end,function(_,status)
-    local u=ui.update_downloading
-    if not u then return end
-    local size=storage:size(name)
-    local head=storage:read(name,0,4)
-    if status~=200 or u.error or size~=m.size or head~='XTAP' or not Updater.verify(c,storage,name,m.size,m.sha256) then
-      pcall(function() storage:remove(name) end)
-      ui.update_downloading=nil
+  F.update_fetch(m.url..'?v='..VERSION,{to='files',name=name},function(resp,status)
+    ui.update_downloading=nil
+    if status~=200 or not resp.ok or not resp.saved or resp.bytes~=m.size
+        or not Updater.verify(c,storage,name,m.size,m.sha256) then
+      -- A failed transfer leaves the existing file untouched.
+      if resp and resp.saved then pcall(function() storage:remove(name) end) end
       tick_rate(false);say('update_download_failed')
       return
     end
-    ui.update_downloading=nil
     local folder=files_folder()
     c.state.update_ready={version=m.version,file=name,path=folder,size=m.size}
     c:save_state();tick_rate(false);view='update_ready';redraw('')
@@ -3222,8 +3203,8 @@ function on_draw(_,g)
         paragraph(g,24,362,T(ui.update_req and 'update_checking' or 'update_check_failed'),432,3)
       end
       if ui.update_downloading then
-        local done=math.floor(ui.update_downloading.bytes*100/math.max(1,m.size))
-        text(g,24,360,T('update_downloading',done))
+        -- Native file transfers report completion only.
+        text(g,24,360,(T('update_downloading',0):gsub('%s*0%%$','')))
       else
         if not ui.update_req then
           action(g,548,T('update_check'),function() F.update_check(true) end,'refresh')
@@ -3340,9 +3321,6 @@ function on_tick()
     if view=='catalog' and token~='' then ui.auto_library=true end
     if view=='welcome' and token=='' and #c.state.downloads==0 then ui.auto_pair=true end
   end
-  if ui.update_downloading and view=='update' and now()-(ui.update_downloading.drawn_at or 0)>=300 then
-    ui.update_downloading.drawn_at=now();redraw('')
-  end
   if kb.hold then
     local h=kb.hold
     if view~='keyboard' or now()>h.stop or kb.text=='' then F.kb_hold_stop()
@@ -3381,8 +3359,7 @@ end
 function on_leave()
   F.drop_receipt()
   F.update_session_reset()
-  local job=ui.update_downloading
-  if job then ui.update_downloading=nil;pcall(function() job.storage:remove(job.name) end) end
+  ui.update_downloading=nil
   F.diagnostics_cancel()
   kb.hold=nil
   quiet_cancel()

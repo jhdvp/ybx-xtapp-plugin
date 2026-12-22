@@ -298,13 +298,15 @@ click('Library');click('Refresh');assert(pending.opts.url:find('https://my.ybx.a
 answer(0,{});assert(pending and pending.opts.url:find('https://emy.ybx.app/',1,true),'auto mode retries on the mirror')
 answer(200,items());click('Refresh');assert(pending.opts.url:find('https://emy.ybx.app/',1,true),'the mirror stays preferred');answer(200,items())
 clock=clock+6*60*1000;click('Refresh');assert(pending.opts.url:find('https://my.ybx.app/',1,true),'main is tried again after five minutes');answer(200,items())
-click('Settings');click('Help & diagnostics');click('Server');click('Server');assert(ctx.state.server=='eu' and contains('Europe'))
+click('Settings');click('Help & diagnostics');assert(contains('Auto'))
+click('Server');assert(ctx.state.server=='main' and contains('Russia'))
+click('Server');assert(ctx.state.server=='eu' and contains('Czechia'))
 click('Back');click('Back');click('Refresh');assert(pending.opts.url:find('https://emy.ybx.app/',1,true));answer(0,{})
 assert(not pending and contains('No network'),'a fixed server is never swapped')
-click('Back');click('Settings');click('Help & diagnostics');click('Server');assert(ctx.state.server=='pt' and contains('Portugal'),'the selector cycles Europe to Portugal')
+click('Back');click('Settings');click('Help & diagnostics');click('Server');assert(ctx.state.server=='pt');assert(contains('Portugal'))
 click('Back');click('Back');click('Refresh');assert(pending.opts.url:find('https://pmy.ybx.app/',1,true),'a manual choice uses its own host only');answer(0,{})
 assert(not pending and contains('No network'),'a fixed server is never swapped')
-click('Back');click('Settings');click('Help & diagnostics');click('Server');assert(ctx.state.server==nil and contains('Auto'),'Portugal cycles back to Auto');click('Back');click('Back')
+click('Back');click('Settings');click('Help & diagnostics');click('Server');assert(ctx.state.server==nil);assert(contains('Auto'));click('Back');click('Back')
 -- Auto walks main -> Europe -> Portugal, one host per move, and only when the host could not be reached.
 click('Refresh');assert(pending.opts.url:find('https://my.ybx.app/',1,true));answer(0,{})
 assert(pending and pending.opts.url:find('https://emy.ybx.app/',1,true),'auto moves from main to Europe');answer(0,{})
@@ -343,6 +345,15 @@ assert(contains('unsuitable quotes key'),'an untrusted clippings host must be re
 click('Back');click('Back');click('Back');click('Back')
 click('Refresh');answer(403,{});assert(ctx.state.token=='' and contains('Sign in again'),'403 signs out like 401')
 print('PASS: plugin 1.7.2 parity: stats, book card, mirror, error messages, KOSync check and quotes key')
+-- The actual legacy settings screen must show country names without changing persisted keys.
+ctx.state.lang='ru';ctx.state.token='synthetic';ctx.state.server=nil;pending=nil
+on_load(ctx);on_tick();answer(200,items())
+click('Settings');click('Помощь и диагностика');assert(contains('Авто'))
+for _,option in ipairs{{'main','Россия'},{'eu','Чехия'},{'pt','Португалия'}} do
+  click('Сервер');assert(ctx.state.server==option[1] and contains(option[2]), option[2])
+end
+click('Сервер');assert(ctx.state.server==nil and contains('Авто'))
+print('PASS: server selector country labels RU/EN; persisted IDs unchanged')
 -- 0.12.1: store shortcuts on the Library screen.
 ctx.state.lang='en';ctx.state.token='cp_store';files['ybx-cache.json']=nil;pending=nil
 on_load(ctx);on_tick();answer(200,items())

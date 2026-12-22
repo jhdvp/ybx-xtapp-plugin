@@ -1,0 +1,49 @@
+{
+  "data_review": {
+    "files": {
+      "data/i18n-az.tsv": "14e13b9b7410eb43da4159f2baf118c163f78f2a4bc5dd9c527516b2d05f2f1b",
+      "data/i18n-be.tsv": "682de0136b8b37f610c97200d16c13c534a5ad51be0e5cda6376917528b64fd7",
+      "data/i18n-hy.tsv": "72c2ffee318ab30c01964a3d0e9fae6ac190e07e2d0576148a2e64093019df0e",
+      "data/i18n-ka.tsv": "022a065892d17fefe998c56993dbd22673afcf50e8ece29c0ac1c72ced5e5c5f",
+      "data/i18n-ky.tsv": "bb4b45c39cc9505f035e21ec11fb8fc0882649be7650d84b8f0149ee19a10875",
+      "data/i18n-ro.tsv": "72757d1fd9ffa984dae70e15fbaba8648d39c1f683e85879d6db5c5c31da9a67",
+      "data/i18n-tg.tsv": "a759affe7728dac9ea04d08fd1d4111a7907935f65a12c96769ef2b59f0e081f",
+      "data/i18n-tk.tsv": "df43d3ca63638f91efe98eaa0d33f51764b9c35766b1ae508b4bac8affdde21d",
+      "data/i18n-uk.tsv": "746934cfd502aa690e08da11d1dd686a7d8379804fb540bc0d85023ab3158ba9",
+      "data/i18n-uz.tsv": "36abeb1cd2b83c1de0b8b6fd694fc91a8298cc3f2b0275f129175825e907504c"
+    },
+    "method": "private-studio-readback-v1",
+    "package_sha256": "65afccd199530d0975fedc3e589e4b466701fd96ee4b03b333adabd3a64c9e1f"
+  },
+  "files": {
+    "app/diagnostics.lua": "fd74f05ed44b9adf366fe5f739fd41138fb4309671028e0638737ee418384341",
+    "app/locale_formats.lua": "41ffdb4894d7aab054001dbc632869570d8d8a389585a84c57388ac5d181340a",
+    "app/package_receipt.lua": "4f8037d449ecf4381aa1ee00ec4500940c8241051837c9df18ba6975fe6d8819",
+    "app/reading.lua": "97c9ea2fa86a0c358e4227e4c36e930c2755a4ef247c4692220c0bffd5d2677e",
+    "app/revoke_copy.lua": "98b69827b32df24f5929d2f3bff52b63eeed85dd13713903588ff0d40d3ae1c7",
+    "app/sleep_card.lua": "cb9eeee0bcacaa8e0876115ee3b402c61db1d663f591874b509b4c1415150ec2",
+    "app/sync.lua": "49e495a089e4b2cb9f4e0e9892d4abd47bd47348abba32010ca3beeac7112975",
+    "app/updater.lua": "47936b76edf0169a8c3f48e6edcac365734f72b19cea858dfa14b2afed4f1c29",
+    "app/viewport.lua": "cd295836ca3f4048d5af7b56bfa19b4462ff58efa164f862a71c7f150e1da324",
+    "assets/ybx_brand_32.png": "05a8e1ca70f69dae86473a7996b6fe81468f7d4840034eebd03f08beea76c635",
+    "assets/ybx_brand_88.png": "19115adefd66d96f6fee9b0ac402a19a3e571e4ebef95723d99b10a986650a29",
+    "assets/ybx_brand_large.png": "486fe70c40ba88ce6dfc437f18d78ad50373dc2d5383c23e27a316819c87bbbe",
+    "assets/ybx_icon_s.xic": "131e6a50d3aef9c4e0a27502339f8920155e52ac9ff52cdac830018b3740dc81",
+    "assets/ybx_shelf.xic": "2f20a97ddfe8eada17e9aa2dcd28630ad52722f53964d6db4f7812ef7e9f4621",
+    "data/i18n-az.tsv": "14e13b9b7410eb43da4159f2baf118c163f78f2a4bc5dd9c527516b2d05f2f1b",
+    "data/i18n-be.tsv": "682de0136b8b37f610c97200d16c13c534a5ad51be0e5cda6376917528b64fd7",
+    "data/i18n-hy.tsv": "72c2ffee318ab30c01964a3d0e9fae6ac190e07e2d0576148a2e64093019df0e",
+    "data/i18n-ka.tsv": "022a065892d17fefe998c56993dbd22673afcf50e8ece29c0ac1c72ced5e5c5f",
+    "data/i18n-ky.tsv": "bb4b45c39cc9505f035e21ec11fb8fc0882649be7650d84b8f0149ee19a10875",
+    "data/i18n-ro.tsv": "72757d1fd9ffa984dae70e15fbaba8648d39c1f683e85879d6db5c5c31da9a67",
+    "data/i18n-tg.tsv": "a759affe7728dac9ea04d08fd1d4111a7907935f65a12c96769ef2b59f0e081f",
+    "data/i18n-tk.tsv": "df43d3ca63638f91efe98eaa0d33f51764b9c35766b1ae508b4bac8affdde21d",
+    "data/i18n-uk.tsv": "746934cfd502aa690e08da11d1dd686a7d8379804fb540bc0d85023ab3158ba9",
+    "data/i18n-uz.tsv": "36abeb1cd2b83c1de0b8b6fd694fc91a8298cc3f2b0275f129175825e907504c",
+    "index.lua": "37467a9619d968117033178472ddd58ed503b4139185d9adc0d4afa51ccbbb72",
+    "lockscreen.lua": "bd3fcbe1854e334e2c67de337931d7bc95609598d316598231694fd4e1aaf910",
+    "manifest.json": "9c6a6b19bc9d4553ce83aabf268cafb944ce0d04c91db84e504aeae599c3ef70"
+  },
+  "package_sha256": "65afccd199530d0975fedc3e589e4b466701fd96ee4b03b333adabd3a64c9e1f",
+  "version": "1.7.5"
+}

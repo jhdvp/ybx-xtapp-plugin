@@ -598,7 +598,8 @@ for _,lang in ipairs{'en','ru','kk','uk','be','uz','ky','tg','hy','ka','az','tk'
     expect(dict.update_none,325,405);assert(h.ctx.state.update_checked_version==ota_ver)
     assert(h.ctx.state.update_checked_at==1234567 and not h.ctx.state.update_available)
     local newer='8.1.9'
-    h.activate(210,650);ota_resp(h,ota_take(h,ota_path),200,ota_doc(newer))
+    local offer=ota_doc(newer);offer.size=523918
+    h.activate(210,650);ota_resp(h,ota_take(h,ota_path),200,offer)
     assert(h.ctx.state.update_available.version==newer)
     expect(dict.update_now,624,680);not_latest()
     local cached=h.ctx.state.update_available
@@ -608,8 +609,7 @@ for _,lang in ipairs{'en','ru','kk','uk','be','uz','ky','tg','hy','ka','az','tk'
     assert(h.ctx.state.update_available==cached and h.ctx.state.update_checked_at==1234567,'retain offer and last good check')
     -- Download button starts package fetch, not the instructions. The instructions
     -- are reachable once the synthetic file actually passes stored length/hash.
-    local bytes='XTAP'..string.rep('x',124)
-    h.ctx.files.append=function(_,n,b)h.files[n]=(h.files[n] or '')..b;return true end
+    local bytes='XTAP'..string.rep('x',offer.size-4)
     h.ctx.files.read=function(_,n,offset,len)local b=h.files[n];return b and len and b:sub(offset+1,offset+len) or b end
     h.ctx.hash={sha256=function(_,s)assert(s==bytes);return string.rep('a',32) end}
     h.ctx.hex={encode=function(_,hash)assert(hash==string.rep('a',32));return string.rep('a',64) end}
@@ -617,9 +617,26 @@ for _,lang in ipairs{'en','ru','kk','uk','be','uz','ky','tg','hy','ka','az','tk'
     -- This download starts immediately after a failed check of a cached offer.
     -- The entire status lane must belong exclusively to the active transfer.
     local lane=h.words(0,480,350,490)
-    assert(lane==dict.update_downloading:format(0),lang..'/'..device..' overlapped OTA status: '..lane)
+    assert(lane==dict.update_downloading:format(0):gsub('%s*0%%$',''),lang..'/'..device..' overlapped OTA status: '..lane)
     assert(not h.ctx.state.update_ready,'download is not install')
-    ota_resp(h,ota_take(h,'/xtapp/YBX-'..newer..'.xtapp'),200,bytes)
+    local path='/xtapp/YBX-'..newer..'.xtapp'
+    local req=ota_take(h,path)
+    local file='YBX-'..newer..'.xtapp'
+    assert(req.opts.save.to=='files' and req.opts.save.name==file)
+    h.files[file]='previous'
+    req.fn(h.ctx,{ok=true,status=200,saved=false,err='limit_exceeded',bytes=#bytes,body=bytes:sub(1,131072)})
+    h.draw()
+    assert(h.files[file]=='previous' and not h.ctx.state.update_ready)
+    h.activate(210,730);h.activate(210,650)
+    req=ota_take(h,path)
+    h.files[file]=bytes:sub(1,-2)
+    req.fn(h.ctx,{ok=true,status=200,saved=true,bytes=#bytes,body=''})
+    h.draw()
+    assert(not h.files[file] and not h.ctx.state.update_ready)
+    h.activate(210,730);h.activate(210,650)
+    req=ota_take(h,path)
+    h.files[file]=bytes
+    req.fn(h.ctx,{ok=true,status=200,saved=true,bytes=#bytes,body=''});h.draw()
     assert(h.ctx.state.update_ready.file=='YBX-'..newer..'.xtapp')
     h.activate(210,730)
     expect(dict.update_install,575,643)

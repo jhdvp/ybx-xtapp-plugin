@@ -18,6 +18,8 @@ jobs:
       - run: npm ci --no-audit --no-fund --prefix tests
       - run: npm test --prefix tests
       - run: node tests/run-studio-tests.js
+      - run: python3 scripts/prepare_global_store.py "$RUNNER_TEMP/ybx-global-store"
+      - run: node tests/run-studio-tests.js --global-store "$RUNNER_TEMP/ybx-global-store"
       - run: python3 -m unittest discover -s tests -p "test_studio_locale_data.py"
 
   # Keep the original required check on every ref, including draft PRs.

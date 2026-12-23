@@ -560,7 +560,8 @@ do
     files['ybx-stock-sleep.json']=encode(nil,{token='cp_lock',host=host})
     pending=nil;on_load();on_draw(lock,g)
     local url=assert(pending,'the lock screen asks for a card').opts.url
-    assert(url:find(want..'/api/v1/crosspoint/sleep-image',1,true),'the lock screen refreshes from '..want..' for host '..tostring(host))
+    assert(url==want..'/api/v1/crosspoint/sleep-image?w=480&h=800&v='..installed,
+      'standalone lock entry must report the same version as the foreground catalog at '..want)
   end
   lock_refresh('https://pmy.ybx.app','https://pmy.ybx.app')
   lock_refresh('https://emy.ybx.app','https://emy.ybx.app')

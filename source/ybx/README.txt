@@ -555,3 +555,11 @@ Portuguese mirror (after 1.6.16):
 Library filters now offer the OPDS shelf default, date added, title, author and reading progress.
 
 1.7.2 — Legacy build for XTApp API 2.18. Available alongside the Studio API 2.26 build in the same GitHub release.
+
+1.7.6 — API 2.18 legacy bridge source (not published). This is the same app
+ID, ybx, and the same dedicated legacy updater as 1.7.5. A separately
+verified official package may later be served at the historical unsuffixed
+1.7.6 URL for recognized older legacy clients; no server or Store change
+is made by this source. From 1.7.6 onward update checks use the dedicated
+legacy feed and require a -legacy.xtapp download URL. Never substitute the
+API 2.26 Gancao/Global Store package or modify a historical package.

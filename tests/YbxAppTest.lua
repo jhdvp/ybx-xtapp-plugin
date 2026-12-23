@@ -444,13 +444,27 @@ local u=uv('ui');u.update_check_at=nil;u.library_cache=nil;u.auto_library=false
 clock=clock+120000;pending=nil
 on_load(ctx);on_tick()
 assert(pending and not pending.opts.url:find('/xtapp/',1,true),'a fresh session loads the catalog first')
+-- Derive the installed version from the real catalog request, and offer the
+-- next patch in synthetic fixtures so a release bump cannot stale this test.
+local installed=assert((pending.opts.url..'&'):match('[?&]v=(%d+%.%d+%.%d+)&'),'catalog carries the installed version')
+local series,patch=installed:match('^(%d+%.%d+%.)(%d+)$')
+local newer=series..(tonumber(patch)+1)
+local feed='/xtapp/legacy/latest.json?v='..installed
+local function ends_with(url,s) return url:sub(-#s)==s end
+local function wire_file(v) return '/xtapp/YBX-'..v..'-legacy.xtapp' end
+local local_file='YBX-'..newer..'.xtapp'
+local function update_body(extra)
+  local body={app='ybx-xtapp',version=newer,url=wire_file(newer),size=176924,sha256=string.rep('a',64),notes=''}
+  for k,v in pairs(extra or {}) do body[k]=v end
+  answer(200,body)
+end
 answer(200,items())
-assert(pending and pending.opts.url:find('/xtapp/latest.json',1,true),'auto update check after the first catalog')
-answer(200,{app='ybx-xtapp',version='1.7.3',url='/xtapp/YBX-1.7.3.xtapp',size=176924,sha256=string.rep('a',64),notes=''})
-assert(#dialogs==1 and dialogs[1].opts.title:find('1.7.3',1,true),'dialog announces the new version')
-dialogs[1].fn(ctx,true);draw();assert(contains('1.7.3') and contains('Later'),'confirming opens the update screen')
+assert(pending and ends_with(pending.opts.url,feed),'auto update check uses the dedicated legacy feed after the first catalog')
+update_body()
+assert(#dialogs==1 and dialogs[1].opts.title:find(newer,1,true),'dialog announces the new version')
+dialogs[1].fn(ctx,true);draw();assert(contains(newer) and contains('Later'),'confirming opens the update screen')
 click('Later')
-assert(ctx.state.update_skip_version=='1.7.3' and ctx.state.update_skip_until>0,'Later snoozes the version')
+assert(ctx.state.update_skip_version==newer and ctx.state.update_skip_until>0,'Later snoozes the version')
 assert(not pending,'Later must not start a download')
 set_epoch(0)
 local function session()
@@ -461,20 +475,19 @@ local function check_updates()
   if uv('message')~='' then click('Back') end
   click('Check for updates')
 end
-local function update_body(extra)
-  local body={app='ybx-xtapp',version='1.7.3',url='/xtapp/YBX-1.7.3.xtapp',size=176924,sha256=string.rep('a',64),notes=''}
-  for k,v in pairs(extra or {}) do body[k]=v end
-  answer(200,body)
-end
 session();open_about();check_updates()
-assert(pending and pending.opts.url:match('/xtapp/latest%.json$'),'legacy checks the unversioned legacy feed even when version numbers match')
+assert(pending and ends_with(pending.opts.url,feed),'manual legacy check uses the dedicated feed and installed version')
 update_body({url='https://evil.example/x.xtapp'})
 assert(contains('You have the latest version'),'absolute URLs are rejected')
 check_updates();update_body({size=0})
 assert(contains('You have the latest version'),'zero size is rejected')
 check_updates();update_body({app='other'})
 assert(contains('You have the latest version'),'foreign app id is rejected')
-check_updates();update_body({version='1.7.5',url='/xtapp/YBX-1.7.5.xtapp'})
+check_updates();update_body({channel='gancao',min_api='2.26',url='/xtapp/YBX-'..newer..'.xtapp'})
+assert(contains('You have the latest version') and #dialogs==1,'a newer unsuffixed package URL is rejected')
+check_updates();update_body({version='0.0.1',url=wire_file('0.0.1')})
+assert(contains('You have the latest version') and #dialogs==1,'an older release is not an update')
+check_updates();update_body({version=installed,url=wire_file(installed)})
 assert(contains('You have the latest version'),'the same version is not an update')
 check_updates();answer(500,{})
 assert(contains('Could not check for updates'),'a failed request is reported on a manual check')
@@ -494,28 +507,28 @@ local function offer_update()
   if uv('message')~='' then click('Back') end
   if uv('view')~='about' then click('Back') end
   click('Check for updates')
-  answer(200,{app='ybx-xtapp',version='1.7.3',url='/xtapp/YBX-1.7.3.xtapp',size=176924,sha256=string.rep('a',64)})
+  update_body()
   assert(#dialogs>0,'manual check opens the update dialog')
   dialogs[#dialogs].fn(ctx,true);draw()
 end
 dl_session();dl_about();offer_update()
 click('Update')
-assert(pending and pending.opts.url:find('/xtapp/YBX-1.7.3.xtapp',1,true),'update screen downloads the package')
+assert(pending and ends_with(pending.opts.url,wire_file(newer)..'?v='..installed),'update screen requests the legacy package for the installed client')
 local body='XTAP'..string.rep('x',176920)
 pending.opts.on_data(ctx,body);answer(200,{}, {['content-length']=tostring(#body)})
-draw();assert(files['YBX-1.7.3.xtapp']==body,'the package is written to the app folder')
-assert(ctx.state.update_ready and ctx.state.update_ready.version=='1.7.3')
-assert(contains('All Files') and contains('YBX-1.7.3.xtapp'),'install instructions name the file')
+draw();assert(files[local_file]==body,'the package is written to the app folder')
+assert(ctx.state.update_ready and ctx.state.update_ready.version==newer)
+assert(contains('All Files') and contains(local_file),'install instructions name the file')
 click('Close update');assert(not pending)
 offer_update();click('Update')
 pending.opts.on_data(ctx,'XTAP'..string.rep('x',1000));answer(200,{})
-assert(not files['YBX-1.7.3.xtapp'],'a short download is removed')
+assert(not files[local_file],'a short download is removed')
 assert(contains('Could not download the update'),'short transfer reports an error')
 click('Back')
 offer_update();click('Update');fail_append=true
 pending.opts.on_data(ctx,'XTAP'..string.rep('x',176920));answer(200,{})
 fail_append=false
-assert(not files['YBX-1.7.3.xtapp'],'a storage failure removes the partial file')
+assert(not files[local_file],'a storage failure removes the partial file')
 click('Back')
 print('PASS: update download verifies size and XTAP magic')
 -- Portugal: one explicit choice drives the API host, both KOSync addresses and the

@@ -1,0 +1,38 @@
+--- a/index.lua
++++ b/index.lua
+@@ -2,0 +3 @@
++local store_update_help=require('app.store_update_help')
+@@ -2157 +2158,10 @@
+-function F.update_manifest(doc) return Updater.manifest(VERSION,doc) end
++-- API 2.26, section 29: the host (not app state) supplies /AppFiles/<app_id>.
++function F.update_origin()
++  local path=c and c.files and c.files.path
++  if path=='/AppFiles/ybx' then return 'sideload' end
++  if path=='/AppFiles/u-b32d2851' then return 'global-store' end
++  return 'unknown'
++end
++function F.update_manifest(doc)
++  if F.update_origin()=='sideload' then return Updater.manifest(VERSION,doc) end
++end
+@@ -2159,0 +2170 @@
++  if F.update_origin()~='sideload' then return end
+@@ -2186,0 +2198 @@
++  if F.update_origin()~='sideload' then return end
+@@ -2201,0 +2214 @@
++  if F.update_origin()~='sideload' then return end
+@@ -2251,0 +2265 @@
++  if F.update_origin()~='sideload' then return false end
+@@ -2266,0 +2281 @@
++  if F.update_origin()~='sideload' then return end
+@@ -3189,0 +3205,6 @@
++  elseif (view=='update' or view=='update_ready') and F.update_origin()~='sideload' then
++    header_ui(g,T('update_title'),back)
++    section(g,100,'YBX XTApp '..VERSION)
++    local store=F.update_origin()=='global-store'
++    paragraph(g,24,164,store_update_help(lang,store),432,6)
++    action(g,700,T('back'),function() go('about') end,'back',true)
+--- a/manifest.json
++++ b/manifest.json
+@@ -2 +2 @@
+-  "app_id": "ybx",
++  "app_id": "u-b32d2851",

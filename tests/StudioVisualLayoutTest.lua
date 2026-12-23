@@ -30,7 +30,7 @@ local function fixture(device, language, with_stats, options)
     end
     return n>=28 and fonts.large or n>=24 and fonts.medium or fonts.small
   end
-  local store={
+  local store={path=options.filesPath,
     read=function(_,n)return h.files[n] end,write=function(_,n,v)h.files[n]=v;return true end,
     list=function()return {}end,remove=function(_,n)h.files[n]=nil;return true end,
     size=function(_,n)return h.files[n] and #h.files[n] end,
@@ -154,6 +154,8 @@ local function fixture(device, language, with_stats, options)
   end
   env.on_load(ctx);h.draw();return h
 end
+
+if exerciseStoreProfile then exerciseStoreProfile(fixture);return end
 
 -- Static stock shelves: each user selects a list, never a purchase. Real
 -- draw/input/net callbacks; the fixture records requests without sending any.

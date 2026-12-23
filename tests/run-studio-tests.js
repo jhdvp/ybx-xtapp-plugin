@@ -1,5 +1,7 @@
 const fs=require('fs');const path=require('path');const {LuaFactory}=require('wasmoon');
-(async()=>{const root=path.resolve(__dirname,'../source/ybx-studio');const lua=await new LuaFactory().createEngine();try{
+(async()=>{const args=process.argv.slice(2);
+if(args.length && (args.length!==2 || args[0]!=='--global-store'))throw Error('Usage: run-studio-tests.js [--global-store generated-dir]');
+const staged=args.length===2,root=staged?path.resolve(args[1]):path.resolve(__dirname,'../source/ybx-studio');const lua=await new LuaFactory().createEngine();try{
 for(const f of ['index.lua','lockscreen.lua']){const code=fs.readFileSync(path.join(root,f),'utf8');lua.global.set('sourceText',code);await lua.doString('assert(load(sourceText))');}
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json')));const app=fs.readFileSync(path.join(root,'index.lua'),'utf8');if(!app.includes(`local VERSION = '${manifest.version}'`))throw Error('Version mismatch');
 // Compile every packaged module as its own chunk, including lock-screen dependencies.
@@ -15,5 +17,6 @@ await lua.doString(`function readLocaleFixture(code)
  for k,v in raw:gmatch('([^\\t\\n]+)\\t([^\\n]+)\\n') do dict[k]=v end;return dict
 end`);
 lua.global.set('appSource',app);lua.global.set('lockscreenSource',fs.readFileSync(path.join(root,'lockscreen.lua'),'utf8'));
-for(const name of ['StudioLocaleTest.lua','StudioLockscreenLocaleTest.lua','StudioInputTest.lua','StudioRevokeRecoveryTest.lua','StudioSyncTest.lua','StudioDiagnosticsTest.lua','StudioUpdaterTest.lua','StudioCatalogTransferTest.lua','StudioVisualLayoutTest.lua']) await lua.doString(fs.readFileSync(path.join(__dirname,name),'utf8'));console.log('PASS: all cloud Lua files parse; manifest/code version agree');
+if(staged && (manifest.app_id!=='u-b32d2851' || manifest.api!=='2.26'))throw Error('Not a Global Store profile');
+for(const name of staged?['StudioStoreUpdateProfileTest.lua','StudioVisualLayoutTest.lua']:['StudioLocaleTest.lua','StudioLockscreenLocaleTest.lua','StudioInputTest.lua','StudioRevokeRecoveryTest.lua','StudioSyncTest.lua','StudioDiagnosticsTest.lua','StudioUpdaterTest.lua','StudioCatalogTransferTest.lua','StudioVisualLayoutTest.lua']) await lua.doString(fs.readFileSync(path.join(__dirname,name),'utf8'));console.log('PASS: all cloud Lua files parse; manifest/code version agree');
 }finally{lua.global.close();}})().catch(e=>{console.error(e);process.exit(1)});

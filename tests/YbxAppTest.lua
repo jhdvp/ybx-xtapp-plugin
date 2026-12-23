@@ -282,7 +282,7 @@ assert(files['ybx-cache.json']=='','signing out wipes the library cache')
 print('PASS: Russian default, cached launch, quiet refresh, prefetch, cancellation and sign-out wipe')
 -- 0.12: plugin 1.6.15 parity.
 ctx.state.lang='en';ctx.state.token='cp_parity';ctx.state.server=nil;files['ybx-cache.json']=nil;pending=nil
-on_load(ctx);on_tick();assert(pending.opts.url:find('v=1.7.2',1,true),'requests carry the plugin version');answer(200,items())
+on_load(ctx);on_tick();assert(pending.opts.url:find('v=1.7.5',1,true),'requests carry the plugin version');answer(200,items())
 -- Stats: books this year, goal pace, continue reading and the book card.
 click('Stats');answer(200,{today='2026-11-09',today_minutes={value=20},books_finished_this_year={value=5},
   year_goal={finished=5,goal=12,delta=3},week_days={},currently_reading={{id='r1',title='Reading one',author='A',percent={value=42}}}})
@@ -344,7 +344,7 @@ answer(200,{kosync_key=clip,sync_url='https://evil.example/api/v1/crosspoint/kos
 assert(contains('unsuitable quotes key'),'an untrusted clippings host must be rejected')
 click('Back');click('Back');click('Back');click('Back')
 click('Refresh');answer(403,{});assert(ctx.state.token=='' and contains('Sign in again'),'403 signs out like 401')
-print('PASS: plugin 1.7.2 parity: stats, book card, mirror, error messages, KOSync check and quotes key')
+print('PASS: plugin 1.7.5 parity: stats, book card, mirror, error messages, KOSync check and quotes key')
 -- The actual legacy settings screen must show country names without changing persisted keys.
 ctx.state.lang='ru';ctx.state.token='synthetic';ctx.state.server=nil;pending=nil
 on_load(ctx);on_tick();answer(200,items())
@@ -474,7 +474,7 @@ check_updates();update_body({size=0})
 assert(contains('You have the latest version'),'zero size is rejected')
 check_updates();update_body({app='other'})
 assert(contains('You have the latest version'),'foreign app id is rejected')
-check_updates();update_body({version='1.7.2',url='/xtapp/YBX-1.7.2.xtapp'})
+check_updates();update_body({version='1.7.5',url='/xtapp/YBX-1.7.5.xtapp'})
 assert(contains('You have the latest version'),'the same version is not an update')
 check_updates();answer(500,{})
 assert(contains('Could not check for updates'),'a failed request is reported on a manual check')

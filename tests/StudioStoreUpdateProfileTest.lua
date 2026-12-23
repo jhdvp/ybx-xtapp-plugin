@@ -15,13 +15,22 @@ function exerciseStoreProfile(fixture)
       local state=h.ctx.state
       assert(state.token=='synthetic-visual-test')
       h.files['synthetic-book.epub']='read-before-upgrade'
+      local bytes='XTAP'..string.rep('x',4092)
+      local filename='YBX-9.0.0.xtapp'
+      h.ctx.files.read=function(_,n,offset,len)
+        local data=h.files[n]
+        return data and offset and len and data:sub(offset+1,offset+len) or data
+      end
+      state.update_ready={version='9.0.0',file=filename,size=#bytes}
+      h.files[filename]=bytes
       if p~='/AppFiles/ybx' then
-        state.update_available={version='9.0.0',url='https://ybx.app/xtapp/YBX-9.0.0.xtapp'}
-        state.update_ready={version='9.0.0',file='YBX-9.0.0.xtapp',size=8}
-        h.files['YBX-9.0.0.xtapp']='XTAPtest'
+        state.update_available={version='9.0.0',url='/xtapp/'..filename,size=#bytes,sha256=string.rep('a',64)}
       else h.ctx.clock.now=function()return {epoch_sec=0} end end
       h.load_catalog()
-      h.activate(430,38);h.activate(220,390);h.activate(220,399);h.activate(220,540)
+      h.activate(430,38);h.activate(220,390);h.activate(220,399)
+      local has_ready=h.words(0,480,570,640):find('How to install',1,true)~=nil
+      assert(has_ready==(p=='/AppFiles/ybx'),'an otherwise-valid, cached ready file must be hidden only on foreign/Store origins')
+      h.activate(220,540)
       local shown=h.words(0,480,100,690)
       assert(#requests(h)==0,'unexpected startup or navigation request')
       if p=='/AppFiles/ybx' then
@@ -34,7 +43,7 @@ function exerciseStoreProfile(fixture)
         if device=='X4 Pro' then h.tap(210,650);h.tap(210,575) end
         h.activate(210,730)
         assert(#requests(h)==0,'Store/unknown must not check or download sideload packages')
-        assert(h.files['YBX-9.0.0.xtapp']=='XTAPtest','must not erase stored files')
+        assert(h.files[filename]==bytes,'must not erase stored files')
       end
       assert(state.lang=='en' and state.token=='synthetic-visual-test')
       assert(h.files['synthetic-book.epub']=='read-before-upgrade')

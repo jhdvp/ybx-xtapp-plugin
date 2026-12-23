@@ -1675,7 +1675,7 @@ function F.update_manifest(doc)
   if type(doc)~='table' or doc.app~='ybx-xtapp' then return nil end
   local v=doc.version
   if type(v)~='string' or not v:match('^%d+%.%d+%.%d+$') or not F.update_newer(VERSION,v) then return nil end
-  if doc.url~='/xtapp/YBX-'..v..'.xtapp' then return nil end
+  if doc.url~='/xtapp/YBX-'..v..'-legacy.xtapp' then return nil end
   local size=tonumber(doc.size)
   if not size or size%1~=0 or size<1 or size>2097152 then return nil end
   if type(doc.sha256)~='string' or not doc.sha256:match('^[0-9a-f]+$') or #doc.sha256~=64 then return nil end
@@ -1720,7 +1720,7 @@ function F.update_check(manual)
   if ui.update_check_at and now()-ui.update_check_at<30000 then return end
   ui.update_check_at=now()
   if manual then say('update_checking') end
-  F.update_fetch('/xtapp/latest.json',nil,function(resp,status)
+  F.update_fetch('/xtapp/legacy/latest.json?v='..VERSION,nil,function(resp,status)
     ui.update_check_at=nil
     if status~=200 then if manual then say('update_check_failed') end;return end
     local ok,doc=pcall(function() return c.json:decode(type(resp)=='table' and resp.body or '') end)

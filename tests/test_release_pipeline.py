@@ -120,6 +120,38 @@ class ReleasePipelineTests(unittest.TestCase):
                 receipt_path.write_text(json.dumps(receipt))
                 self.assertTrue(any('receipt identity' in e for e in validate(legacy, artifact)))
 
+    def test_legacy_source_only_is_bound_to_canonical_receipt(self):
+        legacy = ROOT / 'source/ybx'
+        version = json.loads((legacy / 'manifest.json').read_text())['version']
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / 'source'
+            shutil.copytree(legacy, source)
+            releases = root / 'releases'
+            releases.mkdir()
+            receipt = releases / f'legacy-{version}.json'
+            canonical = ROOT / 'releases' / receipt.name
+            shutil.copyfile(canonical, receipt)
+            self.assertFalse((root / 'package').exists())
+            with patch.object(validator, 'ROOT', root):
+                self.assertEqual(validate(source), [])
+                lock = source / 'src/lockscreen.lua'
+                original = lock.read_bytes()
+                lock.write_bytes(original + b'-- changed\n')
+                self.assertTrue(any('legacy source/assets differ' in e
+                                    for e in validate(source)))
+                lock.write_bytes(original)
+                receipt.unlink()
+                self.assertTrue(validate(source))
+                receipt.write_text('[]')
+                self.assertTrue(any('receipt identity' in e for e in validate(source)))
+                shutil.copyfile(canonical, receipt)
+                self.assertEqual(validate(source), [])
+                (root / 'package').mkdir()
+                self.assertTrue(any('package not found' in e for e in validate(source)))
+                self.assertTrue(any('package not found' in e
+                                    for e in validate(source, root / 'absent.xtapp')))
+
     def test_pre_receipt_legacy_exports_still_allow_header_validation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

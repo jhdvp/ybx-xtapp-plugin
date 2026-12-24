@@ -282,7 +282,7 @@ assert(files['ybx-cache.json']=='','signing out wipes the library cache')
 print('PASS: Russian default, cached launch, quiet refresh, prefetch, cancellation and sign-out wipe')
 -- 0.12: plugin 1.6.15 parity.
 ctx.state.lang='en';ctx.state.token='cp_parity';ctx.state.server=nil;files['ybx-cache.json']=nil;pending=nil
-on_load(ctx);on_tick();assert(pending.opts.url:find('v=1.7.5',1,true),'requests carry the plugin version');answer(200,items())
+on_load(ctx);on_tick();assert(pending.opts.url:find('v=1.7.6',1,true),'requests carry the plugin version');answer(200,items())
 -- Stats: books this year, goal pace, continue reading and the book card.
 click('Stats');answer(200,{today='2026-11-09',today_minutes={value=20},books_finished_this_year={value=5},
   year_goal={finished=5,goal=12,delta=3},week_days={},currently_reading={{id='r1',title='Reading one',author='A',percent={value=42}}}})
@@ -560,7 +560,8 @@ do
     files['ybx-stock-sleep.json']=encode(nil,{token='cp_lock',host=host})
     pending=nil;on_load();on_draw(lock,g)
     local url=assert(pending,'the lock screen asks for a card').opts.url
-    assert(url:find(want..'/api/v1/crosspoint/sleep-image',1,true),'the lock screen refreshes from '..want..' for host '..tostring(host))
+    assert(url==want..'/api/v1/crosspoint/sleep-image?w=480&h=800&v='..installed,
+      'standalone lock entry must report the same version as the foreground catalog at '..want)
   end
   lock_refresh('https://pmy.ybx.app','https://pmy.ybx.app')
   lock_refresh('https://emy.ybx.app','https://emy.ybx.app')

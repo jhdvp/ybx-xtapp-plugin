@@ -6,12 +6,14 @@
 Only checks that need no firmware key: the manifest, the sleep-card inline
 drift guard, the version string, and the package header (its manifest, code
 section length and icons section). The code section itself is AES-CTR
-encrypted for the device key, so its bytes cannot be read here; its length is
-exact, which is enough to catch a .xtapp built from older sources.
+encrypted for the device key, so its bytes cannot be read here. Length alone
+cannot detect same-length changes. Legacy exports from 1.7.6 onward must also
+match the canonical immutable receipt for the exact artifact and source.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import struct
@@ -116,9 +118,59 @@ def find_package(errors: list[str], version: str | None = None) -> Path | None:
     return None
 
 
+def validate_legacy_source_receipt(manifest: dict, source: Path,
+                                   errors: list[str]) -> dict | None:
+    """Bind even a source-only check to the canonical legacy receipt."""
+    version = manifest["version"]  # validated SemVer by validate_source()
+    receipt_path = ROOT / "releases" / f"legacy-{version}.json"
+    # Older historical legacy archives predate the dedicated receipts.
+    if tuple(map(int, version.split("."))) < (1, 7, 6) and not receipt_path.exists():
+        return None
+    receipt = load_json(receipt_path, errors)
+    identity = {"version": version, "api": manifest["api"],
+                "app_id": manifest["app_id"], "channel": "legacy",
+                "source": "source/ybx"}
+    if not isinstance(receipt, dict) or any(receipt.get(k) != v for k, v in identity.items()):
+        errors.append(f"{receipt_path.name}: invalid legacy receipt identity")
+        return None
+    size, digest = receipt.get("package_size"), receipt.get("package_sha256")
+    if (type(size) is not int or size <= 0 or not isinstance(digest, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", digest)):
+        errors.append(f"{receipt_path.name}: invalid legacy package size or SHA-256")
+        return None
+    expected_files = set(REQUIRED) - {"README.txt"}
+    file_hashes = receipt.get("source_files")
+    if not isinstance(file_hashes, dict) or set(file_hashes) != expected_files:
+        errors.append(f"{receipt_path.name}: invalid legacy source file set")
+        return None
+    if any(file_hashes[name] != hashlib.sha256((source / name).read_bytes()).hexdigest()
+           for name in expected_files):
+        errors.append(f"{receipt_path.name}: legacy source/assets differ from immutable receipt")
+        return None
+    return receipt
+
+
+def validate_legacy_receipt(package: Path, data: bytes, manifest: dict,
+                            source: Path, errors: list[str]) -> bool:
+    """The legacy 1.7.6+ export is pinned independently of its encrypted length."""
+    before = len(errors)
+    receipt = validate_legacy_source_receipt(manifest, source, errors)
+    if len(errors) != before:
+        return False
+    if receipt is None:  # Older historical legacy archive without a receipt.
+        return True
+    if (len(data) != receipt["package_size"]
+            or hashlib.sha256(data).hexdigest() != receipt["package_sha256"]):
+        errors.append(f"{package.name}: legacy package size or SHA-256 differs from immutable receipt")
+        return False
+    return True
+
+
 def validate_package(package: Path, manifest: dict, index: bytes, sleep_card: bytes,
                      source: Path, errors: list[str]) -> None:
     data = package.read_bytes()
+    if not validate_legacy_receipt(package, data, manifest, source, errors):
+        return
     if len(data) < HEADER_SIZE or data[:4] != MAGIC:
         errors.append(f"{package.name}: not an XTAPP container")
         return
@@ -196,12 +248,15 @@ def validate(source: Path = DEFAULT_SOURCE, package: Path | None = None) -> list
         return errors
     legacy_package = ROOT / "package" / f"YBX-{manifest.get('version')}-legacy.xtapp"
     package = package or (legacy_package if legacy_package.is_file() else find_package(errors, manifest.get("version")))
-    if package is not None:
-        if not Path(package).is_file():
-            errors.append(f"package not found: {package}")
-        else:
-            validate_package(Path(package), manifest, (source / "index.lua").read_bytes(),
-                             sleep_card, source, errors)
+    if package is None:
+        # Source-only checkout: the absence of package/ must not skip
+        # the receipt's source-file comparison or missing-receipt error.
+        validate_legacy_source_receipt(manifest, source, errors)
+    elif not Path(package).is_file():
+        errors.append(f"package not found: {package}")
+    else:
+        validate_package(Path(package), manifest, (source / "index.lua").read_bytes(),
+                         sleep_card, source, errors)
     return errors
 
 

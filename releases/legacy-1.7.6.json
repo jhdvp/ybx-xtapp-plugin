@@ -14,17 +14,33 @@
     ]
   },
   "icon": {
+    "cover": {
+      "format": "Studio XIC 1-bit",
+      "name": "app_icon_l",
+      "size": "200x150",
+      "xic_sha256": "522acac8970b96bb21972e54b30767b49ffa7a6c0e1facc5ff969fccea1077ab"
+    },
     "format": "Studio XIC 1-bit",
-    "icon_section_size": 1096,
+    "grid_xic_sha256": "67f051e03d6adba37de4e0ba5c2a6352db0a29b783ed0cfadcf3a16666e7d175",
+    "icon_section_size": 4910,
     "input": "source/ybx/icon.png",
     "input_sha256": "b3c0c43f2037a3d4a09120e48441c72a6a327492af638c49875d0b653d04da4e",
     "name": "app_icon_s",
     "size": "88x88"
   },
-  "method": "Official XTApp Studio installation package export; existing canonical icon.png explicitly imported with Studio as device app_icon_s before export.",
-  "official_staged_source_zip_sha256": "9e4e896a514a3b4b46ce2cbe3e83510a71801894dc298d181dd5cc9072c487dc",
+  "method": "Corrected official XTApp Studio installation package export from isolated project: staged source lockscreen.lua reports 1.7.6, canonical icon.png imported as app_icon_s and export includes app_icon_l cover; both icons are preloaded. Previous f5dd399c package is superseded and must not be published.",
+  "official_pre_export_snapshot_utc": "2026-12-23T10:42:17.782Z",
+  "official_staged_source_zip_sha256": "448eb261dbbf4f4e3b9954bc7ce38cf02ac5e3efa3a8d6135bee647215f8b8b6",
+  "official_staged_source_zip_size": 58841,
+  "official_staged_sources": {
+    "index.lua": "ca18f3b3b17bddd74fc26efcceb02dd8ef8766ceaf759a09d4c57c9480d297a3",
+    "lockscreen.lua": "5ed816d7b3d1b735810505849dffcb28aaa16ae56ba6ef8cc0e0840dd8b08c8b",
+    "project-files/manifest.json": "11090ffdc4dad936ff5e10a8261f6099563d7001f00a0f5a2bd78f7ccbb1f125"
+  },
   "package_manifest_fields": {
     "api": "2.18",
+    "app_icon_l": "app_icon_l",
+    "app_icon_s": "app_icon_s",
     "app_id": "ybx",
     "entry": "index.lua",
     "lockscreen": {
@@ -35,26 +51,31 @@
     "permissions": [
       "net"
     ],
+    "preload_assets": [
+      "app_icon_s",
+      "app_icon_l"
+    ],
     "version": "1.7.6"
   },
-  "package_sha256": "f5dd399cd4980deacf743cf5a2c29b991dac03188e50680be426d17b9361ba36",
-  "package_size": 186567,
+  "package_sha256": "64f96ad2dc59778a3af03d9d7f1f574945313b85c39947f8f975474b25df2b2d",
+  "package_size": 194234,
   "source": "source/ybx",
-  "source_commit": "da8d86265b789be3d13c6339b0271a0091aa891c",
+  "source_commit": "03573e2a4e445bb52b2848ca04185128ec468c12",
   "source_files": {
     "icon.png": "b3c0c43f2037a3d4a09120e48441c72a6a327492af638c49875d0b653d04da4e",
     "index.lua": "ca18f3b3b17bddd74fc26efcceb02dd8ef8766ceaf759a09d4c57c9480d297a3",
     "manifest.json": "bb4c566d22850dcb5d7b56347ef84c514c659545698110f6dcb3857085bac52e",
-    "src/lockscreen.lua": "ae602f491efdab1d4c3d6fd2eb61477323bd212984d28ee6b03937b8ee7c5543",
+    "src/lockscreen.lua": "cd0217b862b3aaab1d3e63a3e6f0b9aba5fd3922980a352c2a09f9770247f85d",
     "src/sleep_card.lua": "cb9eeee0bcacaa8e0876115ee3b402c61db1d663f591874b509b4c1415150ec2"
   },
-  "source_tree": "d757f4cc6ace1ab345a1a081e5e20193fce69d1b",
+  "source_tree": "3cf6fc4e4c32e64ff609df994bc467a7e1d8f2e9",
+  "superseded_package_sha256": "f5dd399cd4980deacf743cf5a2c29b991dac03188e50680be426d17b9361ba36",
   "validation": {
     "command": "python3 -B tools/validate_source.py --source source/ybx --package <official-legacy-1.7.6.xtapp>",
     "historical_host_streaming": [
-      "PASS source 1.6.16 (generic): actual manifest/check/download; 186567 streamed bytes persisted; non-streaming host safely refuses; no install simulated",
-      "PASS source 1.6.17 (generic): actual manifest/check/download; 186567 streamed bytes persisted; non-streaming host safely refuses; no install simulated",
-      "PASS source 1.6.20 (generic): actual manifest/check/download; 186567 streamed bytes persisted; non-streaming host safely refuses; no install simulated",
+      "PASS source 1.6.16 (generic): actual manifest/check/download; 194234 streamed bytes persisted; non-streaming host safely refuses; no install simulated",
+      "PASS source 1.6.17 (generic): actual manifest/check/download; 194234 streamed bytes persisted; non-streaming host safely refuses; no install simulated",
+      "PASS source 1.6.20 (generic): actual manifest/check/download; 194234 streamed bytes persisted; non-streaming host safely refuses; no install simulated",
       "PASS source 1.7.6 (dedicated-next): actual manifest/check/download; 80238 streamed bytes persisted; non-streaming host safely refuses; no install simulated"
     ],
     "historical_updater_sources": {
@@ -63,7 +84,10 @@
       "1.6.20": "9a0d44e472de0bf261b0bed5879e54e0aae7fe2eba40de1e55306e5eb6e9ce81",
       "1.7.6": "ca18f3b3b17bddd74fc26efcceb02dd8ef8766ceaf759a09d4c57c9480d297a3"
     },
-    "limits": "Host transport and storage only; the updater does not install the package or prove hardware compatibility. No physical device test of 1.7.6, in-place installation, preserved preferences or reading position. The 1.7.7 check is synthetic; it is not a release.",
+    "host_fixture_sha256": "941747a50bbb30a0dce78e2874c1947b1f386aba06643839350283f01fa0f7c6",
+    "legacy_host_suite": "25 test groups PASS; 200 seeds x 400 steps (80,000 monkey actions) PASS; Lua5.4/Lupa with LC_ALL=C and os.setlocale(\"C\") to match the CI/WASM ASCII-pattern environment. A direct native UTF-8-locale Lupa run triggered the existing Cyrillic URL pattern expectation; test target CI/WASM C semantics passed. This superseding receipt does not claim a UTF-8-locale host run passed.",
+    "limits": "Host transport and storage only; the updater does not install the package or prove hardware compatibility. No physical device test of 1.7.6, in-place installation, preserved preferences or reading position. The 1.7.7 check is synthetic; it is not a release. Packed code is encrypted; section length and staged source hashes/official export provenance are checked, not decrypted code equivalence.",
+    "official_source_provenance": "Final isolated Studio project backup immediately before export (10:42:17Z): both Lua files byte-identical to corrected source staging, all manifest source fields equal packaged manifest, both XIC assets byte-identical to package icon payloads. Extra packed manifest fields are crypto wrapping metadata. Artifact downloaded 10:43:40Z.",
     "result": "YBX XTApp source verified (1.7.6)"
   },
   "version": "1.7.6"

@@ -106,7 +106,23 @@ local function sync(i)
       local opts=expect('/kosync/syncs/progress');local data=json:decode(opts.body)
       assert(opts.method=='PUT' and data.document==(i==last and ('2'):rep(32) or ('1'):rep(32)))
       assert(data.progress==('%.2f'):format(20+i) and data.percentage==(20+i)/100 and not data.duration,'wrong native position')
-      reply({},200)
+      if old==32 then
+      local S=require('app.sync');local before=assert(S.head(ctx))
+      reply({},429);assert(S.head(ctx).id==before.id and S.pending(ctx)==1,'429 lost local report')
+      boot();loadcatalog();if not net then env.on_tick(ctx)end; S=require('app.sync')
+      local retried=json:decode(expect('/kosync/syncs/progress').body)
+      assert(retried.document==data.document and retried.progress==data.progress and S.head(ctx).id==before.id,'retry changed identity')
+      -- Force lost local ACK persistence after an actual 200 handler. All data
+      -- in this runner are synthetic. Restore the card and retry after restart.
+      local write=sd.write
+      sd.write=function(self,k,v)if k:find('ybx-pos-',1,true) then return nil,'quota' end;return write(self,k,v) end
+      reply({},200);assert(S.head(ctx).id==before.id and S.sent(ctx)[before.document]~=before.progress,'failed card ACK lost pending')
+      sd.write=write;boot();loadcatalog();if not net then env.on_tick(ctx)end; S=require('app.sync')
+      local final=json:decode(expect('/kosync/syncs/progress').body)
+      assert(final.document==data.document and final.progress==data.progress)
+      reply({},200);assert(S.pending(ctx)==0 and S.sent(ctx)[data.document]==data.progress,'good ACK not committed')
+
+      else reply({},200) end
     else assert(not net,'Legacy stock must not fabricate a reading event') end
     return file
   end
@@ -146,3 +162,111 @@ boot();loadcatalog();allBooks(old);catalogFromDevice();download();allBooks(last)
 boot();loadcatalog();allBooks(last)
 for f,original in pairs(oldFiles)do assert(epubs:read(f)==original,'original bytes changed: '..f)end
 print(('PASS: %s: %d old → %d, cold restart, page traversal, first/last open + expected sync capability, remove/redownload, original bytes retained, 32 MiB+1 rejected'):format(root..'/'..mode,old,last))
+
+-- Full GUI recovery scenarios. Each starts at the same old inline library,
+-- not a mutated clone of the prior test. Cold boot always invokes on_leave.
+local function reset()
+  if env then env.on_leave()end;env=nil;net=nil;opened={};recent={}
+  state={kosync_key='kosync_fixture',lang='en',token='cp_fixture',downloads={},event_owner=('a'):rep(32)}
+  sd,epubs=storage(),storage();oldFiles={}
+  for i=1,old do local b=book(i);b.file=('original-%02d.epub'):format(i);state.downloads[i]=b
+    oldFiles[b.file]='PK\3\4original:'..b.id;epubs:write(b.file,oldFiles[b.file])
+  end
+  boot();loadcatalog()
+end
+local function preserved(skip)
+  assert(ctx.state.token=='cp_fixture' and ctx.state.event_owner==('a'):rep(32),'account changed')
+  for f,original in pairs(oldFiles)do if f~=skip then assert(epubs:read(f)==original,'original bytes changed: '..f)end end
+end
+local function oldProgress()
+  if not stock then
+    assert(sd:read('original-01.epub.track')==state.event_owner)
+    local map=json:decode(sd:read('reader-books.json'))
+    assert(map.books['original-01.epub']=='book-01','reader mapping lost')
+  elseif studio then
+    assert(require('app.sync').sent(ctx)[('1'):rep(32)]=='21.00','acked native position lost')
+  end
+end
+local function faultDownload(phase)
+  reset();allBooks(old);sync(1);enterDevice();catalogFromDevice();oldProgress()
+  click(book(last).title);click('Download')
+  local opts=expect('/books/'..book(last).id..'/download');local file=assert(ctx.state.pending)
+  if stock then epubs:write(opts.save.name,bytes) elseif opts.on_data then opts.on_data(ctx,bytes)end
+  local prior=state.download_pages;assert(type(prior)=='string')
+  local save,write=ctx.save_state,sd.write;local failed=false
+  if phase=='page' then
+    sd.write=function(self,k,v)
+      if not failed and k:match('^ybx%-dl%-5%-0%.json$')then failed=true;return nil,'io_error'end
+      return write(self,k,v)
+    end
+  else
+    ctx.save_state=function(self)
+      if not failed and self.state.download_pages~=prior and self.state.pending==file then
+        failed=true;if phase=='after' then save(self)end;return nil,'io_error'
+      end
+      return save(self)
+    end
+  end
+  reply({},200,{['content-length']=tostring(#bytes)},opts.on_data and '' or bytes)
+  assert(failed,'fault not reached: '..phase);assert(not net or not net.opts.url:find('/events',1,true),'premature download receipt')
+  sd.write=write
+  boot();loadcatalog();allBooks(phase=='after' and last or old)
+  assert(phase=='after' and epubs:read(file)==bytes or phase~='after' and not epubs:read(file),'publication/EPUB mismatch: '..phase)
+  assert(not ctx.state.pending,'partial recovery marker not cleared')
+  preserved();oldProgress()
+  -- A second complete restart catches a save that only repaired memory.
+  boot();loadcatalog();allBooks(phase=='after' and last or old)
+  preserved();oldProgress();assert(not ctx.state.pending)
+  local n=0;for f in pairs(epubs.data)do if f:sub(-5)=='.epub'then n=n+1 end end
+  assert(n==(phase=='after' and last or old),'orphan EPUB after '..phase)
+end
+local function faultDelete(phase)
+  reset();allBooks(old)
+  local f,track='original-'..('%02d'):format(old)..'.epub',nil
+  track=f..'.track'
+  if not stock then sd:write(track,state.event_owner)end
+  toPage(old);click(book(old).title);click('Book actions');click('Remove download')
+  local remove,write=epubs.remove,sd.write;local seen,blocked=false,false
+  epubs.remove=function(self,k)
+    if k==f then
+      seen=true
+      if phase=='before' or phase=='track' then return nil,'io_error'end
+      local result=remove(self,k)
+      sd.write=function(self,name,value)
+        if name:match('^ybx%-dl%-')then blocked=true;return nil,'io_error'end
+        return write(self,name,value)
+      end
+      return result
+    end
+    return remove(self,k)
+  end
+  if phase=='track'then
+    sd.write=function(self,k,v)if k==track then blocked=true;return nil,'io_error'end;return write(self,k,v)end
+  end
+  click('Remove download');assert(seen,'physical deletion not reached')
+  epubs.remove=remove
+  if phase=='before'then
+    assert(epubs:read(f)==oldFiles[f])
+    if not stock then assert(sd:read(track)==state.event_owner)end
+  elseif phase=='after'then
+    assert(blocked and not epubs:read(f),'physical delete/index fault not reached')
+    assert(state.ybx_delete_pending==f,'delete journal lost')
+  else assert(blocked and epubs:read(f)==oldFiles[f] and not sd:read(track),'tracking fault not reached')end
+  -- With the card still rejecting the sidecar restore, restarting cannot erase
+  -- the pending tombstone. The second restart retries exactly that operation.
+  if phase=='track'then boot();assert(state.ybx_delete_pending==f,'sidecar recovery intent lost across reboot')end
+  sd.write=write
+  boot();loadcatalog();allBooks(phase=='after' and old-1 or old)
+  assert(not ctx.state.ybx_delete_pending,'delete journal not cleared')
+  if phase=='after'then assert(not epubs:read(f) and not sd:read(track))
+  else assert(epubs:read(f)==oldFiles[f]);if not stock then assert(sd:read(track)==state.event_owner)end end
+  preserved(phase=='after' and f or nil)
+  boot();loadcatalog();allBooks(phase=='after' and old-1 or old);preserved(phase=='after' and f or nil)
+  assert(not ctx.state.ybx_delete_pending)
+end
+if old==32 then
+  for _,phase in ipairs({'page','before','after'})do faultDownload(phase)end
+  print('PASS: '..mode..' download: inactive-page failure, failure before pointer publication, lost ACK after publication; real leave/restart')
+  for _,phase in ipairs(stock and {'before','after'} or {'before','after','track'})do faultDelete(phase)end
+  print('PASS: '..mode..' deletion: physical remove failure, index-write failure after delete, supported tracking-marker recovery')
+end

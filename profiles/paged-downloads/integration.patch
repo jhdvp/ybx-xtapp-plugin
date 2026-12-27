@@ -8,7 +8,7 @@
    local author = type(book.author) == 'string' and book.author:lower():match('^%s*(.-)%s*$') or nil
    if not title or title == '' then return nil end
    if author=='' then author=nil end
-+  if M.download_index and M.download_index.paged() then
++  if M.download_index and M.download_index.owns(ctx) and M.download_index.paged() then
 +    local file=M.download_index.linked(title,author,state.event_owner)
 +    return file and M.document_for(ctx,{file=file}) or nil
 +  end
@@ -18,7 +18,7 @@
 @@ -304,4 +308,7 @@
    local state = ctx.state
    if type(state) ~= 'table' then return false end
-+  if M.download_index and M.download_index.paged() then
++  if M.download_index and M.download_index.owns(ctx) and M.download_index.paged() then
 +    return M.download_index.launch(file,state.event_owner)
 +  end
    state.links = type(state.links) == 'table' and state.links or {}
@@ -110,7 +110,7 @@
  err_download_timeout	Yuklash vaqti tugadi. Qayta urinib koʻring.
  err_first	Avval shu kitobni yuklab oling.
 -err_full	Yuklanganlar roʻyxati toʻla (32 ta kitob). Avval bittasini oʻchiring.
-+err_full	Yuklamalar ro‘yxati ochilmadi. SD kartani tekshiring va YBX ilovasini qayta oching.
++err_full	Yuklamalar roʻyxati ochilmadi. SD kartani tekshiring va YBX ilovasini qayta oching.
  err_http	Server xatosi (HTTP %d): 
  err_https	Yuklash havolasi xavfsiz emas. HTTPS kerak.
 --- a/ybx-studio/index.lua
@@ -261,6 +261,13 @@
 +  end
    if reader_supported() then
      if not c.state.reader_files then
+@@ -2753,5 +2779,5 @@
+   view=token=='' and 'welcome' or 'catalog';ui.focus=false;ui.loaded=false;ui.auto_library=token~='';ui.library_cache=nil;ui.catalog_partial=nil;items={};ui.data={};ui.credentials=nil
+   -- A new reader goes straight to pairing. A signed-out reader with books keeps an offline route.
+-  ui.auto_pair=token=='' and #books==0
++  ui.auto_pair=token=='' and F.downloads.ready() and F.downloads.total()==0
+   bg={id=0};prefetch_tries={};ui.last_input=now() or 0
+   sort=c.state and F.sort_name(c.state.sort) and c.state.sort or 'opds'
 @@ -2861,5 +2887,6 @@
      action(g,624,T('pair_new_code'),pair,'refresh');action(g,700,T('open_downloads'),downloads,'book',true)
    elseif view=='catalog' or view=='downloads' then
@@ -293,7 +300,7 @@
      ui.lang_fallback=nil
      if view=='catalog' and token~='' then ui.auto_library=true end
 -    if view=='welcome' and token=='' and #c.state.downloads==0 then ui.auto_pair=true end
-+    if view=='welcome' and token=='' and F.downloads.total()==0 then ui.auto_pair=true end
++    if view=='welcome' and token=='' and F.downloads.ready() and F.downloads.total()==0 then ui.auto_pair=true end
    end
    if kb.hold then
 --- a/ybx-studio/manifest.json

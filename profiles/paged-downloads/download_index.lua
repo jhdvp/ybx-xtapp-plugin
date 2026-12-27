@@ -90,6 +90,7 @@ function F.mount_downloads(ctx, valid_file)
     for _,r in ipairs(s.downloads) do if not valid(r) then blocked=true;break end end
     if not blocked and #s.downloads>per then blocked=not install() end
   end
+  function I.owns(other)return other==ctx end
   function I.ready()return not blocked end
   function I.paged()return directory()~=nil end
   function I.total()

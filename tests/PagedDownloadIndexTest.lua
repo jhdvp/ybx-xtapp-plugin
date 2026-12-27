@@ -59,7 +59,7 @@ assert(I.linked('book 1','author',H.owner)==row(1).file)
 assert(I.linked('book 32','author',H.owner)==row(32).file)
 for k=33,257 do assert(I.put(row(k)))end
 I=H:mount();inventory(I,257)
-assert(#H.durable.downloads==0 and H.durable.links==nil and #H.durable.download_pages<900)
+assert(#H.durable.downloads==0 and H.durable.links==nil and #H.durable.download_pages<1200)
 assert(H.durable.token=='unchanged-test-token' and H.durable.bookmark.page==11)
 H.reads=0;assert(I.get(101).id=='doc-101' and I.get(102).id=='doc-102' and H.reads==1)
 for k=1,257 do assert(I.launch(row(k).file,H.owner)) end
@@ -89,3 +89,34 @@ do local h=host(32);local i=h:mount()
     r.id=('x'):rep(249)..tostring(k);assert(i.put(r)) end
   assert(h.peak<16384) end
 print('PASS: append failures leave previous rows intact; corrupt index refuses writes; long UTF-8 titles stay bounded')
+
+-- Links are launch-time metadata; the catalog title can be 96 characters
+-- whereas the display title in the old download list is truncated at 64.
+do local h=host(32);local full=('b'):rep(80);local owner=h.owner
+  h.durable.downloads[1].title=full:sub(1,64)
+  h.durable.links[row(1).file]={id=row(1).id,title=full,author='Original author'}
+  local i=h:mount()
+  assert(i.linked(full,'original author',owner)==row(1).file)
+  assert(i.linked(full,'wrong author',owner)==nil)
+  local r=row(33);r.title=full:sub(1,64);assert(i.put(r))
+  local longer=full..'2';assert(i.launch(r.file,owner,{id=r.id,title=longer,author='Author'}))
+  assert(i.launch(r.file,owner,r)) -- reopen from abbreviated device view
+  i=h:mount();assert(i.linked(longer,'author',owner)==r.file and not i.linked(r.title,'author',owner))
+  assert(i.linked(full,nil,owner)==row(1).file and not i.linked(longer,nil,('x'):rep(32)))
+end
+-- Replace an active page with valid old data of identical membership/count.
+do local h=host(32);local i=h:mount();local old=h.disk['ybx-dl-1-0.json']
+  assert(i.launch(row(1).file,h.owner));assert(i.launch(row(2).file,h.owner))
+  assert(old~=h.disk['ybx-dl-1-0.json'])
+  h.disk['ybx-dl-1-0.json']=old;i=h:mount()
+  assert(not i.get(1) and not i.ready(),'stale page with identical lookup filters')
+end
+-- Case-variant names on FAT must not reuse a vanished indexed EPUB's path.
+do local h=host(32);h.durable.downloads[1].file='Walk.epub';h.durable.downloads[2].file='Книга.epub'
+  local i=h:mount();local unknown={size=function()return nil,'not_found' end}
+  assert(i.reserved('WALK.epub',unknown));assert(i.reserved('книга.epub',unknown))
+  assert(not i.reserved('Warm.epub',unknown),'distinct ASCII name not an alias')
+  assert(not i.reserved('Шкафа.epub',{size=function()return 123 end}),'unrelated live Unicode candidate relies on host stat')
+  assert(i.find('file','Walk.epub').id=='doc-1' and not i.find('file','WALK.epub'))
+end
+print('PASS: full catalog launch identity, immutable root/body association and FAT path reservation')

@@ -89,13 +89,21 @@ function F.mount_downloads(ctx, valid_file)
   end
   function I.save()
     -- Older hosts return zero results; a documented nil,error or thrown error is failure.
-    local function success(...)return select('#',...)==0 or (...)==true end
-    local ok,v=pcall(function()return success(ctx:save_state())end)
-    return ok and v
+    local function success(...)return select('#',...)==0 or (...)==true,select(2,...) end
+    local ok,v,why=pcall(function()return success(ctx:save_state())end)
+    return ok and v,ok and why or nil
   end
   local function commit(d,inline,links)
+    local old,hash,items,owners=s.download_pages,s.download_pages_check,s.downloads,s.links
     s.download_pages=d;s.download_pages_check=d and check(d) or nil;s.downloads=inline;s.links=links
-    if I.save() then cached_page=nil;return true end
+    local ok,why=I.save()
+    if ok then cached_page=nil;return true end
+    -- These SDK §28 validation/resource results precede any durable write.
+    -- Keep the committed collection usable even if app state is full.
+    if why=='limit_exceeded' or why=='out_of_memory' or why=='invalid_argument' then
+      s.download_pages,s.download_pages_check,s.downloads,s.links=old,hash,items,owners
+      return false
+    end
     -- A failed ACK is not evidence the save failed. Leave the fully verified
     -- new pointer in memory so an implicit/on-leave save cannot revert a
     -- successful commit. On cold start the durable pointer selects either bank.
@@ -123,7 +131,9 @@ function F.mount_downloads(ctx, valid_file)
       end
       d=d..e
     end
-    return commit(d,{},nil)
+    if commit(d,{},nil) then return true end
+    if not blocked then for p=1,#d//span do discard_unpublished(p) end end
+    return false
   end
   if directory()~=nil then
     local d=directory()
@@ -233,7 +243,9 @@ function F.mount_downloads(ctx, valid_file)
     local new
     if e=='' then new=first_write(p,rows) else new=write(p,b,rows) end
     if not new then return false end
-    return commit(d:sub(1,(p-1)*span)..new..d:sub(p*span+1),s.downloads,s.links)
+    local ok=commit(d:sub(1,(p-1)*span)..new..d:sub(p*span+1),s.downloads,s.links)
+    if not ok and not blocked and e=='' then discard_unpublished(p) end
+    return ok
   end
   function I.put(row)
     if blocked or not valid(row)then return false end

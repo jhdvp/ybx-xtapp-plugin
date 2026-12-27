@@ -29,6 +29,7 @@ local function host(n)
     H.disk[file]=raw;if H.badreadback then H.disk[file]=raw..'x' end;H.peak=math.max(H.peak,#raw);return true
   end,size=function(_,f)return H.disk[f] and #H.disk[f] end,remove=function(_,f)H.disk[f]=nil;return true end,read=function(_,f)H.reads=H.reads+1;return H.disk[f]end}
   function H:save_state()
+    if self.failsave=='quota' then return nil,'limit_exceeded' end
     if self.failsave=='before' then return nil,'io_error' end
     self.durable=clone(self.state)
     if self.failsave=='after' then error('completion lost') end
@@ -65,6 +66,12 @@ do local h=host(32);h.slots=4;local i=h:mount()
   h.slots=8;i=h:mount();inventory(i,31);assert(i.paged());assert(i.put(row(32)))
   assert(not i.put(row(33)) and i.total()==32);assert(i.erase(row(32).file) and i.put(row(32)))
   h.slots=10;assert(i.put(row(33)));i=h:mount();inventory(i,33);assert(i.erase(row(33).file))
+end
+do local h=host(32);h.failsave='quota';local i=h:mount()
+  inventory(i,32);assert(not i.paged() and next(h.disk)==nil and not i.put(row(33)))
+  h.failsave=nil;i=h:mount();inventory(i,32);h.failsave='quota';assert(not i.put(row(33)));inventory(i,32)
+  assert(not h.disk['ybx-dl-5-0.json'] and not h.disk['ybx-dl-5-1.json']);h.failsave=nil
+  assert(i.erase(row(32).file));inventory(h:mount(),31)
 end
 print('PASS: 4-slot card preserves original inline read/delete; 8/10-slot paged library remains writable at quota')
 print('PASS: all migration page interruptions, bad readback and ambiguous root commits recover without loss')

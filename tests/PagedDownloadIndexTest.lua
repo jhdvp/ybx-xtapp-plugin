@@ -21,9 +21,13 @@ local function host(n)
     decode=function(_,raw)return clone(assert(H.objects[raw],'corrupt JSON fixture')) end}
   H.storage={write=function(_,file,raw)
     H.writes=H.writes+1
+    if H.slots and H.disk[file]==nil then
+      local used=0;for _ in pairs(H.disk)do used=used+1 end
+      if used>=H.slots then return nil,'quota_exceeded' end
+    end
     if H.failwrite==H.writes then H.disk[file]='torn';return nil,'io_error' end
     H.disk[file]=raw;if H.badreadback then H.disk[file]=raw..'x' end;H.peak=math.max(H.peak,#raw);return true
-  end,read=function(_,f)H.reads=H.reads+1;return H.disk[f]end}
+  end,size=function(_,f)return H.disk[f] and #H.disk[f] end,remove=function(_,f)H.disk[f]=nil;return true end,read=function(_,f)H.reads=H.reads+1;return H.disk[f]end}
   function H:save_state()
     if self.failsave=='before' then return nil,'io_error' end
     self.durable=clone(self.state)
@@ -43,15 +47,26 @@ local function inventory(i,n)
   for k=1,n do local r=i.get(k);assert(r and r.id=='doc-'..k and r.file==row(k).file) end
 end
 -- Interrupt each migration page; partially written pages must not erase the old list.
-for fail=1,4 do local H=host(32);H.failwrite=fail
-  assert(not H:mount().ready() and H.durable.download_pages==nil and #H.durable.downloads==32)
+for fail=1,8 do local H=host(32);H.failwrite=fail
+  inventory(H:mount(),32);assert(H.durable.download_pages==nil and #H.durable.downloads==32)
   H.failwrite=nil;inventory(H:mount(),32)
 end
 for _,fail in ipairs{'before','after'} do local H=host(32);H.failsave=fail
   assert(not H:mount().ready());H.failsave=nil;inventory(H:mount(),32)
 end
-do local H=host(32);H.badreadback=true;assert(not H:mount().ready() and #H.durable.downloads==32)
+do local H=host(32);H.badreadback=true;inventory(H:mount(),32);assert(#H.durable.downloads==32)
   H.badreadback=false;inventory(H:mount(),32) end
+-- Both private card banks must exist before publishing a page. Otherwise
+-- another app file could fill the final slot and strand an irreversible delete.
+do local h=host(32);h.slots=4;local i=h:mount()
+  inventory(i,32);assert(not i.paged() and h.durable.download_pages==nil)
+  assert(not i.put(row(33)) and i.total()==32 and next(h.disk)==nil)
+  assert(i.erase(row(32).file) and i.total()==31);inventory(h:mount(),31)
+  h.slots=8;i=h:mount();inventory(i,31);assert(i.paged());assert(i.put(row(32)))
+  assert(not i.put(row(33)) and i.total()==32);assert(i.erase(row(32).file) and i.put(row(32)))
+  h.slots=10;assert(i.put(row(33)));i=h:mount();inventory(i,33);assert(i.erase(row(33).file))
+end
+print('PASS: 4-slot card preserves original inline read/delete; 8/10-slot paged library remains writable at quota')
 print('PASS: all migration page interruptions, bad readback and ambiguous root commits recover without loss')
 local H=host(32);H.durable.links[row(1).file]=row(1);H.durable.links[row(32).file]=row(32)
 local I=H:mount()
@@ -81,6 +96,8 @@ end
 do local h=host(32);local i=h:mount();h.disk['ybx-dl-1-0.json']='damaged'
   assert(not i.get(1) and not i.ready() and not i.put(row(33)) and not i.erase(row(1).file))
   assert(h.durable.download_pages and #h.durable.downloads==0) end
+do local h=host(32);local i=h:mount();h.disk['ybx-dl-1-0.json']=('x'):rep(16385)
+  h.reads=0;assert(not i.get(1) and not i.ready() and h.reads==0,'reject oversized card file before allocating it') end
 do local h=host(32);h.durable.download_pages='invalid'
   local i=h:mount();assert(not i.ready() and not i.put(row(33)) and h.writes==0) end
 do local h=host(32);local i=h:mount()

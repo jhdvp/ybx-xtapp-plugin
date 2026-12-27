@@ -56,7 +56,9 @@ function F.mount_downloads(ctx, valid_file)
     local e=entry(directory(),p)
     if cached_page==p and cached_key==e then return cached_rows end
     local ok,rows=pcall(function()
-      local raw=assert(store:read(name(p,bank(e))));assert(type(raw)=='string' and #raw<=16384)
+      local file=name(p,bank(e))
+      if store.size then local size=assert(store:size(file));assert(type(size)=='number' and size<=16384 and size>0) end
+      local raw=assert(store:read(file));assert(type(raw)=='string' and #raw<=16384)
       assert(check(raw)==e:sub(34));local t=ctx.json:decode(raw);assert(t.schema==1 and t.page==p and type(t.rows)=='table' and #t.rows==count(e))
       for _,r in ipairs(t.rows)do assert(valid(r)) end
       assert(stamp(t.rows,bank(e))==e:sub(1,33));return t.rows
@@ -73,6 +75,17 @@ function F.mount_downloads(ctx, valid_file)
       return stamp(rows,b)..check(raw)
     end)
     if ok then return e end
+  end
+  -- Only used for a page not referenced by the durable directory. Reserve
+  -- BOTH filenames before publishing: the SDK's shared 512-file limit must not
+  -- permit an append today but prevent that same book from being deleted later.
+  local function discard_unpublished(p)
+    for b=0,1 do pcall(function()store:remove(name(p,b))end) end
+  end
+  local function first_write(p,rows)
+    local e=write(p,1,{}) and write(p,0,rows)
+    if not e then discard_unpublished(p) end
+    return e
   end
   function I.save()
     -- Older hosts return zero results; a documented nil,error or thrown error is failure.
@@ -103,7 +116,12 @@ function F.mount_downloads(ctx, valid_file)
         end
         batch[#batch+1]=nextrow
       end
-      local e=write(p,0,batch);if not e then return false end;d=d..e
+      local e=first_write(p,batch)
+      if not e then
+        for old=1,p-1 do discard_unpublished(old) end
+        return false
+      end
+      d=d..e
     end
     return commit(d,{},nil)
   end
@@ -118,7 +136,11 @@ function F.mount_downloads(ctx, valid_file)
   elseif type(s.downloads)~='table' then blocked=true
   else
     for _,r in ipairs(s.downloads) do if not valid(r) then blocked=true;break end end
-    if not blocked and #s.downloads>per then blocked=not install() end
+    -- A failed pre-publication migration (full/readonly card) leaves the
+    -- old inline index authoritative, including its original reader links.
+    -- Users can still browse/open/remove those books. A *lost state-save
+    -- acknowledgment*, unlike a page-write failure, is fenced inside commit.
+    if not blocked and #s.downloads>per then install() end
   end
   function I.owns(other)return other==ctx end
   function I.ready()return not blocked end
@@ -208,7 +230,9 @@ function F.mount_downloads(ctx, valid_file)
     if row then rows[i]=row else table.remove(rows,i) end
     if not d then return commit(nil,rows,s.links) end
     local b=e=='' and 0 or 1-bank(e)
-    local new=write(p,b,rows);if not new then return false end
+    local new
+    if e=='' then new=first_write(p,rows) else new=write(p,b,rows) end
+    if not new then return false end
     return commit(d:sub(1,(p-1)*span)..new..d:sub(p*span+1),s.downloads,s.links)
   end
   function I.put(row)

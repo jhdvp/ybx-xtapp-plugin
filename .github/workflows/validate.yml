@@ -21,6 +21,18 @@ jobs:
       - run: python3 scripts/prepare_global_store.py "$RUNNER_TEMP/ybx-global-store"
       - run: node tests/run-studio-tests.js --global-store "$RUNNER_TEMP/ybx-global-store"
       - run: python3 -m unittest discover -s tests -p "test_studio_locale_data.py"
+      - name: Assemble receipt-pinned paged sources; exercise real Legacy and Studio entrypoints
+        run: |
+          STAGE="$RUNNER_TEMP/ybx-paged"
+          python3 scripts/prepare_paged_downloads.py "$STAGE"
+          python3 scripts/build_ybx_stock_source.py "$RUNNER_TEMP/ybx-paged-stock" --source "$STAGE/ybx"
+          node tests/run-tests.js tests/PagedDownloadIndexTest.lua profiles/paged-downloads/download_index.lua
+          node tests/run-tests.js tests/YbxAppTest.lua "$STAGE/ybx/index.lua"
+          node tests/run-tests.js tests/YbxMonkeyTest.lua "$STAGE/ybx/index.lua"
+          node tests/run-studio-tests.js --candidate "$STAGE/ybx-studio"
+          node tests/run-paged-library-gui.js source 31
+          node tests/run-paged-library-gui.js "$STAGE"
+
 
   # Keep the original required check on every ref, including draft PRs.
   # A missing official export must block release without suppressing host tests.

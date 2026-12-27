@@ -22,6 +22,9 @@ p,f=Sync.progress_pair(100);assert(p=='100.00' and f==1)
 local objects,files={},{};local n=0
 ctx.json={encode=function(_,v)n=n+1;local key=tostring(n);objects[key]=v;return key end,decode=function(_,s)return objects[s]end}
 ctx.storage={read=function(_,k)return files[k]end,write=function(_,k,v)files[k]=v;return true end}
+ctx.save_state=function()end
+ctx.storage.size=function(_,k)return files[k] and #files[k] end
+ctx.storage.list=function()local r={};for k in pairs(files)do r[#r+1]={name=k} end;return r end
 assert(Sync.remember_sent(ctx,'book','70.00'));assert(Sync.sent(ctx).book=='70.00')
 assert(Sync.remember_sent(ctx,'book','30.00'));assert(Sync.sent(ctx).book=='30.00')
 ctx.state.event_owner='account-b';assert(next(Sync.sent(ctx))==nil)

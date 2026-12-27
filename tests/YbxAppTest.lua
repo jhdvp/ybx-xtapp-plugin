@@ -227,6 +227,12 @@ answer(204,{})
 print('PASS: stock save found under another name in ctx.files is adopted')
 
 -- If the save leaves nothing readable, the app retries once through streaming.
+-- The paged profile may encounter many equal-size EPUBs. A file already on SD,
+-- including the well-known firmware scratch, is not this request's response.
+if fixtureAppVersion and fixtureAppVersion~='1.7.6' then
+  files['foreign.epub']='PK\3\4'..('z'):rep(9)
+  files['~xtapp.dl']='PK\3\4'..('s'):rep(9)
+end
 local keptC={}
 for _,book in ipairs(ctx.state.downloads) do if book.id=='a' then files[book.file]=nil else keptC[#keptC+1]=book end end
 ctx.state.downloads=keptC
@@ -235,6 +241,10 @@ click('На Западном фронте без перемен');click('Downloa
 pending.fn(ctx,{status=200,headers={['content-length']='13'}})
 assert(pending.opts.on_data and not pending.opts.save and pending.opts.timeout_ms==60000,'failed stock save must fall back to streaming')
 assert(wifi_keep and wifi_keep>=300000,'streaming must hold Wi-Fi awake')
+if fixtureAppVersion and fixtureAppVersion~='1.7.6' then
+  assert(files['foreign.epub']=='PK\3\4'..('z'):rep(9) and files['~xtapp.dl']=='PK\3\4'..('s'):rep(9),'unrelated bytes must stay untouched')
+  print('PASS: stale native scratch and another same-length EPUB cannot satisfy a new download')
+end
 local streamed='PK\3\4fallback'
 pending.opts.on_data(ctx,streamed)
 answer(200,{}, {['content-length']=tostring(#streamed)});answer(204,{})
@@ -282,7 +292,7 @@ assert(files['ybx-cache.json']=='','signing out wipes the library cache')
 print('PASS: Russian default, cached launch, quiet refresh, prefetch, cancellation and sign-out wipe')
 -- 0.12: plugin 1.6.15 parity.
 ctx.state.lang='en';ctx.state.token='cp_parity';ctx.state.server=nil;files['ybx-cache.json']=nil;pending=nil
-on_load(ctx);on_tick();assert(pending.opts.url:find('v=1.7.6',1,true),'requests carry the plugin version');answer(200,items())
+on_load(ctx);on_tick();assert(pending.opts.url:find('v='..(fixtureAppVersion or '1.7.6'),1,true),'requests carry the plugin version');answer(200,items())
 -- Stats: books this year, goal pace, continue reading and the book card.
 click('Stats');answer(200,{today='2026-11-09',today_minutes={value=20},books_finished_this_year={value=5},
   year_goal={finished=5,goal=12,delta=3},week_days={},currently_reading={{id='r1',title='Reading one',author='A',percent={value=42}}}})

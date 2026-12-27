@@ -1,0 +1,253 @@
+--- a/ybx-studio/app/sync.lua
++++ b/ybx-studio/app/sync.lua
+@@ -185,85 +185,38 @@
+ -- Section 7: an id is created once, the report is saved before sending, a retry
+ -- sends the same report with the same id, and accounts do not share a queue.
+
+-local QUEUE = 'ybx-sync-queue.json'
+-local QUEUE_LIMIT = 32
++local Queue = require('app.stock_queue')
+
+-local function owner_key(ctx)
+-  local state = ctx.state
+-  local owner = type(state) == 'table' and state.event_owner or nil
+-  if type(owner) == 'string' and owner ~= '' then return owner end
+-  return 'default'
+-end
+-
+-local function read_queue(ctx)
+-  local ok, raw = pcall(function() return ctx.storage:read(QUEUE) end)
+-  if not ok or type(raw) ~= 'string' or #raw > 16384 then return {} end
+-  local good, value = pcall(function() return ctx.json:decode(raw) end)
+-  if not good or type(value) ~= 'table' or value.owner ~= owner_key(ctx) then return {} end
+-  local out = {}
+-  for _, entry in ipairs(type(value.reports) == 'table' and value.reports or {}) do
+-    if type(entry) == 'table' and type(entry.id) == 'string' and type(entry.document) == 'string'
+-      and type(entry.progress) == 'string' then
+-      out[#out + 1] = entry
+-    end
++local function report_identity(ctx)
++  local id
++  if type(ctx.random)=='table' and type(ctx.random.uuid)=='function' then
++    local ok,v=pcall(function()return ctx.random:uuid()end)
++    if ok and type(v)=='string' and #v>0 and #v<=128 then id=v end
+   end
+-  return out
+-end
+-
+-local function write_queue(ctx, reports)
+-  local ok, result = pcall(function()
+-    return ctx.storage:write(QUEUE, ctx.json:encode({ owner = owner_key(ctx), reports = reports }))
+-  end)
+-  return ok and result
++  local at=epoch_of(ctx)
++  return id or (tostring(at)..'-'..tostring(math.random(1,2^30))),at
+ end
+
+--- Queue one report per book whose progress moved. The report gets its id here,
+--- once, and keeps it across retries and restarts.
+-function M.collect(ctx, last_sent)
+-  local reader = M.reader(ctx)
++function M.collect(ctx)
++  local reader=M.reader(ctx)
+   if not reader then return 0 end
+-  local ok, books = pcall(function() return reader:books() end)
+-  if not ok or type(books) ~= 'table' then return 0 end
+-  local state = ctx.state
+-  if type(state) ~= 'table' or type(state.downloads) ~= 'table' then return 0 end
+-
+-  local reports = read_queue(ctx)
+-  local queued = {}
+-  for _, entry in ipairs(reports) do queued[entry.document] = true end
+-  local added = 0
+-
+-  -- Only books this app downloaded have a known document id, and only those can
+-  -- be reported: the guide forbids inventing one for a foreign book.
+-  for _, book in ipairs(books) do
+-    if type(book) == 'table' then
+-      local percent = tonumber(book.percent)
+-      local document = M.document_for_reader_book(ctx, book)
+-      if document and percent then
+-        local progress, percentage = M.progress_pair(percent)
+-        local seen = type(last_sent) == 'table' and last_sent[document] or nil
+-        if progress and seen ~= progress and not queued[document] then
+-          local id
+-          if type(ctx.random) == 'table' and type(ctx.random.uuid) == 'function' then
+-            local ok_uuid, value = pcall(function() return ctx.random:uuid() end)
+-            if ok_uuid and type(value) == 'string' then id = value end
+-          end
+-          id = id or (tostring(epoch_of(ctx)) .. '-' .. tostring(math.random(1, 2 ^ 30)))
+-          reports[#reports + 1] = {
+-            id = id,
+-            document = document,
+-            progress = progress,
+-            percentage = percentage,
+-            at = epoch_of(ctx),
+-          }
+-          queued[document] = true
+-          added = added + 1
+-        end
++  local ok,books=pcall(function()return reader:books()end)
++  if not ok or type(books)~='table' then return nil,'stock_reader_io' end
++  local added=0
++  for i,book in ipairs(books)do
++    -- SDK §22 returns at most 18 recent books; card I/O counts against the callback.
++    if i%4==1 and ctx.budget and type(ctx.budget.extend)=='function' then ctx.budget:extend() end
++    if type(book)=='table' then
++      local v=M.progress_pair(book.percent)
++      local d=v and M.document_for_reader_book(ctx,book)
++      if M.download_index and M.download_index.owns(ctx) and not M.download_index.ready() then return nil,'index_io' end
++      if d then
++        local changed,err=Queue.observe(ctx,d,v,function()return report_identity(ctx)end)
++        if not changed then return nil,err end
++        added=added+changed
+       end
+     end
+   end
+-
+-  while #reports > QUEUE_LIMIT do table.remove(reports, 1) end
+-  if added > 0 and not write_queue(ctx, reports) then return 0 end
+   return added
+ end
+
+@@ -340,9 +293,8 @@
+   return nil
+ end
+
+-function M.pending(ctx)
+-  return #read_queue(ctx)
+-end
++M.pending=Queue.pending
++M.head=Queue.head
+
+ -- Delivery is tracked separately from sending: a report that YBX accepted is not
+ -- the same as one Yandex has, so the status of the last accepted report is kept.
+@@ -355,68 +307,12 @@
+   return true
+ end
+
+--- Last progress sent per document, so an unchanged position is not resent.
++-- Point lookup: never materialize every ACK into RAM.
+ function M.sent(ctx)
+-  local ok, raw = pcall(function() return ctx.storage:read('ybx-sync-sent.json') end)
+-  if not ok or type(raw) ~= 'string' or #raw > 16384 then return {} end
+-  local good, value = pcall(function() return ctx.json:decode(raw) end)
+-  if not good or type(value) ~= 'table' or value.owner ~= owner_key(ctx) or type(value.positions) ~= 'table' then return {} end
+-  local out = {}
+-  for key, item in pairs(value.positions) do
+-    if type(key) == 'string' and type(item) == 'string' then out[key] = item end
+-  end
+-  return out
+-end
+-
+-function M.remember_sent(ctx, document, progress)
+-  if type(document) ~= 'string' or type(progress) ~= 'string' then return false end
+-  local map = M.sent(ctx)
+-  map[document] = progress
+-  local count = 0
+-  for _ in pairs(map) do count = count + 1 end
+-  if count > 128 then
+-    local keys = {}
+-    for key in pairs(map) do keys[#keys + 1] = key end
+-    table.sort(keys)
+-    for i = 1, count - 128 do map[keys[i]] = nil end
+-  end
+-  local ok, result = pcall(function()
+-    return ctx.storage:write('ybx-sync-sent.json', ctx.json:encode({owner = owner_key(ctx), positions = map}))
+-  end)
+-  return ok and result ~= false
+-end
+-
+--- A report the server refused as unmappable is dropped: retrying cannot fix an
+--- unknown document, and the guide says not to invent one.
+-function M.drop(ctx, entry)
+-  if type(entry) ~= 'table' or type(entry.id) ~= 'string' then return false end
+-  local reports = read_queue(ctx)
+-  for i, item in ipairs(reports) do
+-    if item.id == entry.id then
+-      table.remove(reports, i)
+-      return write_queue(ctx, reports) and true or false
+-    end
+-  end
+-  return false
+-end
+-
+-function M.head(ctx)
+-  local reports = read_queue(ctx)
+-  return reports[1]
+-end
+-
+--- Remove a report only when its delivery was confirmed, never merely because a
+--- route answered 200 (section 7).
+-function M.finish(ctx, entry)
+-  if type(entry) ~= 'table' or type(entry.id) ~= 'string' then return false end
+-  local reports = read_queue(ctx)
+-  for i, item in ipairs(reports) do
+-    if item.id == entry.id then
+-      table.remove(reports, i)
+-      return write_queue(ctx, reports) and true or false
+-    end
+-  end
+-  return false
++  return setmetatable({},{__index=function(_,d)return Queue.sent(ctx,d)end})
+ end
++M.remember_sent=Queue.ack
++function M.drop(ctx,e)return Queue.finish(ctx,e,false)end
++function M.finish(ctx,e)return Queue.finish(ctx,e,true)end
+
+ return M
+--- a/ybx-studio/index.lua
++++ b/ybx-studio/index.lua
+@@ -1339,8 +1339,11 @@
+     -- Position goes to the KOSync route as the guide describes, keyed by the
+     -- KOReader partial MD5 of the EPUB bytes; /events only records telemetry and
+     -- is not position sync.
+-    Sync.collect(c,Sync.sent(c))
+-    local pending=Sync.head(c)
++    local current_owner,current_token=c.state.event_owner,token
++    local _,capture_error=Sync.collect(c)
++    local pending,read_error=Sync.head(c)
++    if read_error then say('sync_queue_error');return end
++    if capture_error and not pending then say('sync_track_failed');return end
+     if not pending then
+       if silent then return end
+       local recent=Reading.recent(c,18)
+@@ -1359,6 +1362,7 @@
+     if not key then
+       -- The key is issued by the server; fetch it once, then continue where we left off.
+       request('/auth/kosync-key','',true,function(resp,status)
++        if c.state.event_owner~=current_owner or token~=current_token then return end
+         local issued=status==200 and type(decode(resp))=='table' and decode(resp).kosync_key or nil
+         if type(issued)=='string' and issued:match('^kosync_[%w_-]+$') and #issued<=256 then
+           c.state.kosync_key=issued;c:save_state();sync_reader_events(silent);return
+@@ -1368,15 +1372,16 @@
+       return
+     end
+     request('/kosync/syncs/progress?v='..VERSION,body,false,function(resp,status)
++      if c.state.event_owner~=current_owner or token~=current_token then return end
+       if status>=200 and status<300 then
+         -- 200 means YBX accepted the report; it does not mean Yandex has it.
++        if not Sync.finish(c,pending) then say('sync_sd_error');return end
+         Sync.mark_status(c,pending,'ybx')
+-        Sync.finish(c,pending)
+-        Sync.remember_sent(c,pending.document,pending.progress)
+-        say('sync_accepted',Sync.pending(c))
++        local count=Sync.pending(c)
++        if capture_error then say('sync_track_failed') elseif not count then say('sync_queue_error') else say('sync_accepted',count) end
+       elseif status==404 or status==422 then
+-        Sync.drop(c,pending)
+-        say('sync_unmapped',status)
++        if not Sync.drop(c,pending) then say('sync_queue_error') elseif capture_error then say('sync_track_failed') else say('sync_unmapped',status) end
++      elseif capture_error then say('sync_track_failed')
+       elseif status==429 then
+         -- Rate limited: the report stays queued and is retried, nothing is lost.
+         say('sync_rate_limited','')
+@@ -3338,7 +3343,7 @@
+         end
+         local pending=Sync.pending(c)
+         row(g,590,T('sync_now'),sync_reader_events,'refresh')
+-        if pending>0 then text(g,24,656,fit(T('sync_reader_sent',tostring(pending)),432)) end
++        if not pending then text(g,24,656,fit(T('sync_queue_error'),432)) elseif pending>0 then text(g,24,656,fit(T('sync_reader_sent',tostring(pending)),432)) end
+       else
+         paragraph(g,24,290,T('sync_reader_none'),432,4,'compact')
+         row(g,450,T('sync_downloads'),sync_events,'refresh')

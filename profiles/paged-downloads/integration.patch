@@ -111,31 +111,34 @@
 +      if ok and removed then c.state.pending=nil;c:save_state() end
 +    end
 +  end
-@@ -1427,5 +1442,4 @@
+@@ -1426,7 +1441,2 @@
+-local function local_book(id)
 -  for _,book in ipairs(c.state.downloads or {}) do
 -    if book.id==id then
 -      local ok,size=pcall(function() return book_store:size(book.file) end)
 -      if ok and size and size>4 then return book.file end
 -    end
-+  local book=F.downloads.find('id',id)
-+  if book then
-+    local ok,size=pcall(function() return book_store:size(book.file) end)
-+    if ok and size and size>4 then return book.file end
-@@ -1471 +1485,3 @@
+-  end
++local function local_book(id,preferred)
++  return F.downloads.existing(id,book_store,preferred)
+@@ -1454 +1464 @@
+-  local file=local_book(selected.id)
++  local file=local_book(selected.id,selected.file)
+@@ -1471 +1481,3 @@
 -  Sync.link_launch(c,file,{id=selected.id,title=selected.title,author=selected.author})
 +  if not Sync.link_launch(c,file,{id=selected.id,title=selected.title,author=selected.author}) then
 +    c.state.after_read=nil;say('err_full');return
 +  end
-@@ -1509 +1525 @@
+@@ -1509 +1521 @@
 -  if #(c.state.downloads or {})>=32 then say('err_full');return end
 +  if not F.downloads.ready() or c.state.pending or c.state.ybx_delete_pending then say('err_full');return end
-@@ -1514,2 +1530,3 @@
+@@ -1514,2 +1526,3 @@
 -    local ok,size=pcall(function() return book_store:size(filename) end)
 -    if ok and not size then break end
 +    local ok,size,err=pcall(function() return book_store:size(filename) end)
 +    if not ok or (not size and err and err~='not_found') then say('err_full');return end
 +    if not size and not F.downloads.reserved(filename,book_store) and F.downloads.ready() then break end
-@@ -1521,2 +1538,6 @@
+@@ -1521,2 +1534,6 @@
 -  filename=NAMES.pick(book_store,selected.author,selected.title,filename,reader_supported() and c.storage or nil,'.track') or filename
 -  c.state.next_file=counter; c.state.pending=filename;c:save_state()
 +  filename=NAMES.pick(book_store,selected.author,selected.title,filename,reader_supported() and c.storage or nil,'.track',function(name)
@@ -144,7 +147,7 @@
 +  if not filename then say('err_no_slot');return end
 +  c.state.next_file=counter;c.state.pending=filename
 +  if not F.downloads.save() then c.state.pending=nil;say('err_full');return end
-@@ -1593,2 +1614,5 @@
+@@ -1593,2 +1610,5 @@
 -      c.state.downloads=c.state.downloads or {};c.state.downloads[#c.state.downloads+1]=item
 -      c.state.pending=nil;download_file=nil;c:save_state();tick_rate(false)
 +      -- Commit membership while the pending marker is still durable. Recovery
@@ -152,7 +155,7 @@
 +      download_file=nil;tick_rate(false)
 +      if not F.downloads.put(item) then view='download_error';ui.download_error=T('err_full');redraw('');return end
 +      c.state.pending=nil;c:save_state()
-@@ -1849,0 +1874,27 @@
+@@ -1849,0 +1870,27 @@
 +function F.recover_delete()
 +  local file=c.state.ybx_delete_pending
 +  if not file then return true end
@@ -180,11 +183,13 @@
 +  if not F.downloads.save() then c.state.ybx_delete_pending=file;c.state.ybx_delete_track=track;return false end
 +  return true
 +end
-@@ -1850,0 +1902 @@
+@@ -1851 +1898,2 @@
+-  local file=local_book(selected.id)
 +  if not F.downloads.ready() or c.state.ybx_delete_pending or c.state.pending then say('err_full');return end
-@@ -1852,0 +1905 @@
++  local file=local_book(selected.id,selected.file)
+@@ -1852,0 +1901 @@
 +  local track
-@@ -1854,4 +1907,5 @@
+@@ -1854,4 +1903,5 @@
 -    local cleaned,result=pcall(function()
 -      if not remember_reader_book(file,selected.id) then return false end
 -      local track=file..'.track'
@@ -194,7 +199,7 @@
 +      local value,why=c.storage:read(file..'.track')
 +      if value==nil then assert(why==nil or why=='not_found');return nil end
 +      assert(type(value)=='string' and #value<=128);return value
-@@ -1859,10 +1913,13 @@
+@@ -1859,10 +1909,13 @@
 -    if not cleaned or not result then say('err_remove_meta');return end
 -  end
 -  local ok,result=pcall(function() return book_store:remove(file) end)
@@ -218,7 +223,10 @@
 +  if not F.recover_delete() then say('err_full');return end
 +  if not ok or not removed then say('err_remove');return end
 +  say('removed')
-@@ -2698,8 +2754,0 @@
+@@ -2342 +2395 @@
+-  local saved=local_book(item.id)
++  local saved=local_book(item.id,item.file)
+@@ -2698,8 +2750,0 @@
 -  local books={}
 -  for i,book in ipairs(type(c.state.downloads)=='table' and c.state.downloads or {}) do
 -    if i>32 then break end
@@ -227,7 +235,7 @@
 -    end
 -  end
 -  c.state.downloads=books
-@@ -2706,0 +2756,9 @@
+@@ -2706,0 +2752,9 @@
 +  if c.state.download_pages==nil and type(c.state.downloads)=='table' then
 +    for _,book in ipairs(c.state.downloads) do
 +      if type(book)=='table' then
@@ -237,7 +245,7 @@
 +  end
 +  F.downloads=F.mount_downloads(c,NAMES.valid)
 +  Sync.download_index=F.downloads
-@@ -2729 +2787,6 @@
+@@ -2729 +2783,6 @@
 -  if NAMES.valid(c.state.pending) then local done=false;for _,b in ipairs(c.state.downloads) do if b.file==c.state.pending then done=true end end;if not done then download_file=c.state.pending;clear_partial() else c.state.pending=nil end else c.state.pending=nil end
 +  F.recover_delete()
 +  if NAMES.valid(c.state.pending) and F.downloads.ready() then
@@ -245,28 +253,31 @@
 +    if done then c.state.pending=nil;c:save_state()
 +    elseif F.downloads.ready() then download_file=c.state.pending;clear_partial() end
 +  end
-@@ -2755 +2818 @@
+@@ -2755 +2814 @@
 -  ui.auto_pair=token=='' and #books==0
 +  ui.auto_pair=token=='' and F.downloads.ready() and F.downloads.total()==0
-@@ -2863 +2926,2 @@
+@@ -2863 +2922,2 @@
 -    local local_view=view=='downloads';local list=local_view and (c.state.downloads or {}) or items
 +    local local_view=view=='downloads';local list=items
 +    local total=local_view and F.downloads.total() or #list
-@@ -2884,2 +2948,3 @@
+@@ -2884,2 +2944,3 @@
 -    elseif #list==0 then empty(g,local_view and T('empty_offline') or ui.tab=='Search' and T('no_match') or T('no_books'),local_view and T('empty_offline_cta') or ui.tab=='Search' and T('no_match_body') or T('try_other'),'book') end
 -    for i=start,math.min(start+2,#list) do
 +    elseif local_view and not F.downloads.ready() then empty(g,T('err_full'),'','warning')
 +    elseif total==0 then empty(g,local_view and T('empty_offline') or ui.tab=='Search' and T('no_match') or T('no_books'),local_view and T('empty_offline_cta') or ui.tab=='Search' and T('no_match_body') or T('try_other'),'book') end
 +    for i=start,math.min(start+2,total) do
-@@ -2887 +2952,3 @@
+@@ -2887 +2948,3 @@
 -      local item=list[i];book_row(g,210+(i-start)*150,item,function() selected=item;return_view=view;go('detail') end)
 +      local item=local_view and F.downloads.get(i) or not local_view and list[i]
 +      if not item then empty(g,T('err_full'),'','warning');break end
 +      book_row(g,210+(i-start)*150,item,function() selected=item;return_view=view;go('detail') end)
-@@ -2891 +2958 @@
+@@ -2891 +2954 @@
 -      (local_view and start+2<#list or not local_view and #items==3) and function() if local_view then ui.local_page=ui.local_page+1;redraw() else page=page+1;catalog() end end or nil)
 +      (local_view and start+2<total or not local_view and #items==3) and function() if local_view then ui.local_page=ui.local_page+1;redraw() else page=page+1;catalog() end end or nil)
-@@ -3322 +3389 @@
+@@ -2926 +2989 @@
+-    local saved=selected and local_book(selected.id)
++    local saved=selected and local_book(selected.id,selected.file)
+@@ -3322 +3385 @@
 -    if view=='welcome' and token=='' and #c.state.downloads==0 then ui.auto_pair=true end
 +    if view=='welcome' and token=='' and F.downloads.ready() and F.downloads.total()==0 then ui.auto_pair=true end
 --- a/ybx-studio/manifest.json
@@ -323,34 +334,37 @@
 +      if ok and removed then c.state.pending=nil;c:save_state() end
 +    end
 +  end
-@@ -1096,5 +1111,4 @@
+@@ -1095,7 +1110,2 @@
+-local function local_book(id)
 -  for _,book in ipairs(c.state.downloads or {}) do
 -    if book.id==id then
 -      local ok,size=pcall(function() return book_store:size(book.file) end)
 -      if ok and size and size>4 then return book.file end
 -    end
-+  local book=F.downloads.find('id',id)
-+  if book then
-+    local ok,size=pcall(function() return book_store:size(book.file) end)
-+    if ok and size and size>4 then return book.file end
-@@ -1137,2 +1151,2 @@
+-  end
++local function local_book(id,preferred)
++  return F.downloads.existing(id,book_store,preferred)
+@@ -1104 +1114 @@
+-  local file=local_book(selected.id)
++  local file=local_book(selected.id,selected.file)
+@@ -1137,2 +1147,2 @@
 -local function adopt_saved(target,total,storage,append)
 -  if not (storage and append) then return nil end
 +local function adopt_saved(target,total,storage,append,fresh_scratch)
 +  if not (storage and append and fresh_scratch) then return nil end
-@@ -1145 +1159 @@
+@@ -1145 +1155 @@
 -      local looks_ours=entry.name:sub(-5)=='.epub' or entry.name:sub(-9)=='~xtapp.dl'
 +      local looks_ours=entry.name=='~xtapp.dl'
-@@ -1173 +1187 @@
+@@ -1173 +1183 @@
 -  if #(c.state.downloads or {})>=32 then say('err_full');return end
 +  if not F.downloads.ready() or c.state.pending or c.state.ybx_delete_pending then say('err_full');return end
-@@ -1178,2 +1192,3 @@
+@@ -1178,2 +1188,3 @@
 -    local ok,size=pcall(function() return book_store:size(filename) end)
 -    if ok and not size then break end
 +    local ok,size,err=pcall(function() return book_store:size(filename) end)
 +    if not ok or (not size and err and err~='not_found') then say('err_full');return end
 +    if not size and not F.downloads.reserved(filename,book_store) and F.downloads.ready() then break end
-@@ -1185,2 +1200,6 @@
+@@ -1185,2 +1196,6 @@
 -  filename=NAMES.pick(book_store,selected.author,selected.title,filename,reader_supported() and c.storage or nil,'.track') or filename
 -  c.state.next_file=counter; c.state.pending=filename;c:save_state()
 +  filename=NAMES.pick(book_store,selected.author,selected.title,filename,reader_supported() and c.storage or nil,'.track',function(name)
@@ -359,13 +373,13 @@
 +  if not filename then say('err_no_slot');return end
 +  c.state.next_file=counter;c.state.pending=filename
 +  if not F.downloads.save() then c.state.pending=nil;say('err_full');return end
-@@ -1189,0 +1209,2 @@
+@@ -1189,0 +1205,2 @@
 +  local ok_scratch,prev,why=pcall(function()return book_store:size('~xtapp.dl')end)
 +  local fresh_scratch=ok_scratch and prev==nil and (why==nil or why=='not_found')
-@@ -1223 +1244 @@
+@@ -1223 +1240 @@
 -          local adopted,names=adopt_saved(filename,tonumber(header(resp,'content-length')),storage,append)
 +          local adopted,names=adopt_saved(filename,tonumber(header(resp,'content-length')),storage,append,fresh_scratch)
-@@ -1265,2 +1286,5 @@
+@@ -1265,2 +1282,5 @@
 -      c.state.downloads=c.state.downloads or {};c.state.downloads[#c.state.downloads+1]=item
 -      c.state.pending=nil;download_file=nil;c:save_state();tick_rate(false)
 +      -- Commit membership while the pending marker is still durable. Recovery
@@ -373,7 +387,7 @@
 +      download_file=nil;tick_rate(false)
 +      if not F.downloads.put(item) then view='download_error';ui.download_error=T('err_full');redraw('');return end
 +      c.state.pending=nil;c:save_state()
-@@ -1479,0 +1504,27 @@
+@@ -1479,0 +1500,27 @@
 +function F.recover_delete()
 +  local file=c.state.ybx_delete_pending
 +  if not file then return true end
@@ -401,11 +415,13 @@
 +  if not F.downloads.save() then c.state.ybx_delete_pending=file;c.state.ybx_delete_track=track;return false end
 +  return true
 +end
-@@ -1480,0 +1532 @@
+@@ -1481 +1528,2 @@
+-  local file=local_book(selected.id)
 +  if not F.downloads.ready() or c.state.ybx_delete_pending or c.state.pending then say('err_full');return end
-@@ -1482,0 +1535 @@
++  local file=local_book(selected.id,selected.file)
+@@ -1482,0 +1531 @@
 +  local track
-@@ -1484,4 +1537,5 @@
+@@ -1484,4 +1533,5 @@
 -    local cleaned,result=pcall(function()
 -      if not remember_reader_book(file,selected.id) then return false end
 -      local track=file..'.track'
@@ -415,7 +431,7 @@
 +      local value,why=c.storage:read(file..'.track')
 +      if value==nil then assert(why==nil or why=='not_found');return nil end
 +      assert(type(value)=='string' and #value<=128);return value
-@@ -1489,8 +1543,13 @@
+@@ -1489,8 +1539,13 @@
 -    if not cleaned or not result then say('err_remove_meta');return end
 -  end
 -  local ok,result=pcall(function() return book_store:remove(file) end)
@@ -437,7 +453,10 @@
 +  if not F.recover_delete() then say('err_full');return end
 +  if not ok or not removed then say('err_remove');return end
 +  say('removed')
-@@ -2129,8 +2187,0 @@
+@@ -1826 +1881 @@
+-  local saved=local_book(item.id)
++  local saved=local_book(item.id,item.file)
+@@ -2129,8 +2183,0 @@
 -  local books={}
 -  for i,book in ipairs(type(c.state.downloads)=='table' and c.state.downloads or {}) do
 -    if i>32 then break end
@@ -446,7 +465,7 @@
 -    end
 -  end
 -  c.state.downloads=books
-@@ -2137,0 +2189,8 @@
+@@ -2137,0 +2185,8 @@
 +  if c.state.download_pages==nil and type(c.state.downloads)=='table' then
 +    for _,book in ipairs(c.state.downloads) do
 +      if type(book)=='table' then
@@ -455,7 +474,7 @@
 +    end
 +  end
 +  F.downloads=F.mount_downloads(c,NAMES.valid)
-@@ -2160 +2219,6 @@
+@@ -2160 +2215,6 @@
 -  if NAMES.valid(c.state.pending) then local done=false;for _,b in ipairs(c.state.downloads) do if b.file==c.state.pending then done=true end end;if not done then download_file=c.state.pending;clear_partial() else c.state.pending=nil end else c.state.pending=nil end
 +  F.recover_delete()
 +  if NAMES.valid(c.state.pending) and F.downloads.ready() then
@@ -463,11 +482,11 @@
 +    if done then c.state.pending=nil;c:save_state()
 +    elseif F.downloads.ready() then download_file=c.state.pending;clear_partial() end
 +  end
-@@ -2251 +2315,2 @@
+@@ -2251 +2311,2 @@
 -    local local_view=view=='downloads';local list=local_view and (c.state.downloads or {}) or items
 +    local local_view=view=='downloads';local list=items
 +    local total=local_view and F.downloads.total() or #list
-@@ -2262,3 +2327,6 @@
+@@ -2262,3 +2323,6 @@
 -    if #list==0 then empty(g,local_view and T('empty_offline') or ui.tab=='Search' and T('no_match') or T('no_books'),local_view and T('empty_offline_cta') or ui.tab=='Search' and T('no_match_body') or T('try_other'),'book') end
 -    for i=start,math.min(start+2,#list) do
 -      local item=list[i];book_row(g,210+(i-start)*150,item,function() selected=item;return_view=view;go('detail') end)
@@ -477,9 +496,12 @@
 +      local item=local_view and F.downloads.get(i) or not local_view and list[i]
 +      if not item then empty(g,T('err_full'),'','warning');break end
 +      book_row(g,210+(i-start)*150,item,function() selected=item;return_view=view;go('detail') end)
-@@ -2268 +2336 @@
+@@ -2268 +2332 @@
 -      (local_view and start+2<#list or not local_view and #items==3) and function() if local_view then ui.local_page=ui.local_page+1;redraw() else page=page+1;catalog() end end or nil)
 +      (local_view and start+2<total or not local_view and #items==3) and function() if local_view then ui.local_page=ui.local_page+1;redraw() else page=page+1;catalog() end end or nil)
+@@ -2303 +2367 @@
+-    local saved=selected and local_book(selected.id)
++    local saved=selected and local_book(selected.id,selected.file)
 --- a/ybx/manifest.json
 +++ b/ybx/manifest.json
 @@ -4 +4 @@

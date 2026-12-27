@@ -59,7 +59,7 @@ assert(I.linked('book 1','author',H.owner)==row(1).file)
 assert(I.linked('book 32','author',H.owner)==row(32).file)
 for k=33,257 do assert(I.put(row(k)))end
 I=H:mount();inventory(I,257)
-assert(#H.durable.downloads==0 and H.durable.links==nil and #H.durable.download_pages<1200)
+assert(#H.durable.downloads==0 and H.durable.links==nil and #H.durable.download_pages<1400)
 assert(H.durable.token=='unchanged-test-token' and H.durable.bookmark.page==11)
 H.reads=0;assert(I.get(101).id=='doc-101' and I.get(102).id=='doc-102' and H.reads==1)
 for k=1,257 do assert(I.launch(row(k).file,H.owner)) end
@@ -120,3 +120,26 @@ do local h=host(32);h.durable.downloads[1].file='Walk.epub';h.durable.downloads[
   assert(i.find('file','Walk.epub').id=='doc-1' and not i.find('file','WALK.epub'))
 end
 print('PASS: full catalog launch identity, immutable root/body association and FAT path reservation')
+
+do local h=host(32)
+  h.durable.downloads[10].id=h.durable.downloads[1].id
+  local i=h:mount();local only={size=function(_,f)if f==row(10).file then return 44 end;return nil,'not_found' end}
+  assert(i.existing('doc-1',only)==row(10).file,'the first stale ID must not hide a later real EPUB')
+  assert(not i.existing('doc-1',only,row(1).file),'offline entry actions must address the selected exact file')
+  assert(i.existing('doc-1',only,row(10).file)==row(10).file)
+end
+print('PASS: stale duplicate from historical re-download does not hide a later valid EPUB')
+
+-- A full-card lookup for an unowned remote catalog ID must not touch tens of SD
+-- pages just to draw its download affordance. Measure page reads, not fake wall time.
+do local h=host(32);local i=h:mount()
+  for k=33,1920 do assert(i.put(row(k)))end
+  i=h:mount();local sum,worst=0,0
+  for k=1,256 do h.reads=0;assert(not i.find('id','remote-absent-'..k));sum=sum+h.reads;worst=math.max(worst,h.reads)end
+  assert(sum/256<3 and worst<=10,'too many SD reads: '..(sum/256)..' worst '..worst)
+  for k=1,1920 do local r=i.find('id','doc-'..k);assert(r and r.file==row(k).file,'ID hint false negative') end
+  for k=850,852 do local r=i.get(k);h.reads=0;assert(i.existing(r.id,{size=function()return 20 end},r.file)==r.file and h.reads==0)end
+  h.durable.download_pages=h.durable.download_pages:sub(1,1)..'AA'..h.durable.download_pages:sub(4)
+  assert(not h:mount().ready(),'corrupt routing header must not look like a missing book')
+  print(('PASS: 1920 rows; missing-ID reads mean %.2f / max %d; on-device row reuses its page'):format(sum/256,worst))
+end

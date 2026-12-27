@@ -3,7 +3,7 @@
 -- The old inline format is still used for small libraries. EPUBs never move.
 function F.mount_downloads(ctx, valid_file)
   local s,store=ctx.state,ctx.storage
-  local I={};local per,span,maxpages=8,33,240 -- two private files per page; host quota is 512 files
+  local I={};local per,span,maxpages=8,41,240 -- two private files per page; host quota is 512 files
   local cached_page,cached_rows,cached_key
   local blocked=false
   local function norm(v)return type(v)=='string' and v:lower():match('^%s*(.-)%s*$') or '' end
@@ -23,10 +23,17 @@ function F.mount_downloads(ctx, valid_file)
   end
   -- Detect valid-looking stale/wrong payloads as well as truncation. This is a
   -- small corruption checksum, not a signature or an authorization credential.
-  local function check(raw)
+  local function fingerprint(raw)
     local h=2166136261
     for i=1,#raw do h=((h~raw:byte(i))*16777619)&0xffffffff end
-    return string.format('%08x',h)
+    return h
+  end
+  local function check(raw)return string.format('%08x',fingerprint(raw)) end
+  local alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+  local function token(id)
+    local h=fingerprint(id);h=h~(h>>16)
+    local a,b=(h&63)+1,((h>>6)&63)+1
+    return alphabet:sub(a,a)..alphabet:sub(b,b)
   end
   local function valid(b)
     return type(b)=='table' and type(b.id)=='string' and #b.id<=256 and valid_file(b.file)
@@ -40,9 +47,9 @@ function F.mount_downloads(ctx, valid_file)
   local function count(e)return (e:byte()-65)%9 end
   local function bank(e)return (e:byte()-65)//9 end
   local function stamp(rows,b)
-    local x,y,z=0,0,0
-    for _,r in ipairs(rows)do x=x|bits(r.id);y=y|bits(shape(r.file));z=z|bits(norm(r.link_title or r.title)) end
-    return string.char(65+b*9+#rows)..string.format('%08x%08x%08x',x,y,z)
+    local ids,y,z={},0,0
+    for _,r in ipairs(rows)do ids[#ids+1]=token(r.id);y=y|bits(shape(r.file));z=z|bits(norm(r.link_title or r.title)) end
+    return string.char(65+b*9+#rows)..table.concat(ids)..string.rep('..',per-#rows)..string.format('%08x%08x',y,z)
   end
   local function name(p,b)return 'ybx-dl-'..p..'-'..b..'.json' end
   local function read(p)
@@ -50,9 +57,9 @@ function F.mount_downloads(ctx, valid_file)
     if cached_page==p and cached_key==e then return cached_rows end
     local ok,rows=pcall(function()
       local raw=assert(store:read(name(p,bank(e))));assert(type(raw)=='string' and #raw<=16384)
-      assert(check(raw)==e:sub(26));local t=ctx.json:decode(raw);assert(t.schema==1 and t.page==p and type(t.rows)=='table' and #t.rows==count(e))
+      assert(check(raw)==e:sub(34));local t=ctx.json:decode(raw);assert(t.schema==1 and t.page==p and type(t.rows)=='table' and #t.rows==count(e))
       for _,r in ipairs(t.rows)do assert(valid(r)) end
-      assert(stamp(t.rows,bank(e))==e:sub(1,25));return t.rows
+      assert(stamp(t.rows,bank(e))==e:sub(1,33));return t.rows
     end)
     if not ok then blocked=true;return nil end
     cached_page,cached_key,cached_rows=p,e,rows;return rows
@@ -74,7 +81,7 @@ function F.mount_downloads(ctx, valid_file)
     return ok and v
   end
   local function commit(d,inline,links)
-    s.download_pages=d;s.downloads=inline;s.links=links
+    s.download_pages=d;s.download_pages_check=d and check(d) or nil;s.downloads=inline;s.links=links
     if I.save() then cached_page=nil;return true end
     -- A failed ACK is not evidence the save failed. Leave the fully verified
     -- new pointer in memory so an implicit/on-leave save cannot revert a
@@ -102,9 +109,10 @@ function F.mount_downloads(ctx, valid_file)
   end
   if directory()~=nil then
     local d=directory()
-    if type(d)~='string' or #d%span~=0 or #d>span*maxpages or type(s.downloads)~='table' or #s.downloads~=0 then blocked=true
+    if type(d)~='string' or #d%span~=0 or #d>span*maxpages or s.download_pages_check~=check(d) or type(s.downloads)~='table' or #s.downloads~=0 then blocked=true
     else for p=1,#d//span do local e=entry(d,p)
-      if not e:match('^[A-R][0-9a-f]+$') then blocked=true;break end
+      if not e:sub(1,1):match('^[A-R]$') or not e:sub(18):match('^[0-9a-f]+$') or
+          e:sub(2,1+2*count(e)):find('[^%w+/]') or e:sub(2+2*count(e),17)~=string.rep('..',per-count(e)) then blocked=true;break end
     end end
   elseif s.downloads==nil then s.downloads={}
   elseif type(s.downloads)~='table' then blocked=true
@@ -131,16 +139,21 @@ function F.mount_downloads(ctx, valid_file)
   local function visit(key,value,fn)
     if blocked then return nil end
     local d=directory()
-    local off=key=='id' and 2 or (key=='file' or key=='path') and 10 or 18
-    local mask=bits((key=='file' or key=='path') and shape(value) or value)
+    local path=key=='file' or key=='path'
+    local off=path and 18 or 26;local hint=path and shape(value) or value
+    local mask,tag=key~='id' and bits(hint),key=='id' and token(value)
     for p=1,d and #d//span or 1 do
       local e=d and entry(d,p)
-      if not e or (tonumber(e:sub(off,off+7),16)&mask)==mask then
+      local possible=not e
+      if e and tag then
+        for offset=2,2*count(e),2 do if e:sub(offset,offset+1)==tag then possible=true;break end end
+      elseif e then possible=(tonumber(e:sub(off,off+7),16)&mask)==mask end
+      if possible then
         local rows=d and read(p) or nil;if d and not rows then return nil end
         for i,r in ipairs(rows or s.downloads) do
           local match
           if key=='title' then match=norm(r.link_title or r.title)==value
-          elseif key=='path' then match=shape(r.file)==shape(value)
+          elseif key=='path' then match=shape(r.file)==hint
           else match=r[key]==value end
           if match and fn(r,p,i) then return true end
         end
@@ -152,6 +165,25 @@ function F.mount_downloads(ctx, valid_file)
     local row,page,slot
     visit(key,value,function(r,p,i)row,page,slot=r,p,i;return true end)
     return row,page,slot
+  end
+  function I.existing(id,service,preferred)
+    -- Historical installs can contain a missing old filename followed by a
+    -- successfully re-downloaded row of the same ID. Don't stop at the stale row.
+    local file
+    if blocked then return nil end
+    if preferred and cached_page and directory() and cached_key==entry(directory(),cached_page) then
+      for _,r in ipairs(cached_rows)do if r.file==preferred and r.id==id then
+        local ok,size=pcall(function()return service:size(preferred)end)
+        if ok and type(size)=='number' and size>4 then return preferred end
+        return nil
+      end end
+    end
+    visit(preferred and 'file' or 'id',preferred or id,function(r)
+      if r.id~=id then return false end
+      local ok,size=pcall(function()return service:size(r.file)end)
+      if ok and type(size)=='number' and size>4 then file=r.file;return true end
+    end)
+    return file
   end
   function I.reserved(name,service)
     local taken=false

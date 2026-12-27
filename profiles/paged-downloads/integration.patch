@@ -1,0 +1,492 @@
+--- a/ybx-studio/app/sync.lua
++++ b/ybx-studio/app/sync.lua
+@@ -275,9 +275,13 @@
+   local state = ctx.state
+   local links = type(state) == 'table' and state.links or nil
+-  if type(links) ~= 'table' then return nil end
+   local title = type(book.title) == 'string' and book.title:lower():match('^%s*(.-)%s*$') or nil
+   local author = type(book.author) == 'string' and book.author:lower():match('^%s*(.-)%s*$') or nil
+   if not title or title == '' then return nil end
+   if author=='' then author=nil end
++  if M.download_index and M.download_index.paged() then
++    local file=M.download_index.linked(title,author,state.event_owner)
++    return file and M.document_for(ctx,{file=file}) or nil
++  end
++  if type(links) ~= 'table' then return nil end
+   local present={}
+   for _,download in ipairs(state.downloads or {}) do if type(download)=='table' and type(download.file)=='string' then present[download.file]=true end end
+@@ -304,4 +308,7 @@
+   local state = ctx.state
+   if type(state) ~= 'table' then return false end
++  if M.download_index and M.download_index.paged() then
++    return M.download_index.launch(file,state.event_owner)
++  end
+   state.links = type(state.links) == 'table' and state.links or {}
+   local count = 0
+--- a/ybx-studio/data/i18n-az.tsv
++++ b/ybx-studio/data/i18n-az.tsv
+@@ -84,5 +84,5 @@
+ err_download_timeout	Endirmə vaxtı bitdi. Yenidən cəhd edin.
+ err_first	Əvvəlcə bu kitabı endirin.
+-err_full	Endirmə siyahısı doludur (32 kitab). Əvvəlcə birini silin.
++err_full	Endirmə siyahısı əlçatan deyil. SD kartı yoxlayıb YBX-i yenidən açın.
+ err_http	Server xətası (HTTP %d): 
+ err_https	Endirmə keçidi təhlükəsiz deyil. HTTPS tələb olunur.
+--- a/ybx-studio/data/i18n-be.tsv
++++ b/ybx-studio/data/i18n-be.tsv
+@@ -84,5 +84,5 @@
+ err_download_timeout	Час спампоўвання скончыўся. Паспрабуйце зноў.
+ err_first	Спачатку спампуйце гэту кнігу.
+-err_full	Спіс поўны (32 кнігі). Спачатку выдаліце адну кнігу.
++err_full	Спіс спамповак недаступны. Праверце SD-картку і зноў адкрыйце YBX.
+ err_http	Памылка сервера (HTTP %d): 
+ err_https	Спасылка неабароненая. Для спампоўвання патрэбны HTTPS.
+--- a/ybx-studio/data/i18n-hy.tsv
++++ b/ybx-studio/data/i18n-hy.tsv
+@@ -84,5 +84,5 @@
+ err_download_timeout	Ներբեռնման ժամանակը սպառվեց։ Կրկին փորձեք։
+ err_first	Նախ ներբեռնեք այս գիրքը։
+-err_full	Ներբեռնումների ցանկը լրացել է (32 գիրք)։ Նախ հեռացրեք մեկ գիրք։
++err_full	Ներբեռնումների ցանկը հասանելի չէ։ Ստուգեք SD քարտը և նորից բացեք YBX-ը։
+ err_http	Սերվերի սխալ (HTTP %d)՝ 
+ err_https	Ներբեռնման հղումն անվտանգ չէ։ Պահանջվում է HTTPS։
+--- a/ybx-studio/data/i18n-ka.tsv
++++ b/ybx-studio/data/i18n-ka.tsv
+@@ -84,5 +84,5 @@
+ err_download_timeout	ჩამოტვირთვის დრო ამოიწურა. ისევ სცადეთ.
+ err_first	ჯერ ჩამოტვირთეთ ეს წიგნი.
+-err_full	ჩამოტვირთვების სია სავსეა (32 წიგნი). ჯერ წაშალეთ ერთი წიგნი.
++err_full	ჩამოტვირთვების სია მიუწვდომელია. შეამოწმეთ SD ბარათი და თავიდან გახსენით YBX.
+ err_http	სერვერის შეცდომა (HTTP %d): 
+ err_https	ჩამოსატვირთი ბმული უსაფრთხო არ არის. საჭიროა HTTPS.
+--- a/ybx-studio/data/i18n-ky.tsv
++++ b/ybx-studio/data/i18n-ky.tsv
+@@ -84,5 +84,5 @@
+ err_download_timeout	Жүктөөгө берилген убакыт бүттү. Кайталаңыз.
+ err_first	Адегенде бул китепти жүктөңүз.
+-err_full	Тизме толду (32 китеп). Адегенде бир китепти өчүрүңүз.
++err_full	Жүктөмөлөр тизмеси жеткиликсиз. SD картаны текшерип, YBX колдонмосун кайра ачыңыз.
+ err_http	Сервер катасы (HTTP %d): 
+ err_https	Жүктөө шилтемеси коопсуз эмес. HTTPS керек.
+--- a/ybx-studio/data/i18n-ro.tsv
++++ b/ybx-studio/data/i18n-ro.tsv
+@@ -84,5 +84,5 @@
+ err_download_timeout	Descărcarea a expirat. Încearcă din nou.
+ err_first	Descarcă mai întâi cartea.
+-err_full	Lista de descărcări e plină (32 de cărți). Elimină mai întâi o carte.
++err_full	Lista descărcărilor nu este disponibilă. Verifică cardul SD și redeschide YBX.
+ err_http	Eroare de server (HTTP %d): 
+ err_https	Linkul de descărcare nu este securizat. Este necesar HTTPS.
+--- a/ybx-studio/data/i18n-tg.tsv
++++ b/ybx-studio/data/i18n-tg.tsv
+@@ -84,5 +84,5 @@
+ err_download_timeout	Вақти боргирӣ гузашт. Дубора кӯшиш кунед.
+ err_first	Аввал ин китобро боргирӣ кунед.
+-err_full	Рӯйхат пур аст (32 китоб). Аввал як китобро нест кунед.
++err_full	Рӯйхати боргириҳо дастнорас аст. Корти SD-ро санҷед ва YBX-ро аз нав кушоед.
+ err_http	Хатои сервер (HTTP %d): 
+ err_https	Пайванди боргирӣ бехатар нест. HTTPS лозим аст.
+--- a/ybx-studio/data/i18n-tk.tsv
++++ b/ybx-studio/data/i18n-tk.tsv
+@@ -84,5 +84,5 @@
+ err_download_timeout	Ýükleme wagty gutardy. Gaýtadan synanyşyň.
+ err_first	Ilki bu kitaby ýükläň.
+-err_full	Ýükleme sanawy doly (32 kitap). Ilki bir kitaby aýryň.
++err_full	Ýüklemeleriň sanawy elýeterli däl. SD karty barlap, YBX-i täzeden açyň.
+ err_http	Serwer ýalňyşlygy (HTTP %d): 
+ err_https	Ýükleme salgysy howpsuz däl. HTTPS gerek.
+--- a/ybx-studio/data/i18n-uk.tsv
++++ b/ybx-studio/data/i18n-uk.tsv
+@@ -84,5 +84,5 @@
+ err_download_timeout	Час завантаження вичерпано. Спробуйте ще раз.
+ err_first	Спершу завантажте цю книгу.
+-err_full	Список повний (32 книги). Спершу видаліть одну книгу.
++err_full	Список завантажень недоступний. Перевірте SD-картку й знову відкрийте YBX.
+ err_http	Помилка сервера (HTTP %d): 
+ err_https	Посилання незахищене. Для завантаження потрібен HTTPS.
+--- a/ybx-studio/data/i18n-uz.tsv
++++ b/ybx-studio/data/i18n-uz.tsv
+@@ -84,5 +84,5 @@
+ err_download_timeout	Yuklash vaqti tugadi. Qayta urinib koʻring.
+ err_first	Avval shu kitobni yuklab oling.
+-err_full	Yuklanganlar roʻyxati toʻla (32 ta kitob). Avval bittasini oʻchiring.
++err_full	Yuklamalar ro‘yxati ochilmadi. SD kartani tekshiring va YBX ilovasini qayta oching.
+ err_http	Server xatosi (HTTP %d): 
+ err_https	Yuklash havolasi xavfsiz emas. HTTPS kerak.
+--- a/ybx-studio/index.lua
++++ b/ybx-studio/index.lua
+@@ -91,5 +91,5 @@
+ local HOSTS={main='https://my.ybx.app',eu='https://emy.ybx.app',pt='https://pmy.ybx.app'}
+ local API_PATH='/api/v1/crosspoint'
+-local VERSION = '1.7.5'
++local VERSION = '1.7.7'
+ local APP_VERSION = VERSION -- the app follows the CrossPoint plugin version
+ local c, message, buttons, busy = nil, '', {}, false
+@@ -373,5 +373,5 @@
+  err_too_big_32={'This book is larger than the 32 MB limit.','Книга больше допустимых 32 МБ.','Кітап рұқсат етілген 32 МБ-тан үлкен.'},
+  err_no_slot={'No free file name for the download.','Нет свободного имени файла для скачивания.','Жүктеу үшін бос файл атауы жоқ.'},
+- err_full={'The download list is full (32 books). Remove a book first.','Список скачанных заполнен (32 книги). Сначала удалите книгу.','Жүктелгендер тізімі толы (32 кітап). Алдымен бір кітапты өшіріңіз.'},
++ err_full={'Cannot access the download index. Check SD storage and reopen YBX.','Не удалось открыть список загрузок. Проверьте SD-карту и заново откройте YBX.','Жүктеу тізімі қолжетімсіз. SD картасын тексеріп, YBX қолданбасын қайта ашыңыз.'},
+  err_already={"Already downloaded. Select Read.","Уже скачано. Выберите «Читать».","Кітап жүктелген. «Оқу» тармағын таңдаңыз."},
+  err_first={'Download this book first.','Сначала скачайте книгу.','Алдымен кітапты жүктеп алыңыз.'},
+@@ -626,4 +626,5 @@
+   end
+ end
++-- INSERT SHARED DOWNLOAD INDEX
+ function F.month_name(ym)
+   local y,m=tostring(ym or ''):match('^(%d%d%d%d)%-(%d%d)$');m=tonumber(m)
+@@ -1111,5 +1112,8 @@
+   if not books then return false end
+   for name in pairs(books) do if not needed[name] then books[name]=nil end end
+-  for _,book in ipairs(c.state.downloads) do if needed[book.file] then books[book.file]=book.id end end
++  for name in pairs(needed) do
++    local book=F.downloads.find('file',name);if not F.downloads.ready() then return false end
++    if book then books[name]=book.id end
++  end
+   books[file]=id
+   local encoded=c.json:encode({owner=c.state.event_owner,books=books})
+@@ -1223,5 +1227,5 @@
+       local book
+       if decoded and type(event)=='table' and event.owner==c.state.event_owner then
+-        for _,item in ipairs(c.state.downloads) do if item.file==event.file then book=item;break end end
++        book=F.downloads.find('file',event.file);if not F.downloads.ready() then say('err_full');return end
+         if not book and map[event.file] then book={id=map[event.file]} end
+         if not book then say('sync_queue_error');return end
+@@ -1425,9 +1429,8 @@
+ end
+ local function local_book(id)
+-  for _,book in ipairs(c.state.downloads or {}) do
+-    if book.id==id then
+-      local ok,size=pcall(function() return book_store:size(book.file) end)
+-      if ok and size and size>4 then return book.file end
+-    end
++  local book=F.downloads.find('id',id)
++  if book then
++    local ok,size=pcall(function() return book_store:size(book.file) end)
++    if ok and size and size>4 then return book.file end
+   end
+ end
+@@ -1469,5 +1472,7 @@
+   -- Bind this file to its YBX id now, while the id is known: the server matches
+   -- books by a binary key, so the reader's own id cannot be reported to it.
+-  Sync.link_launch(c,file,{id=selected.id,title=selected.title,author=selected.author})
++  if not Sync.link_launch(c,file,{id=selected.id,title=selected.title,author=selected.author}) then
++    c.state.after_read=nil;say('err_full');return
++  end
+   if c.state.doc_hashes then c.state.doc_hashes[file]=nil end
+   local document, hash_reason=Sync.document_for(c,{file=file})
+@@ -1507,5 +1512,5 @@
+   if not selected or type(selected.id)~='string' or #selected.id>256 then say('err_book_id');return end
+   if local_book(selected.id) then say('err_already');return end
+-  if #(c.state.downloads or {})>=32 then say('err_full');return end
++  if not F.downloads.ready() or c.state.pending or c.state.ybx_delete_pending then say('err_full');return end
+   local counter=tonumber(c.state.next_file) or 1
+   local filename
+@@ -1520,5 +1525,6 @@
+   -- CrossPoint the reading tracker's "<name>.track" must fit ctx.storage too
+   filename=NAMES.pick(book_store,selected.author,selected.title,filename,reader_supported() and c.storage or nil,'.track') or filename
+-  c.state.next_file=counter; c.state.pending=filename;c:save_state()
++  c.state.next_file=counter;c.state.pending=filename
++  if not F.downloads.save() then c.state.pending=nil;say('err_full');return end
+   download_file=filename
+   download_native=native_save
+@@ -1591,6 +1597,9 @@
+         view='download_error';redraw('');return
+       end
+-      c.state.downloads=c.state.downloads or {};c.state.downloads[#c.state.downloads+1]=item
+-      c.state.pending=nil;download_file=nil;c:save_state();tick_rate(false)
++      -- Commit membership while the pending marker is still durable. Recovery
++      -- keeps a committed EPUB or removes only the uncommitted partial file.
++      download_file=nil;tick_rate(false)
++      if not F.downloads.put(item) then view='download_error';ui.download_error=T('err_full');redraw('');return end
++      c.state.pending=nil;c:save_state()
+       view='download_ready'
+       local queued=queue_download_event()
+@@ -1859,9 +1868,11 @@
+     if not cleaned or not result then say('err_remove_meta');return end
+   end
++  if not F.downloads.ready() or c.state.ybx_delete_pending then say('err_full');return end
++  c.state.ybx_delete_pending=file
++  if not F.downloads.save() then c.state.ybx_delete_pending=nil;say('err_full');return end
+   local ok,result=pcall(function() return book_store:remove(file) end)
+   if not ok or not result then say('err_remove');return end
+-  for i,book in ipairs(c.state.downloads or {}) do
+-    if book.file==file then table.remove(c.state.downloads,i);break end
+-  end
++  if not F.downloads.erase(file) then say('err_full');return end
++  c.state.ybx_delete_pending=nil
+   if c.state.links then c.state.links[file]=nil end
+   if c.state.doc_hashes then c.state.doc_hashes[file]=nil end
+@@ -2696,13 +2707,14 @@
+   token=not c.state.revoke_state and type(c.state.token)=='string' and #c.state.token<=4096 and c.state.token or ''
+   if c.state.revoke_state then F.revoke_stop_jobs() end
+-  local books={}
+-  for i,book in ipairs(type(c.state.downloads)=='table' and c.state.downloads or {}) do
+-    if i>32 then break end
+-    if type(book)=='table' and type(book.id)=='string' and #book.id<=256 and NAMES.valid(book.file) then
+-      books[#books+1]={id=book.id,file=book.file,title=short_utf8(book.title,64),author=short_utf8(book.author,64)}
+-    end
+-  end
+-  c.state.downloads=books
+   if type(c.state.event_owner)~='string' or #c.state.event_owner~=32 then c.state.event_owner=event_id();c:save_state() end
++  if c.state.download_pages==nil and type(c.state.downloads)=='table' then
++    for _,book in ipairs(c.state.downloads) do
++      if type(book)=='table' then
++        book.title=short_utf8(book.title,64);book.author=short_utf8(book.author,64)
++      end
++    end
++  end
++  F.downloads=F.mount_downloads(c,NAMES.valid)
++  Sync.download_index=F.downloads
+   local stored={}
+   local ok,value=pcall(function()
+@@ -2727,5 +2739,19 @@
+   local next_file=math.tointeger(c.state.next_file or 1)
+   c.state.next_file=next_file and next_file>=1 and next_file<1000000000 and next_file or 1
+-  if NAMES.valid(c.state.pending) then local done=false;for _,b in ipairs(c.state.downloads) do if b.file==c.state.pending then done=true end end;if not done then download_file=c.state.pending;clear_partial() else c.state.pending=nil end else c.state.pending=nil end
++  if NAMES.valid(c.state.ybx_delete_pending) and F.downloads.ready() then
++    local file=c.state.ybx_delete_pending
++    local ok,size,err=pcall(function()return book_store:size(file)end)
++    if ok and type(size)=='number' then c.state.ybx_delete_pending=nil;c:save_state()
++    elseif ok and not size and (err=='not_found' or err==nil) and F.downloads.erase(file) then
++      if c.state.links then c.state.links[file]=nil end
++      if c.state.doc_hashes then c.state.doc_hashes[file]=nil end
++      c.state.ybx_delete_pending=nil;c:save_state()
++    end
++  end
++  if NAMES.valid(c.state.pending) and F.downloads.ready() then
++    local done=F.downloads.find('file',c.state.pending)
++    if done then c.state.pending=nil;c:save_state()
++    elseif F.downloads.ready() then download_file=c.state.pending;clear_partial() end
++  end
+   if reader_supported() then
+     if not c.state.reader_files then
+@@ -2861,5 +2887,6 @@
+     action(g,624,T('pair_new_code'),pair,'refresh');action(g,700,T('open_downloads'),downloads,'book',true)
+   elseif view=='catalog' or view=='downloads' then
+-    local local_view=view=='downloads';local list=local_view and (c.state.downloads or {}) or items
++    local local_view=view=='downloads';local list=items
++    local total=local_view and F.downloads.total() or #list
+     local catalog_refresh=not local_view and (ui.tab~='Search' or ui.catalog_partial) and function() catalog(true) end or nil
+     local lit=not local_view and ui.tab~='Search' and (shelf=='litres' or shelf=='litres_sub')
+@@ -2882,12 +2909,15 @@
+     elseif not local_view and not ui.loaded and not ui.auto_library then
+       action(g,420,T('try_again'),function() catalog(true) end,'refresh')
+-    elseif #list==0 then empty(g,local_view and T('empty_offline') or ui.tab=='Search' and T('no_match') or T('no_books'),local_view and T('empty_offline_cta') or ui.tab=='Search' and T('no_match_body') or T('try_other'),'book') end
+-    for i=start,math.min(start+2,#list) do
++    elseif local_view and not F.downloads.ready() then empty(g,T('err_full'),'','warning')
++    elseif total==0 then empty(g,local_view and T('empty_offline') or ui.tab=='Search' and T('no_match') or T('no_books'),local_view and T('empty_offline_cta') or ui.tab=='Search' and T('no_match_body') or T('try_other'),'book') end
++    for i=start,math.min(start+2,total) do
+       if not local_view and F.litres_notice(list[i]) then break end
+-      local item=list[i];book_row(g,210+(i-start)*150,item,function() selected=item;return_view=view;go('detail') end)
++      local item=local_view and F.downloads.get(i) or not local_view and list[i]
++      if not item then empty(g,T('err_full'),'','warning');break end
++      book_row(g,210+(i-start)*150,item,function() selected=item;return_view=view;go('detail') end)
+     end
+     local current=local_view and ui.local_page or page
+     pager(g,660,current,current>1 and function() if local_view then ui.local_page=ui.local_page-1;redraw() else page=page-1;catalog() end end or nil,
+-      (local_view and start+2<#list or not local_view and #items==3) and function() if local_view then ui.local_page=ui.local_page+1;redraw() else page=page+1;catalog() end end or nil)
++      (local_view and start+2<total or not local_view and #items==3) and function() if local_view then ui.local_page=ui.local_page+1;redraw() else page=page+1;catalog() end end or nil)
+     nav(g,local_view and 'Library' or ui.tab)
+   elseif view=='search' then
+@@ -3320,5 +3350,5 @@
+     ui.lang_fallback=nil
+     if view=='catalog' and token~='' then ui.auto_library=true end
+-    if view=='welcome' and token=='' and #c.state.downloads==0 then ui.auto_pair=true end
++    if view=='welcome' and token=='' and F.downloads.total()==0 then ui.auto_pair=true end
+   end
+   if kb.hold then
+--- a/ybx-studio/manifest.json
++++ b/ybx-studio/manifest.json
+@@ -7,5 +7,5 @@
+     "zh": "YBX 书库"
+   },
+-  "version": "1.7.5",
++  "version": "1.7.7",
+   "author": "Community port",
+   "description": "Browse your YBX library, download EPUB books and view cloud reading statistics.",
+--- a/ybx/index.lua
++++ b/ybx/index.lua
+@@ -87,5 +87,5 @@
+ local HOSTS={main='https://my.ybx.app',eu='https://emy.ybx.app',pt='https://pmy.ybx.app'}
+ local API_PATH='/api/v1/crosspoint'
+-local VERSION = '1.7.6'
++local VERSION = '1.7.7'
+ local APP_VERSION = VERSION -- the app follows the CrossPoint plugin version
+ local c, message, buttons, busy = nil, '', {}, false
+@@ -341,5 +341,5 @@
+  err_too_big_32={'This book is larger than the 32 MB limit.','Книга больше допустимых 32 МБ.','Кітап рұқсат етілген 32 МБ-тан үлкен.'},
+  err_no_slot={'No free file name for the download.','Нет свободного имени файла для скачивания.','Жүктеу үшін бос файл атауы жоқ.'},
+- err_full={'The download list is full (32 books). Remove a book first.','Список скачанных заполнен (32 книги). Сначала удалите книгу.','Жүктелгендер тізімі толы (32 кітап). Алдымен бір кітапты өшіріңіз.'},
++ err_full={'Cannot access the download index. Check SD storage and reopen YBX.','Не удалось открыть список загрузок. Проверьте SD-карту и заново откройте YBX.','Жүктеу тізімі қолжетімсіз. SD картасын тексеріп, YBX қолданбасын қайта ашыңыз.'},
+  err_already={'Already downloaded. Tap Read.','Уже скачана. Нажмите «Читать».','Жүктеліп қойған. «Оқу» түймесін басыңыз.'},
+  err_first={'Download this book first.','Сначала скачайте книгу.','Алдымен кітапты жүктеп алыңыз.'},
+@@ -535,4 +535,5 @@
+   end
+ end
++-- INSERT SHARED DOWNLOAD INDEX
+ function F.month_name(ym)
+   local y,m=tostring(ym or ''):match('^(%d%d%d%d)%-(%d%d)$');m=tonumber(m)
+@@ -914,5 +915,8 @@
+   if not books then return false end
+   for name in pairs(books) do if not needed[name] then books[name]=nil end end
+-  for _,book in ipairs(c.state.downloads) do if needed[book.file] then books[book.file]=book.id end end
++  for name in pairs(needed) do
++    local book=F.downloads.find('file',name);if not F.downloads.ready() then return false end
++    if book then books[name]=book.id end
++  end
+   books[file]=id
+   local encoded=c.json:encode({owner=c.state.event_owner,books=books})
+@@ -935,5 +939,5 @@
+       local book
+       if decoded and type(event)=='table' and event.owner==c.state.event_owner then
+-        for _,item in ipairs(c.state.downloads) do if item.file==event.file then book=item;break end end
++        book=F.downloads.find('file',event.file);if not F.downloads.ready() then say('err_full');return end
+         if not book and map[event.file] then book={id=map[event.file]} end
+         if not book then say('sync_queue_error');return end
+@@ -1094,9 +1098,8 @@
+ end
+ local function local_book(id)
+-  for _,book in ipairs(c.state.downloads or {}) do
+-    if book.id==id then
+-      local ok,size=pcall(function() return book_store:size(book.file) end)
+-      if ok and size and size>4 then return book.file end
+-    end
++  local book=F.downloads.find('id',id)
++  if book then
++    local ok,size=pcall(function() return book_store:size(book.file) end)
++    if ok and size and size>4 then return book.file end
+   end
+ end
+@@ -1171,5 +1174,5 @@
+   if not selected or type(selected.id)~='string' or #selected.id>256 then say('err_book_id');return end
+   if local_book(selected.id) then say('err_already');return end
+-  if #(c.state.downloads or {})>=32 then say('err_full');return end
++  if not F.downloads.ready() or c.state.pending or c.state.ybx_delete_pending then say('err_full');return end
+   local counter=tonumber(c.state.next_file) or 1
+   local filename
+@@ -1184,5 +1187,6 @@
+   -- CrossPoint the reading tracker's "<name>.track" must fit ctx.storage too
+   filename=NAMES.pick(book_store,selected.author,selected.title,filename,reader_supported() and c.storage or nil,'.track') or filename
+-  c.state.next_file=counter; c.state.pending=filename;c:save_state()
++  c.state.next_file=counter;c.state.pending=filename
++  if not F.downloads.save() then c.state.pending=nil;say('err_full');return end
+   download_file=filename
+   download_native=native_save
+@@ -1263,6 +1267,9 @@
+         view='download_error';redraw('');return
+       end
+-      c.state.downloads=c.state.downloads or {};c.state.downloads[#c.state.downloads+1]=item
+-      c.state.pending=nil;download_file=nil;c:save_state();tick_rate(false)
++      -- Commit membership while the pending marker is still durable. Recovery
++      -- keeps a committed EPUB or removes only the uncommitted partial file.
++      download_file=nil;tick_rate(false)
++      if not F.downloads.put(item) then view='download_error';ui.download_error=T('err_full');redraw('');return end
++      c.state.pending=nil;c:save_state()
+       view='download_ready'
+       local queued=queue_download_event()
+@@ -1489,9 +1496,13 @@
+     if not cleaned or not result then say('err_remove_meta');return end
+   end
++  if not F.downloads.ready() or c.state.ybx_delete_pending then say('err_full');return end
++  c.state.ybx_delete_pending=file
++  if not F.downloads.save() then c.state.ybx_delete_pending=nil;say('err_full');return end
+   local ok,result=pcall(function() return book_store:remove(file) end)
+   if not ok or not result then say('err_remove');return end
+-  for i,book in ipairs(c.state.downloads or {}) do
+-    if book.file==file then table.remove(c.state.downloads,i);break end
+-  end
++  if not F.downloads.erase(file) then say('err_full');return end
++  c.state.ybx_delete_pending=nil
++  if c.state.links then c.state.links[file]=nil end
++  if c.state.doc_hashes then c.state.doc_hashes[file]=nil end
+   c:save_state();say('removed')
+ end
+@@ -2127,13 +2138,13 @@
+   book_save=files_service and 'files' or 'storage'
+   token=type(c.state.token)=='string' and #c.state.token<=4096 and c.state.token or ''
+-  local books={}
+-  for i,book in ipairs(type(c.state.downloads)=='table' and c.state.downloads or {}) do
+-    if i>32 then break end
+-    if type(book)=='table' and type(book.id)=='string' and #book.id<=256 and NAMES.valid(book.file) then
+-      books[#books+1]={id=book.id,file=book.file,title=short_utf8(book.title,64),author=short_utf8(book.author,64)}
+-    end
+-  end
+-  c.state.downloads=books
+   if type(c.state.event_owner)~='string' or #c.state.event_owner~=32 then c.state.event_owner=event_id();c:save_state() end
++  if c.state.download_pages==nil and type(c.state.downloads)=='table' then
++    for _,book in ipairs(c.state.downloads) do
++      if type(book)=='table' then
++        book.title=short_utf8(book.title,64);book.author=short_utf8(book.author,64)
++      end
++    end
++  end
++  F.downloads=F.mount_downloads(c,NAMES.valid)
+   local stored={}
+   local ok,value=pcall(function()
+@@ -2158,5 +2169,19 @@
+   local next_file=math.tointeger(c.state.next_file or 1)
+   c.state.next_file=next_file and next_file>=1 and next_file<1000000000 and next_file or 1
+-  if NAMES.valid(c.state.pending) then local done=false;for _,b in ipairs(c.state.downloads) do if b.file==c.state.pending then done=true end end;if not done then download_file=c.state.pending;clear_partial() else c.state.pending=nil end else c.state.pending=nil end
++  if NAMES.valid(c.state.ybx_delete_pending) and F.downloads.ready() then
++    local file=c.state.ybx_delete_pending
++    local ok,size,err=pcall(function()return book_store:size(file)end)
++    if ok and type(size)=='number' then c.state.ybx_delete_pending=nil;c:save_state()
++    elseif ok and not size and (err=='not_found' or err==nil) and F.downloads.erase(file) then
++      if c.state.links then c.state.links[file]=nil end
++      if c.state.doc_hashes then c.state.doc_hashes[file]=nil end
++      c.state.ybx_delete_pending=nil;c:save_state()
++    end
++  end
++  if NAMES.valid(c.state.pending) and F.downloads.ready() then
++    local done=F.downloads.find('file',c.state.pending)
++    if done then c.state.pending=nil;c:save_state()
++    elseif F.downloads.ready() then download_file=c.state.pending;clear_partial() end
++  end
+   if reader_supported() then
+     if not c.state.reader_files then
+@@ -2249,5 +2274,6 @@
+     action(g,624,T('pair_new_code'),pair,'refresh');action(g,700,T('open_downloads'),downloads,'book',true)
+   elseif view=='catalog' or view=='downloads' then
+-    local local_view=view=='downloads';local list=local_view and (c.state.downloads or {}) or items
++    local local_view=view=='downloads';local list=items
++    local total=local_view and F.downloads.total() or #list
+     header_ui(g,ui.tab=='Search' and not local_view and T('nav_search') or 'YBX',nil,true,not local_view and ui.tab~='Search' and function() catalog(true) end or nil)
+     if ui.tab=='Search' and not local_view then
+@@ -2260,11 +2286,14 @@
+     else text(g,24,162,local_view and T('offline_sub') or T('search_results')) end
+     local start=local_view and ((ui.local_page-1)*3+1) or 1
+-    if #list==0 then empty(g,local_view and T('empty_offline') or ui.tab=='Search' and T('no_match') or T('no_books'),local_view and T('empty_offline_cta') or ui.tab=='Search' and T('no_match_body') or T('try_other'),'book') end
+-    for i=start,math.min(start+2,#list) do
+-      local item=list[i];book_row(g,210+(i-start)*150,item,function() selected=item;return_view=view;go('detail') end)
++    if local_view and not F.downloads.ready() then empty(g,T('err_full'),'','warning')
++    elseif total==0 then empty(g,local_view and T('empty_offline') or ui.tab=='Search' and T('no_match') or T('no_books'),local_view and T('empty_offline_cta') or ui.tab=='Search' and T('no_match_body') or T('try_other'),'book') end
++    for i=start,math.min(start+2,total) do
++      local item=local_view and F.downloads.get(i) or not local_view and list[i]
++      if not item then empty(g,T('err_full'),'','warning');break end
++      book_row(g,210+(i-start)*150,item,function() selected=item;return_view=view;go('detail') end)
+     end
+     local current=local_view and ui.local_page or page
+     pager(g,660,current,current>1 and function() if local_view then ui.local_page=ui.local_page-1;redraw() else page=page-1;catalog() end end or nil,
+-      (local_view and start+2<#list or not local_view and #items==3) and function() if local_view then ui.local_page=ui.local_page+1;redraw() else page=page+1;catalog() end end or nil)
++      (local_view and start+2<total or not local_view and #items==3) and function() if local_view then ui.local_page=ui.local_page+1;redraw() else page=page+1;catalog() end end or nil)
+     nav(g,local_view and 'Library' or ui.tab)
+   elseif view=='search' then
+--- a/ybx/manifest.json
++++ b/ybx/manifest.json
+@@ -2,5 +2,5 @@
+   "app_id": "ybx",
+   "display_name": "YBX",
+-  "version": "1.7.6",
++  "version": "1.7.7",
+   "author": "Community port",
+   "description": "YBX library client (experimental)",
+--- a/ybx/src/lockscreen.lua
++++ b/ybx/src/lockscreen.lua
+@@ -31,5 +31,5 @@
+   end
+   local started,handle=pcall(function()
+-    return ctx.net:request({url=host..'/api/v1/crosspoint/sleep-image?w=480&h=800&v=1.7.6',
++    return ctx.net:request({url=host..'/api/v1/crosspoint/sleep-image?w=480&h=800&v=1.7.7',
+       method='GET',headers={Authorization='Bearer '..token},timeout_ms=15000,
+       on_data=function(_,chunk)

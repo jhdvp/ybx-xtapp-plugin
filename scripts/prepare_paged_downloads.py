@@ -42,6 +42,9 @@ def prepare(out):
             manifest = json.loads((path.parent / "manifest.json").read_bytes())
             if (manifest["app_id"], manifest["api"], manifest["version"]) != ("ybx", api, "1.7.7"):
                 raise ValueError(f"unexpected {edition} candidate identity")
+        shutil.copyfile(PROFILE / "stock_queue.lua", staged / "ybx-studio/app/stock_queue.lua")
+        subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
+                        str(PROFILE / "stock.integration.patch")], cwd=staged, check=True)
         shutil.copytree(staged, out)
 
 

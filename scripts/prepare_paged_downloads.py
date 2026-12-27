@@ -31,7 +31,7 @@ def prepare(out):
                 dest = staged / edition / rel
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(data)
-        subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
+        subprocess.run(["git", "apply", "--no-index", "--unidiff-zero", "--whitespace=error",
                         str(PROFILE / "integration.patch")], cwd=staged, check=True)
         for edition, _, _, api in INPUTS:
             path = staged / edition / "index.lua"

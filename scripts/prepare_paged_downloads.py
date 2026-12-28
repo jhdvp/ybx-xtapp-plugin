@@ -47,6 +47,9 @@ def prepare(out):
                         str(PROFILE / "stock.integration.patch")], cwd=staged, check=True)
         subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
                         str(PROFILE / "catalog-health.integration.patch")], cwd=staged, check=True)
+        subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
+                        str(PROFILE / "source-status.patch")], cwd=staged, check=True)
+        shutil.copyfile(PROFILE / "catalog_status.lua", staged / "ybx-studio/app/catalog_status.lua")
         shutil.copytree(staged, out)
 
 

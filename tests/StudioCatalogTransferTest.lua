@@ -277,6 +277,56 @@ if catalogHealthCandidate then
   end
   local function body(h,data) return {status=200,ok=true,headers={},body=h.ctx.json:encode(data)} end
   local function reading(job) return job.opts.url:find('/catalog/all?kind=reading',1,true)~=nil end
+  check('auth failure stops idle retries and manual refresh clears status',function()
+    local h=fixture();h:tick()
+    h:reply({items={book},warnings={'litres'},warning_reasons={litres='reconnect'}})
+    assert(h:contains('Reconnect LitRes') and h:contains('A book'))
+    assert(not h.files['ybx-cache.json'])
+    h:tick(3000)
+    assert(not h.pending[1] or not reading(h.pending[1]))
+    if h.pending[1] then h:reply({items={book}}) end
+    h:tap(370,30);assert(reading(h.pending[1]));h:reply({items={book}})
+    assert(not h:contains('Reconnect') and h:contains('A book'))
+  end)
+  check('temporary failure retries and mixed status does not lose recovery',function()
+    local h=fixture();h:tick()
+    h:reply({items={book},warnings={'wb_books','litres'},warning_reasons={wb_books='timeout',litres='reconnect'}})
+    assert(h:contains('Reconnect LitRes +1'))
+    h:tick(3000);assert(reading(h.pending[1]))
+    h:reply({items={book},warnings={'wb_books'},warning_reasons={wb_books='timeout'}})
+    assert(h:contains('WB: Timed out'))
+    h:tick(1000);h:reply({items={book}});assert(not h:contains('Timed out'))
+  end)
+  check('direct sources render notices instead of downloadable books',function()
+    for _,case in ipairs{{60,'ybx-connect-books','yandex_books'},{145,'ybx-connect-wb','wb_books'},{211,'ybx-connect-litres','litres'}} do
+      local h=fixture();h:tick();h:reply({items={book}});h:tap(case[1],165)
+      assert(h.pending[1].opts.url:find('source_status=1',1,true))
+      h:reply({items={{id=case[2],title='Reauthorize',description='Open sources'}},
+        warnings={case[3]},warning_reasons={[case[3]]='reconnect'}})
+      assert(h:contains('Reauthorize') and h:contains('Open sources'))
+      h:tap(210,264);assert(not h:contains('Download'))
+    end
+  end)
+  check('manual transient error replaces auth card and rearms idle recovery',function()
+    for _,code in ipairs{502,503,504} do
+      local h=fixture();h:tick();h:reply({items={book}});h:tap(145,165)
+      h:reply({items={{id='ybx-connect-wb',title='Reauthorize'}},
+        warnings={'wb_books'},warning_reasons={wb_books='reconnect'}})
+      assert(h:contains('Reauthorize'))
+      h:tap(370,30);h:reply({},{status=code,ok=false})
+      h.env.on_input(h.ctx,{type='key',key='back',phase='up'});h:draw()
+      assert(not h:contains('Reauthorize'))
+      h:tick(3000)
+      assert(h.pending[1] and h.pending[1].opts.url:find('/wb/catalog?',1,true))
+      h:reply({items={book}});assert(h:contains('A book'))
+    end
+  end)
+  check('empty auth failure does not become an empty successful shelf',function()
+    local h=fixture();h:tick()
+    h:reply({items={},error='library_sources_unavailable',warnings={'litres'},warning_reasons={litres='reconnect'}},
+      {status=503,ok=false})
+    assert(h:contains('Reconnect LitRes'))
+  end)
   check('complete result behind unrelated modal',function()
     local h=fixture();cached(h,h.ctx.state.event_owner,book)
     h.env.on_leave();h.env.on_load(h.ctx);h:tick()

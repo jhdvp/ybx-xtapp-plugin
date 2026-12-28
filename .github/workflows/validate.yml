@@ -26,12 +26,24 @@ jobs:
           STAGE="$RUNNER_TEMP/ybx-paged"
           python3 scripts/prepare_paged_downloads.py "$STAGE"
           python3 scripts/build_ybx_stock_source.py "$RUNNER_TEMP/ybx-paged-stock" --source "$STAGE/ybx"
+          node tests/run-tests.js tests/PagedIndexIntegerWidthTest.lua profiles/paged-downloads/download_index.lua
           node tests/run-tests.js tests/PagedDownloadIndexTest.lua profiles/paged-downloads/download_index.lua
           node tests/run-tests.js tests/YbxAppTest.lua "$STAGE/ybx/index.lua"
           node tests/run-tests.js tests/YbxMonkeyTest.lua "$STAGE/ybx/index.lua"
           node tests/run-studio-tests.js --candidate "$STAGE/ybx-studio"
           node tests/run-paged-library-gui.js source 31
           node tests/run-paged-library-gui.js "$STAGE"
+      - name: Native Lua 5.4 32-bit numerical ABI (not Wasmoon)
+        run: |
+          LUA_DIR="$RUNNER_TEMP/ybx-lua32"
+          ARCHIVE="$RUNNER_TEMP/ybx-lua-5.4.8.tar.gz"
+          mkdir "$LUA_DIR"
+          curl --fail --location --proto '=https' --max-time 60 --silent --show-error https://www.lua.org/ftp/lua-5.4.8.tar.gz -o "$ARCHIVE"
+          echo "4f18ddae154e793e46eeab727c59ef1c0c0c2b744e7b94219710d76f530629ae  $ARCHIVE" | sha256sum -c -
+          tar -xf "$ARCHIVE" -C "$LUA_DIR" --strip-components=1
+          sed -i 's/^#define LUA_32BITS[[:space:]]*0/#define LUA_32BITS 1/' "$LUA_DIR/src/luaconf.h"
+          make -C "$LUA_DIR/src" -j2 generic
+          bash tests/run-paged-native-width-tests.sh "$LUA_DIR/src/lua" "$RUNNER_TEMP/ybx-paged" 4 4
 
 
   # Keep the original required check on every ref, including draft PRs.

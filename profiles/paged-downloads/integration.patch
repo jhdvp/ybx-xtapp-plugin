@@ -66,7 +66,7 @@
 +++ b/ybx-studio/index.lua
 @@ -93 +93 @@
 -local VERSION = '1.7.5'
-+local VERSION = '1.7.7'
++local VERSION = '1.7.8'
 @@ -375 +375 @@
 - err_full={'The download list is full (32 books). Remove a book first.','Список скачанных заполнен (32 книги). Сначала удалите книгу.','Жүктелгендер тізімі толы (32 кітап). Алдымен бір кітапты өшіріңіз.'},
 + err_full={'Cannot access the download index. Check SD storage and reopen YBX.','Не удалось открыть список загрузок. Проверьте SD-карту и заново откройте YBX.','Жүктеу тізімі қолжетімсіз. SD картасын тексеріп, YBX қолданбасын қайта ашыңыз.'},
@@ -284,12 +284,12 @@
 +++ b/ybx-studio/manifest.json
 @@ -9 +9 @@
 -  "version": "1.7.5",
-+  "version": "1.7.7",
++  "version": "1.7.8",
 --- a/ybx/index.lua
 +++ b/ybx/index.lua
 @@ -89 +89 @@
 -local VERSION = '1.7.6'
-+local VERSION = '1.7.7'
++local VERSION = '1.7.8'
 @@ -343 +343 @@
 - err_full={'The download list is full (32 books). Remove a book first.','Список скачанных заполнен (32 книги). Сначала удалите книгу.','Жүктелгендер тізімі толы (32 кітап). Алдымен бір кітапты өшіріңіз.'},
 + err_full={'Cannot access the download index. Check SD storage and reopen YBX.','Не удалось открыть список загрузок. Проверьте SD-карту и заново откройте YBX.','Жүктеу тізімі қолжетімсіз. SD картасын тексеріп, YBX қолданбасын қайта ашыңыз.'},
@@ -506,9 +506,9 @@
 +++ b/ybx/manifest.json
 @@ -4 +4 @@
 -  "version": "1.7.6",
-+  "version": "1.7.7",
++  "version": "1.7.8",
 --- a/ybx/src/lockscreen.lua
 +++ b/ybx/src/lockscreen.lua
 @@ -33 +33 @@
 -    return ctx.net:request({url=host..'/api/v1/crosspoint/sleep-image?w=480&h=800&v=1.7.6',
-+    return ctx.net:request({url=host..'/api/v1/crosspoint/sleep-image?w=480&h=800&v=1.7.7',
++    return ctx.net:request({url=host..'/api/v1/crosspoint/sleep-image?w=480&h=800&v=1.7.8',

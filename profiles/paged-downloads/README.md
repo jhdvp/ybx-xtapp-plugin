@@ -53,6 +53,26 @@ The old 32-report FIFO could evict its oldest **unacknowledged** position, and i
 
 The stock ledger supports at most 96 × 24 document slots and reserves two private filenames for each page. The stock ledger and the download index **share** the same device file/state quotas, so neither format maximum is a promise of capacity. The 16 KiB app-state and 512-file private-directory limits and free SD space can all lower real capacity. Hardware testing should measure reader responsiveness and capacity with both a large downloaded library and stock pending positions present.
 
+## Studio catalogue availability (source-only follow-on)
+
+The aggregate Reading/All list can legitimately report warnings or
+incomplete even when an individual source answers: the server fans out
+to all connected providers and cabinet/cloud uploads. Only a complete response
+to the exact account/page/query/sort clears its own warning. The health overlay
+does not persist partial rows or failure metadata; a previous complete snapshot
+is shown with the latest known partial status and is eligible for revalidation.
+At most two idle retries are scheduled per page until its own verified complete
+response; a new failure episode or account gets its own budget. A cooldown
+does not consume attempts, and the displayed incomplete page has priority.
+Late callbacks from a cancelled request or earlier account cannot replace it.
+A recovery updates the matching list without dismissing unrelated errors or
+closing a book detail screen. Legacy and the persisted paged/position formats
+are unchanged.
+
+This is source-only work for a future, distinctly versioned test export.
+Previously exported 1.7.8 binaries and their receipts remain unchanged; do not
+export or publish modified source as the same 1.7.8 artifact.
+
 ## Promotion is separate
 
 Host tests are not physical SD durability tests. Before any stable release, officially export each exact staged source for its existing app identity, verify the binary identity, hashes, icons, source/resource readback and app-specific release gates. On a real supported test device, upgrade in place with a 32-book library, check the 33rd book, restart, open/sync the first and last, delete/redownload, simulate an interrupted write and verify recovery. Also measure load/render/save time on a slow SD and a larger library. No provider writes, OTA promotion or device install are part of the source PR. Global Store is a separate identity/profile; publishing this sideload source there is not authorized by this change.

@@ -61,6 +61,9 @@ to all connected providers and cabinet/cloud uploads. Only a complete response
 to the exact account/page/query/sort clears its own warning. The health overlay
 does not persist partial rows or failure metadata; a previous complete snapshot
 is shown with the latest known partial status and is eligible for revalidation.
+At most two idle retries are scheduled per page until its own verified complete
+response; a new failure episode or account gets its own budget. A cooldown
+does not consume attempts, and the displayed incomplete page has priority.
 Late callbacks from a cancelled request or earlier account cannot replace it.
 A recovery updates the matching list without dismissing unrelated errors or
 closing a book detail screen. Legacy and the persisted paged/position formats

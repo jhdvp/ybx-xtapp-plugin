@@ -1,12 +1,13 @@
 --- a/ybx-studio/index.lua
 +++ b/ybx-studio/index.lua
-@@ -1119,12 +1119,14 @@
+@@ -1119,12 +1119,15 @@
  -- to prefetch the next pages. Only a cache miss shows the blocking loader.
  local CACHE_FILE='ybx-cache.json'
  F.CACHE_SCHEMA=2 -- Earlier pages may have been persisted despite source warnings.
 -local cache={pages={},order={}}
 +local cache={pages={},order={},partial={}}
  local fresh={}          -- keys refreshed during this session
++local prefetch_tries={} -- attempts since the last complete page or account boundary
  local bg={id=0}         -- the single background request
  local function quiet_cancel()
 -  if bg.handle then pcall(function() bg.handle:cancel() end) end
@@ -17,12 +18,12 @@
  end
  local function clean_items(raw)
    if type(raw)~='table' then return nil end
-@@ -1154,11 +1156,11 @@
+@@ -1154,11 +1157,11 @@
    end)
  end
  local function cache_clear()
 -  cache={pages={},order={}};fresh={};quiet_cancel();ui.book_details=nil
-+  cache={pages={},order={},partial={}};fresh={};quiet_cancel();ui.book_details=nil
++  cache={pages={},order={},partial={}};fresh={};prefetch_tries={};quiet_cancel();ui.book_details=nil
    pcall(function() c.storage:write(CACHE_FILE,'') end)
  end
  local function cache_load()
@@ -31,13 +32,13 @@
    local ok,value=pcall(function()
      local raw=c.storage:read(CACHE_FILE)
      return type(raw)=='string' and #raw>2 and #raw<=65536 and c.json:decode(raw) or nil
-@@ -1174,8 +1176,14 @@
+@@ -1174,8 +1177,14 @@
  end
  local function cache_put(key,list)
    if not cache.pages[key] then cache.order[#cache.order+1]=key end
 -  cache.pages[key]=list;fresh[key]=true
 -  while #cache.order>10 do cache.pages[table.remove(cache.order,1)]=nil end
-+  cache.pages[key]=list;fresh[key]=true;cache.partial[key]=nil
++  cache.pages[key]=list;fresh[key]=true;cache.partial[key]=nil;prefetch_tries[key]=nil
 +  if ui.library_cache and ui.library_cache.key==key then
 +    ui.library_cache.items=list;ui.library_cache.partial=nil
 +  end
@@ -48,7 +49,7 @@
    cache_save()
  end
  -- A pending disconnect is a local barrier, not proof that the server revoked access.
-@@ -1306,12 +1314,18 @@
+@@ -1306,12 +1315,19 @@
  local function quiet(path,done)
    if busy or bg.handle or token=='' or now()<retry_at then return false end
    bg.id=bg.id+1;local gen=bg.id;local finished=false
@@ -62,13 +63,14 @@
    local ok,handle=pcall(function()
      local url=api_host()..API_PATH..path
      return c.net:request({url=url,method='GET',headers={Authorization='Bearer '..token},timeout_ms=20000},function(_,resp)
++      if finished then return end -- one terminal result per background request
        finished=true
 -      if gen~=bg.id then return end
 +      if not current() then return end
        bg.handle=nil;bg.started=nil
        if type(resp)~='table' then return end
        local status=tonumber(resp.status) or 0
-@@ -1322,7 +1336,7 @@
+@@ -1322,7 +1338,7 @@
      end)
    end)
    if not ok or not handle then return false end
@@ -77,7 +79,7 @@
    return true
  end
  local function failure(resp,status)
-@@ -1662,12 +1676,30 @@
+@@ -1662,12 +1678,30 @@
  function F.litres_notice(item)
    return item and (item.id=='ybx-litres-inactive' or item.id=='ybx-connect-litres')
  end
@@ -112,7 +114,7 @@
  end
  -- Refresh one shelf page in the background; redraw only if it changed and is
  -- still the page on screen.
-@@ -1678,13 +1710,14 @@
+@@ -1678,13 +1712,14 @@
      if not list then return end
      if F.catalog_incomplete(data) then
        -- Keep the last complete page; an unavailable source cannot replace it.
@@ -130,7 +132,7 @@
    end)
  end
  catalog=function(force)
-@@ -1697,17 +1730,20 @@
+@@ -1697,17 +1732,20 @@
    local key=query=='' and shelf~='litres_sub' and page_key(shelf,page) or nil
    local cached=key and cache.pages[key]
    if cached and force~=true then
@@ -153,7 +155,7 @@
      show_page(list,incomplete)
    end)
  end
-@@ -2451,7 +2487,11 @@
+@@ -2451,7 +2489,11 @@
    if cache and cache.shelf=='litres_sub' then
      shelf=cache.shelf;page=cache.page;go('catalog');catalog(true);return
    end
@@ -166,7 +168,34 @@
  end
  function F.open_receipt()
    F.drop_receipt()
-@@ -3109,9 +3149,9 @@
+@@ -2985,15 +3027,22 @@
+ -- after 3 s without input, so it never competes with what the reader is doing.
+ -- Everything the main tabs need is refreshed once per session; the next page of
+ -- the shelf on screen is fetched ahead.
+-local prefetch_tries={}
+ local PREFETCH_VIEWS={reading_list=true,catalog=true,downloads=true,activity=true,search=true,settings=true,awards=true,calendar=true}
+ local function prefetch()
+   if busy or bg.handle or token=='' or download_file or pairing or not PREFETCH_VIEWS[view] then return end
+-  if now()-(ui.last_input or 0)<3000 then return end
+-  local jobs={}
++  -- A server cooldown did not attempt a request; don't burn retry budgets.
++  if now()<retry_at or now()-(ui.last_input or 0)<3000 then return end
++  local jobs,scheduled={},{}
+   local function page_job(sh,pg)
+     local key=page_key(sh,pg)
+-    if not fresh[key] then jobs[#jobs+1]={key,function() return revalidate_page(sh,pg) end} end
++    if not fresh[key] and not scheduled[key] then
++      scheduled[key]=true
++      jobs[#jobs+1]={key,function() return revalidate_page(sh,pg) end}
++    end
++  end
++  -- The displayed incomplete page takes priority, including later pages.
++  if view=='catalog' and query=='' and shelf~='litres_sub' and ui.catalog_partial and ui.loaded==F.catalog_id() then
++    page_job(shelf,page)
+   end
+   page_job('reading',1);page_job('all',1)
+   if view=='catalog' and query=='' and shelf~='litres_sub' and #items==3 then page_job(shelf,page+1) end
+@@ -3109,9 +3158,9 @@
    view=token=='' and 'welcome' or 'catalog';ui.focus=false;ui.loaded=false;ui.auto_library=token~='';ui.library_cache=nil;ui.catalog_partial=nil;items={};ui.data={};ui.credentials=nil
    -- A new reader goes straight to pairing. A signed-out reader with books keeps an offline route.
    ui.auto_pair=token=='' and F.downloads.ready() and F.downloads.total()==0

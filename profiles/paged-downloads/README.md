@@ -1,4 +1,4 @@
-# Downloaded library: source candidate 1.7.8 (NOT a release)
+# Downloaded library: source candidate 1.7.9 (NOT a release)
 
 Prepare the two sideload sources without network access, signing, or touching a reader:
 
@@ -11,13 +11,20 @@ Prepare the two sideload sources without network access, signing, or touching a 
 
 Like the existing Global Store profile, preparation checks every input against its release receipt before applying the integration patch. Both real entrypoints include exactly the same storage implementation. The generated inputs keep sideload identity `ybx`, Legacy API 2.18 and Studio API 2.26. The updater, 32 MiB EPUB limit, public server/position format and firmware are not changed.
 
-Candidate **1.7.8** replaces the private 1.7.7 sideload test: the on-device
+Candidate **1.7.8** replaced the private 1.7.7 sideload test: the on-device
 Studio error at index.lua:655 was reproduced with native Lua 5.4 configured
 for signed 32-bit integers. The decimal FNV-1a offset became a float, so the
 first XOR failed. The same unsigned bit pattern expressed as a hex integer
 works on both widths. The 41-byte directory, checksum, filter and page bodies
 remain byte-compatible with 1.7.7 on 64-bit Lua. Stable files and receipts are
-untouched; this is a new candidate, not an overwritten 1.7.7 package.
+untouched; 1.7.8 was a new candidate, not an overwritten 1.7.7 package.
+
+Candidate **1.7.9** consists of the reviewed catalogue availability changes
+plus this version increment. It fixes stale warnings, bounded retry recovery
+and old/later callback ordering in Studio; truthful warnings for a partial
+server response remain. Legacy changes only its candidate version. No existing
+private artifact or stable release is overwritten, and the same persisted
+download and position formats are retained.
 
 Actual entrypoint GUI gate, four combinations (Legacy/Studio × stock/CrossPoint):
 
@@ -69,7 +76,7 @@ A recovery updates the matching list without dismissing unrelated errors or
 closing a book detail screen. Legacy and the persisted paged/position formats
 are unchanged.
 
-This is source-only work for a future, distinctly versioned test export.
+The follow-on is now distinctly versioned as source-only candidate 1.7.9.
 Previously exported 1.7.8 binaries and their receipts remain unchanged; do not
 export or publish modified source as the same 1.7.8 artifact.
 

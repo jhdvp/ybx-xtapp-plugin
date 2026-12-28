@@ -40,7 +40,7 @@ def prepare(out):
                 raise ValueError(f"missing unique index anchor in {edition}")
             path.write_bytes(src.replace(MARKER, (PROFILE / "download_index.lua").read_bytes()))
             manifest = json.loads((path.parent / "manifest.json").read_bytes())
-            if (manifest["app_id"], manifest["api"], manifest["version"]) != ("ybx", api, "1.7.8"):
+            if (manifest["app_id"], manifest["api"], manifest["version"]) != ("ybx", api, "1.7.9"):
                 raise ValueError(f"unexpected {edition} candidate identity")
         shutil.copyfile(PROFILE / "stock_queue.lua", staged / "ybx-studio/app/stock_queue.lua")
         subprocess.run(["git", "apply", "--no-index", "--whitespace=error",

@@ -370,7 +370,8 @@ on_load(ctx);on_tick();answer(200,items())
 click('WB');assert(pending.opts.url:find('/wb/catalog?stock=1&page=1',1,true),'WB button opens the WB catalog');answer(200,items())
 click('LitRes');assert(pending.opts.url:find('/litres/catalog?stock=1&page=1',1,true));answer(200,items())
 click('Yandex');assert(pending.opts.url:find('/catalog?shelf=all&page=1',1,true))
-if pending.opts.url:find('source_status=1',1,true) then
+if pending.opts.url:find('v=1.7.10',1,true) then
+  assert(pending.opts.url:find('source_status=1',1,true),'Legacy must request source status')
   local partial=items()
   partial.warnings={'yandex_books'}
   partial.warning_reasons={yandex_books='reconnect'}

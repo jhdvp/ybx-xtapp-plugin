@@ -50,6 +50,13 @@ def prepare(out):
         subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
                         str(PROFILE / "source-status.patch")], cwd=staged, check=True)
         shutil.copyfile(PROFILE / "catalog_status.lua", staged / "ybx-studio/app/catalog_status.lua")
+        subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
+                        str(PROFILE / "legacy-status.patch")], cwd=staged, check=True)
+        legacy = staged / "ybx/index.lua"
+        marker = b"-- INLINE CATALOG STATUS"
+        if legacy.read_bytes().count(marker) != 1:
+            raise ValueError("expected one Legacy catalog module anchor")
+        legacy.write_bytes(legacy.read_bytes().replace(marker, (PROFILE / "catalog_status.lua").read_bytes()))
         shutil.copytree(staged, out)
 
 

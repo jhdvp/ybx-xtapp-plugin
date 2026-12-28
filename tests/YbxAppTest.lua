@@ -369,7 +369,14 @@ ctx.state.lang='en';ctx.state.token='cp_store';files['ybx-cache.json']=nil;pendi
 on_load(ctx);on_tick();answer(200,items())
 click('WB');assert(pending.opts.url:find('/wb/catalog?stock=1&page=1',1,true),'WB button opens the WB catalog');answer(200,items())
 click('LitRes');assert(pending.opts.url:find('/litres/catalog?stock=1&page=1',1,true));answer(200,items())
-click('Yandex');assert(pending.opts.url:find('/catalog?shelf=all&page=1',1,true));answer(200,items())
+click('Yandex');assert(pending.opts.url:find('/catalog?shelf=all&page=1',1,true))
+if pending.opts.url:find('source_status=1',1,true) then
+  local partial=items()
+  partial.warnings={'yandex_books'}
+  partial.warning_reasons={yandex_books='reconnect'}
+  answer(200,partial)
+  assert(contains('Reconnect Yandex') and contains('Book two'),'expired session retains visible books')
+else answer(200,items()) end
 click('Yandex');assert(not pending or pending.opts.url:find('kind=all',1,true),'tapping the active store returns to All books')
 if pending then answer(200,items()) end
 click('WB');assert(not pending and contains('Book two'),'a store visited this session opens from cache')

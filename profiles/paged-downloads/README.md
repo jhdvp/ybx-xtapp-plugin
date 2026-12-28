@@ -1,7 +1,6 @@
-# Downloaded library — Studio 1.7.10 candidate and Legacy 1.7.9
+# Downloaded library — Studio and Legacy 1.7.10
 
-Studio uses the existing paged 1.7.9 source as its base. The final patch only
-changes Studio. The existing Legacy 1.7.9 source and API remain unchanged.
+Both editions build on the paged 1.7.9 source. Legacy embeds the shared status module for API 2.18.
 
 The combined library preserves the warnings array. For each affected source,
 the server may additionally supply a code in `warning_reasons`. Individual

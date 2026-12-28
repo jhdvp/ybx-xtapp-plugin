@@ -1,4 +1,4 @@
-# Downloaded library: source candidate 1.7.7 (NOT a release)
+# Downloaded library: source candidate 1.7.8 (NOT a release)
 
 Prepare the two sideload sources without network access, signing, or touching a reader:
 
@@ -11,9 +11,33 @@ Prepare the two sideload sources without network access, signing, or touching a 
 
 Like the existing Global Store profile, preparation checks every input against its release receipt before applying the integration patch. Both real entrypoints include exactly the same storage implementation. The generated inputs keep sideload identity `ybx`, Legacy API 2.18 and Studio API 2.26. The updater, 32 MiB EPUB limit, public server/position format and firmware are not changed.
 
+Candidate **1.7.8** replaces the private 1.7.7 sideload test: the on-device
+Studio error at index.lua:655 was reproduced with native Lua 5.4 configured
+for signed 32-bit integers. The decimal FNV-1a offset became a float, so the
+first XOR failed. The same unsigned bit pattern expressed as a hex integer
+works on both widths. The 41-byte directory, checksum, filter and page bodies
+remain byte-compatible with 1.7.7 on 64-bit Lua. Stable files and receipts are
+untouched; this is a new candidate, not an overwritten 1.7.7 package.
+
 Actual entrypoint GUI gate, four combinations (Legacy/Studio × stock/CrossPoint):
 
     node tests/run-paged-library-gui.js /tmp/ybx-paged
+
+The numerical-ABI gate is separate: the CI job builds the official
+Lua 5.4.8 source after checking its published SHA-256, with `LUA_32BITS=1`.
+Invoke the same test runner with any already built interpreter and its
+**expected** integer/float byte widths; it checks the actual configuration
+before testing the frozen 1.7.7 page bytes, storage recovery, all four GUI
+paths and the Studio position ledger:
+
+    bash tests/run-paged-native-width-tests.sh /path/to/lua32 /tmp/ybx-paged 4 4
+    bash tests/run-paged-native-width-tests.sh /path/to/lua32double /tmp/ybx-paged 4 8
+    bash tests/run-paged-native-width-tests.sh /path/to/lua64 /tmp/ybx-paged 8 8
+
+This verifies the numerical failure and compatible format in a real Lua VM,
+not the reader's exact Lua build or physical SD behavior. Do not reset user
+data or downgrade a 1.7.7 paged installation in place. Use recoverable test SD
+snapshots, a separately exported and verified candidate, and the hardware gate.
 
 ## Data and failure contract
 

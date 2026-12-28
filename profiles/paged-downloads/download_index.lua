@@ -24,7 +24,9 @@ function F.mount_downloads(ctx, valid_file)
   -- Detect valid-looking stale/wrong payloads as well as truncation. This is a
   -- small corruption checksum, not a signature or an authorization credential.
   local function fingerprint(raw)
-    local h=2166136261
+    -- Hex bit pattern stays an integer on both 32- and 64-bit Lua.
+    -- Decimal 2166136261 becomes a float on signed 32-bit builds.
+    local h=0x811c9dc5
     for i=1,#raw do h=((h~raw:byte(i))*16777619)&0xffffffff end
     return h
   end

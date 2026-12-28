@@ -1,0 +1,206 @@
+--- a/ybx-studio/index.lua
++++ b/ybx-studio/index.lua
+@@ -90,7 +90,7 @@
+ -- each use exactly one host.
+ local HOSTS={main='https://my.ybx.app',eu='https://emy.ybx.app',pt='https://pmy.ybx.app'}
+ local API_PATH='/api/v1/crosspoint'
+-local VERSION = '1.7.9'
++local VERSION = '1.7.10'
+ local APP_VERSION = VERSION -- the app follows the CrossPoint plugin version
+ local c, message, buttons, busy = nil, '', {}, false
+
+@@ -1169,7 +1169,7 @@
+   if not ok or type(value)~='table' or value.owner~=c.state.event_owner or value.schema~=F.CACHE_SCHEMA then return end
+   for _,key in ipairs(type(value.order)=='table' and value.order or {}) do
+     local list=type(key)=='string' and #key<=48 and type(value.pages)=='table' and clean_items(value.pages[key])
+-    if list and not cache.pages[key] and #cache.order<10 then cache.pages[key]=list;cache.order[#cache.order+1]=key end
++    if list and not F.source_status.card(list[1]) and not cache.pages[key] and #cache.order<10 then cache.pages[key]=list;cache.order[#cache.order+1]=key end
+   end
+   if type(value.profile)=='table' then cache.profile=value.profile end
+   if type(value.awards)=='table' then cache.awards=value.awards end
+@@ -1311,7 +1311,7 @@
+   return ok and type(value)=='table' and value or {}
+ end
+ -- A background GET: no loader, no busy flag, dropped as soon as a foreground
+--- request starts. done() receives the decoded body of a 200 response.
++-- request starts. Catalog health can also arrive with a structured 503.
+ local function quiet(path,done)
+   if busy or bg.handle or token=='' or now()<retry_at then return false end
+   bg.id=bg.id+1;local gen=bg.id;local finished=false
+@@ -1334,7 +1334,12 @@
+       if status>0 then note_host(host_of(url)) end
+       if status==401 or status==403 then if save_token('') then view='expired';redraw('') end;return end
+       if status==429 then retry_at=now()+math.max(1,math.min(tonumber(header(resp,'retry-after')) or 60,3600))*1000;return end
+-      if status==200 then done(decode(resp)) end
++      if status==200 then done(decode(resp))
++      elseif status==503 and path:find('/catalog/all?',1,true)==1 then
++        local data=decode(resp)
++        if data.error=='library_sources_unavailable' and type(data.warning_reasons)=='table'
++          and type(data.warnings)=='table' and next(data.warnings) then done(data) end
++      end
+     end)
+   end)
+   if not ok or not handle then return false end
+@@ -1660,6 +1665,7 @@
+   -- page_size makes the stride explicit; limit stays the item count. Callers
+   -- that omit the marker keep the server's legacy lookahead behaviour.
+   local path=(paths[sh] or '/catalog/all?kind='..sh)..'&page='..pg..'&page_size=3&limit=3&v='..VERSION
++  if paths[sh] then path=path..'&source_status=1' end
+   local s=so or sort
+   if q~='' then
+     path=path..'&q='..encode(q)
+@@ -1672,28 +1678,33 @@
+ -- ui.loaded holds the displayed page identity or false. The last cacheable
+ -- shelf can be different (partial pages, search); never infer identity from it.
+ function F.catalog_id() return page_key(shelf,page)..'|'..query end
++F.source_status=require('app.catalog_status')
+ function F.catalog_incomplete(data)
+-  return data.incomplete==true or (type(data.warnings)=='table' and next(data.warnings)~=nil)
++  return F.source_status.read(data)
+ end
+-function F.litres_notice(item)
+-  return item and (item.id=='ybx-litres-inactive' or item.id=='ybx-connect-litres')
++function F.source_notice(item)
++  return F.source_status.card(item)
+ end
+ -- Only a complete response is persistable. The last observed failure for
+ -- a cached page is session-only and limited to the ten cached keys; a
+ -- previous complete snapshot must not imply the latest response succeeded.
+-local function note_partial(key)
++local function note_partial(key,status)
+   if not key then return end
+   fresh[key]=nil
+-  if cache.pages[key] then cache.partial[key]=true end
+-  if ui.library_cache and ui.library_cache.key==key then ui.library_cache.partial=true end
++  -- Suppress idle retries for explicit auth failures only. A manual refresh
++  -- can always recover, including a new transient error after reconnection.
++  if type(status)=='table' and status.blocked then prefetch_tries[key]='auth'
++  elseif prefetch_tries[key]=='auth' then prefetch_tries[key]=nil end
++  if cache.pages[key] then cache.partial[key]=status end
++  if ui.library_cache and ui.library_cache.key==key then ui.library_cache.partial=status end
+ end
+ local function show_page(list,incomplete,background,from_cache)
+   items=list;ui.loaded=F.catalog_id()
+   if query=='' then
+     ui.library_cache=(not incomplete or from_cache) and {items=items,page=page,shelf=shelf,sort=sort,
+-      key=page_key(shelf,page),partial=incomplete and true or nil} or nil
++      key=page_key(shelf,page),partial=incomplete or nil} or nil
+   end
+-  ui.catalog_partial=incomplete and true or nil
++  ui.catalog_partial=incomplete or nil
+   if background then
+     -- Apply verified recovery behind an unrelated modal, not by dismissing
+     -- it or marking a different page fresh. Keep focus and modal metadata.
+@@ -1710,10 +1721,11 @@
+   return quiet(catalog_path(sh,pg,''),function(data)
+     local list=clean_items(data.items)
+     if not list then return end
+-    if F.catalog_incomplete(data) then
++    local status=F.catalog_incomplete(data)
++    if status then
+       -- Keep the last complete page; an unavailable source cannot replace it.
+-      note_partial(key)
+-      if (view=='catalog' or ui.loaded==F.catalog_id()) and query=='' and shelf==sh and page==pg and page_key(sh,pg)==key then ui.catalog_partial=true;redraw() end
++      note_partial(key,status)
++      if (view=='catalog' or ui.loaded==F.catalog_id()) and query=='' and shelf==sh and page==pg and page_key(sh,pg)==key then ui.catalog_partial=status;redraw() end
+       return
+     end
+     local changed=not same_items(cache.pages[key],list)
+@@ -1733,18 +1745,36 @@
+   local cached=key and cache.pages[key]
+   if cached and force~=true then
+     show_page(cached,cache.partial[key],false,true)
+-    if not fresh[key] then revalidate_page(shelf,page) end
++    if not fresh[key] and prefetch_tries[key]~='auth' then revalidate_page(shelf,page) end
+     return
+   end
+   local identity,owner,access=F.catalog_id(),c.state.event_owner,token
+   request(catalog_path(shelf,page,query),nil,true,function(resp,status)
+     if identity~=F.catalog_id() or owner~=c.state.event_owner or access~=token then return end
++    if status==502 or status==503 or status==504 then
++      local provider=({yandex='yandex_books',litres='litres',litres_sub='litres',wb='wb_books'})[shelf]
++      if provider then
++        local issue={source=provider,code=status==504 and 3 or 4,extra=0}
++        redraw(F.source_status.text(issue,lang,T('catalog_partial')))
++        return
++      end
++      local data=decode(resp)
++      if data.error=='library_sources_unavailable' then
++        local issue=F.catalog_incomplete(data)
++        if type(issue)=='table' then
++          note_partial(key,issue)
++          if ui.loaded==F.catalog_id() then ui.catalog_partial=issue end
++          redraw(F.source_status.text(issue,lang,T('catalog_partial')))
++          return
++        end
++      end
++    end
+     if status~=200 then failure(resp,status); return end
+     local data=decode(resp)
+     local list=clean_items(data.items)
+     if not list then say('err_catalog'); return end
+     local incomplete=F.catalog_incomplete(data)
+-    if incomplete then note_partial(key)
++    if incomplete then note_partial(key,incomplete)
+     elseif key then cache_put(key,list) end
+     show_page(list,incomplete)
+   end)
+@@ -2492,7 +2522,7 @@
+   if cache then
+     ui.catalog_partial=cache.partial;items=cache.items;page=cache.page;shelf=cache.shelf;sort=cache.sort or sort or 'opds'
+     ui.loaded=F.catalog_id();go('catalog')
+-    if ui.catalog_partial then revalidate_page(shelf,page) end
++    if ui.catalog_partial and prefetch_tries[cache.key]~='auth' then revalidate_page(shelf,page) end
+   else shelf='reading';page=1;catalog() end
+ end
+ function F.open_receipt()
+@@ -3035,7 +3065,7 @@
+   local jobs,scheduled={},{}
+   local function page_job(sh,pg)
+     local key=page_key(sh,pg)
+-    if not fresh[key] and not scheduled[key] then
++    if not fresh[key] and not scheduled[key] and prefetch_tries[key]~='auth' then
+       scheduled[key]=true
+       jobs[#jobs+1]={key,function() return revalidate_page(sh,pg) end}
+     end
+@@ -3281,19 +3311,25 @@
+       hit(g,344,146,112,44,function() local store=(lit or PROVIDERS[shelf]) and shelf;ui.filter_shelf=store and 'all' or shelf;ui.provider=store or '';ui.filter_sort=sort or 'opds';go('filters') end,label)
+       rounded(g,344,146,112,44,8);text(g,344+(112-width(shown,'compact'))/2,158,shown,'compact')
+     else text(g,24,162,local_view and T('offline_sub') or T('search_results')) end
+-    if view=='catalog' and ui.catalog_partial then icon(g,'warning',24,190,20);text(g,56,190,fit(T('catalog_partial'),400)) end
++    local notice=view=='catalog' and not local_view and not F.source_notice(list[1]) and ui.catalog_partial
++    if notice and not (total==0 and type(notice)=='table' and notice.blocked) then
++      icon(g,'warning',24,196,20)
++      text(g,56,196,fit(F.source_status.text(notice,lang,T('catalog_partial')),400,'compact'),'compact')
++    end
+     local start=local_view and ((ui.local_page-1)*3+1) or 1
+-    if not local_view and F.litres_notice(list[1]) then
++    if not local_view and total==0 and type(notice)=='table' and notice.blocked then
++      empty(g,F.source_status.text(notice,lang,T('catalog_partial')),notice.code==6 and '' or T('err_source'),'info')
++    elseif not local_view and F.source_notice(list[1]) then
+       empty(g,list[1].title,list[1].description,'info')
+     elseif not local_view and not ui.loaded and not ui.auto_library then
+       action(g,420,T('try_again'),function() catalog(true) end,'refresh')
+     elseif local_view and not F.downloads.ready() then empty(g,T('err_full'),'','warning')
+     elseif total==0 then empty(g,local_view and T('empty_offline') or ui.tab=='Search' and T('no_match') or T('no_books'),local_view and T('empty_offline_cta') or ui.tab=='Search' and T('no_match_body') or T('try_other'),'book') end
+     for i=start,math.min(start+2,total) do
+-      if not local_view and F.litres_notice(list[i]) then break end
++      if not local_view and F.source_notice(list[i]) then break end
+       local item=local_view and F.downloads.get(i) or not local_view and list[i]
+       if not item then empty(g,T('err_full'),'','warning');break end
+-      book_row(g,210+(i-start)*150,item,function() selected=item;return_view=view;go('detail') end)
++      book_row(g,notice and 232+(i-start)*144 or 210+(i-start)*150,item,function() selected=item;return_view=view;go('detail') end)
+     end
+     local current=local_view and ui.local_page or page
+     pager(g,660,current,current>1 and function() if local_view then ui.local_page=ui.local_page-1;redraw() else page=page-1;catalog() end end or nil,
+--- a/ybx-studio/manifest.json
++++ b/ybx-studio/manifest.json
+@@ -6,7 +6,7 @@
+     "ru": "YBX",
+     "zh": "YBX 书库"
+   },
+-  "version": "1.7.9",
++  "version": "1.7.10",
+   "author": "Community port",
+   "description": "Browse your YBX library, download EPUB books and view cloud reading statistics.",
+   "entry": "index.lua",

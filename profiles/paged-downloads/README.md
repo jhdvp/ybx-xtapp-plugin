@@ -1,4 +1,15 @@
-# Downloaded library: source candidate 1.7.9 (NOT a release)
+# Downloaded library — Studio 1.7.10 candidate and Legacy 1.7.9
+
+Studio uses the existing paged 1.7.9 source as its base. The final patch only
+changes Studio. The existing Legacy 1.7.9 source and API remain unchanged.
+
+The combined library preserves the warnings array. For each affected source,
+the server may additionally supply a code in `warning_reasons`. Individual
+shelves request `source_status=1` to include this information on later pages.
+Connect, reconnect and inactive subscription notices pause background attempts
+for that page. Manual refresh remains available. Timeout, failed and incomplete
+responses keep the bounded retry policy. Older servers still show their
+non-downloadable notices or the generic partial-library message.
 
 Prepare the two sideload sources without network access, signing, or touching a reader:
 
@@ -76,7 +87,7 @@ A recovery updates the matching list without dismissing unrelated errors or
 closing a book detail screen. Legacy and the persisted paged/position formats
 are unchanged.
 
-The follow-on is now distinctly versioned as source-only candidate 1.7.9.
+The original catalogue recovery changes shipped in 1.7.9.
 Previously exported 1.7.8 binaries and their receipts remain unchanged; do not
 export or publish modified source as the same 1.7.8 artifact.
 

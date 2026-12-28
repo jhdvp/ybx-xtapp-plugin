@@ -106,7 +106,7 @@
        return
      end
      local changed=not same_items(cache.pages[key],list)
-@@ -1733,18 +1745,36 @@
+@@ -1733,18 +1745,41 @@
    local cached=key and cache.pages[key]
    if cached and force~=true then
      show_page(cached,cache.partial[key],false,true)
@@ -121,6 +121,11 @@
 +      local provider=({yandex='yandex_books',litres='litres',litres_sub='litres',wb='wb_books'})[shelf]
 +      if provider then
 +        local issue={source=provider,code=status==504 and 3 or 4,extra=0}
++        note_partial(key,issue)
++        if ui.loaded==F.catalog_id() then
++          ui.catalog_partial=issue
++          if F.source_notice(items[1]) then items={} end
++        end
 +        redraw(F.source_status.text(issue,lang,T('catalog_partial')))
 +        return
 +      end
@@ -145,7 +150,7 @@
      elseif key then cache_put(key,list) end
      show_page(list,incomplete)
    end)
-@@ -2492,7 +2522,7 @@
+@@ -2492,7 +2527,7 @@
    if cache then
      ui.catalog_partial=cache.partial;items=cache.items;page=cache.page;shelf=cache.shelf;sort=cache.sort or sort or 'opds'
      ui.loaded=F.catalog_id();go('catalog')
@@ -154,7 +159,7 @@
    else shelf='reading';page=1;catalog() end
  end
  function F.open_receipt()
-@@ -3035,7 +3065,7 @@
+@@ -3035,7 +3070,7 @@
    local jobs,scheduled={},{}
    local function page_job(sh,pg)
      local key=page_key(sh,pg)
@@ -163,7 +168,7 @@
        scheduled[key]=true
        jobs[#jobs+1]={key,function() return revalidate_page(sh,pg) end}
      end
-@@ -3281,19 +3311,25 @@
+@@ -3281,19 +3316,25 @@
        hit(g,344,146,112,44,function() local store=(lit or PROVIDERS[shelf]) and shelf;ui.filter_shelf=store and 'all' or shelf;ui.provider=store or '';ui.filter_sort=sort or 'opds';go('filters') end,label)
        rounded(g,344,146,112,44,8);text(g,344+(112-width(shown,'compact'))/2,158,shown,'compact')
      else text(g,24,162,local_view and T('offline_sub') or T('search_results')) end

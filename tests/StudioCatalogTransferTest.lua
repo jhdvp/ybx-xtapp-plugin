@@ -307,6 +307,20 @@ if catalogHealthCandidate then
       h:tap(210,264);assert(not h:contains('Download'))
     end
   end)
+  check('manual transient error replaces auth card and rearms idle recovery',function()
+    for _,code in ipairs{502,503,504} do
+      local h=fixture();h:tick();h:reply({items={book}});h:tap(145,165)
+      h:reply({items={{id='ybx-connect-wb',title='Reauthorize'}},
+        warnings={'wb_books'},warning_reasons={wb_books='reconnect'}})
+      assert(h:contains('Reauthorize'))
+      h:tap(370,30);h:reply({},{status=code,ok=false})
+      h.env.on_input(h.ctx,{type='key',key='back',phase='up'});h:draw()
+      assert(not h:contains('Reauthorize'))
+      h:tick(3000)
+      assert(h.pending[1] and h.pending[1].opts.url:find('/wb/catalog?',1,true))
+      h:reply({items={book}});assert(h:contains('A book'))
+    end
+  end)
   check('empty auth failure does not become an empty successful shelf',function()
     local h=fixture();h:tick()
     h:reply({items={},error='library_sources_unavailable',warnings={'litres'},warning_reasons={litres='reconnect'}},

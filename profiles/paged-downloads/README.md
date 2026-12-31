@@ -138,12 +138,38 @@ unchanged. An unverified later retry must not be presented as safe provider
 delivery.
 
 This patch follows the exact Stock identity recheck source stack. The
-independent native event-tail work in #22 changes receipt-pinned base
-entrypoints and must be ported to the generated profile or independently
-requalified before combined preparation; do not rewrite stable receipts or
-bypass the existing preparation check. No version/artifact/publish change.
+independent native event-tail work in #22 changed receipt-pinned base
+entrypoints directly. The generated snapshot overlay below ports that exact
+native change after the stock-drain overlay; do not merge #22 directly into
+the pinned base or replace receipts to bypass the existing preparation check. No version/artifact/publish change.
 Physical slow-SD, reconnect, actual firmware, native-width and complete
 receipt-pinned preparation/release qualification remain separate.
+
+## Native measured-reader snapshot protection (source-only follow-on)
+
+The final generated overlay ports #22 at exact `bf333dd32b64fdbeb5e9f99b17427ba7aff63164`
+to both Legacy and Studio without changing any receipt-pinned input, version,
+stock position flow, producer or wire format. Only the native reader queue
+tail changes: guard both acknowledged-prefix removal and ineligible-tail
+cleanup by re-reading the exact observed bytes and checking the same owner
+and token. Report read/write failure or drift and preserve the queue rather
+than claiming success. Reject owner/token drift before sending. The existing
+paged book lookup is retained, including the index-not-ready error and the
+reader-map fallback. Legacy 2xx acknowledgement, 409/500/503 retention and
+original firmware session identifiers/timestamps/duration are unchanged; a
+local time receipt on a non-2xx position response is not a position ACK.
+
+The compare/read/write guard is not an atomic CAS. Host-level producer/write
+exclusion, physical SD/suspend/durability and Lua32 remain separate gates.
+No generated artifact, version, stable receipt, native producer or transport
+change is made here; do not merge the original direct-source #22 into pinned
+inputs.
+
+After preparation, run
+`lua5.4 tests/ReaderEventSnapshotTest.lua <staged-dir>` from the repository root.
+`python3 tests/test_reader_event_snapshot_profile.py` independently prepares
+and reverses only this overlay to verify exact normalized #22 native bodies,
+unchanged surrounding generated source, and the original #24 native bodies.
 
 ## Studio catalogue availability (source-only follow-on)
 

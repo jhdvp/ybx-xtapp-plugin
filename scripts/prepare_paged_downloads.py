@@ -61,6 +61,8 @@ def prepare(out):
         legacy.write_bytes(legacy.read_bytes().replace(marker, (PROFILE / "catalog_status.lua").read_bytes()))
         subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
                         str(PROFILE / "stock-drain.integration.patch")], cwd=staged, check=True)
+        subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
+                        str(PROFILE / "native-reader-snapshot.integration.patch")], cwd=staged, check=True)
         shutil.copytree(staged, out)
 
 

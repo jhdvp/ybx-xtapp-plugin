@@ -102,15 +102,27 @@ A qualifying `reader.session` is sent individually to paired
 Bearer-authenticated `POST /api/v1/crosspoint/events` with
 `event,event_id,ts,book_id,doc,start,duration,progress_bp`. Here `event_id`,
 start and duration are the firmware's values, not a Lua-generated estimate.
-The two exact entrypoints preserve the same raw queue on non-2xx
-(409/503 included); a retry uses the same ID and interval. Before removing
-a prefix they compare the current file to the submitted raw snapshot.
+For retryable 409/503 under the same owner, the two exact entrypoints
+leave the raw queue unchanged; a retry uses the same ID and interval.
+Before removing a prefix they compare the current file to the submitted
+raw snapshot. Non-2xx is **not** a general promise of durable retention
+across account/authentication changes.
 
 **Limitations at this exact source:**
 
 - Both manual drains remove the acknowledged prefix on **any HTTP 2xx**,
   without inspecting the body. A 204 or a 200 with only telemetry/position
   result deletes the record although neither proves the V35 receipt.
+- Authenticated 401/403 responses on this event route are intercepted before the
+  drain callback in [Legacy](https://github.com/jhdvp/ybx-xtapp-plugin/blob/71fd716d9f7e782a1bf69a8b65cf07748d11c958/source/ybx/index.lua#L745-L799)
+  and [Studio](https://github.com/jhdvp/ybx-xtapp-plugin/blob/71fd716d9f7e782a1bf69a8b65cf07748d11c958/source/ybx-studio/index.lua#L921-L996).
+  If producer cleanup succeeds, `save_token('')` clears the token and
+  rotates `event_owner`; raw `reader-events.jsonl` is not directly
+  rewritten by that callback. After another pairing the previous owner's
+  rows are no longer eligible and can be removed by the ordinary drain,
+  without a receipt. A cleanup failure can instead keep the current
+  owner/token. Do not recover old rows by copying them to a new owner or
+  weakening the existing sign-out/privacy boundary.
 - Invalid/unmatched-owner rows can be skipped and subsequently removed with
   the prefix; a tail with no eligible row is cleared. E.g. a `reader.session`
   with `start=0` is not accepted as a measured interval, but neither does
@@ -189,6 +201,12 @@ and `StudioDiagnosticsTest.lua`. Five additional characterization checks
 against **each exact drain function** used only fake storage/transport:
 503/409 retain stable ID and duration; 204/ordinary 200 delete without
 `local_time`; failed SD rewrite retains; changed raw snapshot retains; and
-unknown-start prefix/tail is dropped by the old logic. These checks are a
+unknown-start prefix/tail is dropped by the old logic. A second exact-function
+synthetic review of both entrypoints covered twelve cases: 401/403 with
+successful or failed native producer cleanup, and
+409/503 retryable failure. Successful auth cleanup rotated the owner, left
+raw bytes initially untouched, and after re-pair discarded old-owner rows
+without a request; cleanup refusal retained the current owner/token and
+raw bytes; 409/503 preserved the same-owner ID/duration. These checks are a
 source-review receipt, not a new firmware or deployed server test. Do not
 classify the dropped/retained source records as provider credits.

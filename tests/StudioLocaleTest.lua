@@ -7,6 +7,12 @@ local function signature(v)
   return table.concat(out,'|')
 end
 local total=0
+-- The generated stock-drain profile adds exactly one UI message. Pinned
+-- Studio and Global Store inputs must retain their original locale surface.
+local generated=catalogHealthCandidate==true
+local expected=generated and 340 or 339
+assert((reference.sync_ack_unknown~=nil)==generated,
+  'unexpected generated stock receipt message coverage')
 for _,code in ipairs{'uk','be','uz','ky','tg','hy','ka','az','tk','ro'} do
   local dict=readLocaleFixture(code);local count=0
   for key,base in pairs(reference) do
@@ -18,8 +24,9 @@ for _,code in ipairs{'uk','be','uz','ky','tg','hy','ka','az','tk','ro'} do
     count=count+1
   end
   for key in pairs(dict) do assert(reference[key],code..'/'..key..' unknown') end
-  assert(count==339,'update expected language coverage after deliberate UI copy changes');total=total+count
+  assert((dict.sync_ack_unknown~=nil)==generated,code..' unexpected stock receipt message coverage')
+  assert(count==expected,'update expected language coverage after deliberate UI copy changes');total=total+count
 end
-assert(total==3390)
+assert(total==expected*10)
 assert(signature('%d %s %%')=='%d|%s|%%' and signature('%s %d')~='%d|%s','format signature gate')
 print('PASS: '..total..' UTF-8 native localized messages with exact ordered format signatures')

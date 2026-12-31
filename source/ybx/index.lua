@@ -922,18 +922,29 @@ local function sync_reader_events()
   if not reader_supported() then say('sync_needs_cp');return end
   if token=='' then say('connect_first');return end
   local filename='reader-events.jsonl'
+  local owner_at_read,token_at_read=c.state.event_owner,token
+  if type(owner_at_read)~='string' or owner_at_read=='' then say('sync_queue_error');return end
   local ok,raw=pcall(function() return c.storage:read(filename) end)
   if not ok or type(raw)~='string' then say('sync_queue_error');return end
   if type(raw)~='string' or #raw>10240 or (#raw>0 and raw:sub(-1)~='\n') then say('sync_queue_error');return end
   local map=reader_book_map()
   if not map then say('sync_queue_error');return end
+  -- Same guarded rewrite for an acknowledged prefix and an ineligible tail.
+  -- This detects an observed snapshot/owner change; it is not an atomic CAS.
+  local function replace_snapshot(remainder)
+    local removed,result=pcall(function()
+      if c.storage:read(filename)~=raw or c.state.event_owner~=owner_at_read or token~=token_at_read then return false end
+      return c.storage:write(filename,remainder)
+    end)
+    return removed and result
+  end
   local offset,count=1,0
   for line in raw:gmatch('(.-)\n') do
       count=count+1;if count>16 then say('sync_queue_error');return end
       local next_offset=offset+#line+1
       local decoded,event=pcall(function() return #line<640 and c.json:decode(line) end)
       local book
-      if decoded and type(event)=='table' and event.owner==c.state.event_owner then
+      if decoded and type(event)=='table' and event.owner==owner_at_read then
         for _,item in ipairs(c.state.downloads) do if item.file==event.file then book=item;break end end
         if not book and map[event.file] then book={id=map[event.file]} end
         if not book then say('sync_queue_error');return end
@@ -952,21 +963,18 @@ local function sync_reader_events()
         if valid then body.percent=event.percent end
       elseif valid then valid=event.event=='reader.open' end
       if valid then
+        if c.state.event_owner~=owner_at_read or token~=token_at_read then say('sync_queue_error');return end
         request('/events?v='..VERSION,body,true,function(_,status)
           if status<200 or status>=300 then say('sync_pending',status);return end
           -- Reader and XTApp activities are exclusive; guard against a changed snapshot anyway.
-          local removed,result=pcall(function()
-            if c.storage:read(filename)~=raw then return false end
-            return c.storage:write(filename,raw:sub(next_offset))
-          end)
-          if not removed or not result then say('sync_sd_error');return end
+          if not replace_snapshot(raw:sub(next_offset)) then say('sync_sd_error');return end
           sync_reader_events()
         end)
         return
       end
       offset=next_offset
   end
-  if #raw>0 then pcall(function() c.storage:write(filename,'') end) end
+  if #raw>0 and not replace_snapshot('') then say('sync_sd_error');return end
   say('sync_done')
 end
 local function refresh_sleep_card()

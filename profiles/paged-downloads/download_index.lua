@@ -200,24 +200,37 @@ function F.mount_downloads(ctx, valid_file)
     visit(key,value,function(r,p,i)row,page,slot=r,p,i;return true end)
     return row,page,slot
   end
+  -- A failed stat is not proof of absence. A later verified duplicate may
+  -- still answer a catalogue lookup; otherwise keep the unknown result.
+  local function file_state(service,file)
+    local ok,size,err=pcall(function()return service:size(file)end)
+    if not ok then return nil,'unavailable' end
+    if type(size)=='number' and size>=0 and size<math.huge and size==math.floor(size) then
+      if size>4 then return file end
+      return nil -- verified incomplete file; existing repair behavior
+    end
+    if size==nil and (err==nil or err=='not_found') then return nil end
+    return nil,'unavailable'
+  end
   function I.existing(id,service,preferred)
     -- Historical installs can contain a missing old filename followed by a
     -- successfully re-downloaded row of the same ID. Don't stop at the stale row.
-    local file
-    if blocked then return nil end
+    local file,unknown
+    if blocked then return nil,'unavailable' end
     if preferred and cached_page and directory() and cached_key==entry(directory(),cached_page) then
       for _,r in ipairs(cached_rows)do if r.file==preferred and r.id==id then
-        local ok,size=pcall(function()return service:size(preferred)end)
-        if ok and type(size)=='number' and size>4 then return preferred end
-        return nil
+        return file_state(service,preferred)
       end end
     end
-    visit(preferred and 'file' or 'id',preferred or id,function(r)
+    local visited=visit(preferred and 'file' or 'id',preferred or id,function(r)
       if r.id~=id then return false end
-      local ok,size=pcall(function()return service:size(r.file)end)
-      if ok and type(size)=='number' and size>4 then file=r.file;return true end
+      local found,reason=file_state(service,r.file)
+      if found then file=found;return true end
+      if reason then unknown=true end
     end)
-    return file
+    if file then return file end
+    if not visited or unknown then return nil,'unavailable' end
+    return nil
   end
   function I.reserved(name,service)
     local taken=false

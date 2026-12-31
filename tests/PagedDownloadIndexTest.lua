@@ -167,3 +167,50 @@ do local h=host(32);local i=h:mount()
   assert(not h:mount().ready(),'corrupt routing header must not look like a missing book')
   print(('PASS: 1920 rows; missing-ID reads mean %.2f / max %d; on-device row reuses its page'):format(sum/256,worst))
 end
+
+-- A transient EPUB size error is not absence, including the cached preferred
+-- file on a paged screen. An isolated stat failure leaves the index readable.
+for _,n in ipairs{8,32} do
+  local h=host(n);local i=h:mount();local r=i.get(1)
+  local function stat_fails(fault)
+    return {size=function(_,f)
+      assert(f==r.file)
+      if fault=='throw' then error('fixture stat failure') end
+      if fault=='bad_type' then return 'unknown' end
+      if fault=='negative' then return -1 end
+      return nil,'io_error'
+    end}
+  end
+  for _,fault in ipairs{'io_error','throw','bad_type','negative'} do
+    local f,why=i.existing(r.id,stat_fails(fault))
+    assert(f==nil and why=='unavailable' and i.ready())
+    f,why=i.existing(r.id,stat_fails(fault),r.file)
+    assert(f==nil and why=='unavailable' and i.ready())
+    assert(i.find('id',r.id).file==r.file)
+  end
+  for _,absence in ipairs{false,true} do
+    local f,why=i.existing(r.id,{size=function()if absence then return nil,'not_found' end end},r.file)
+    assert(f==nil and why==nil)
+  end
+  local f,why=i.existing(r.id,{size=function()return 4 end},r.file)
+  assert(f==nil and why==nil,'confirmed short file remains repairable')
+  f,why=i.existing(r.id,{size=function()return 20 end},r.file)
+  assert(f==r.file and why==nil)
+  assert(i.total()==n)
+end
+do local h=host(32);h.durable.downloads[10].id='doc-1'
+  local i=h:mount();local duplicate={size=function(_,f)
+    if f==row(10).file then return 44 end
+    return nil,'io_error'
+  end}
+  local f,why=i.existing('doc-1',duplicate)
+  assert(f==row(10).file and why==nil,'verified later duplicate remains usable')
+  f,why=i.existing('doc-1',duplicate,row(1).file)
+  assert(f==nil and why=='unavailable','selected unknown file cannot substitute a duplicate')
+  f,why=i.existing('doc-1',{size=function(_,f)
+    if f==row(10).file then return nil,'not_found' end
+    return nil,'io_error'
+  end})
+  assert(f==nil and why=='unavailable','uncertain earlier duplicate is not absence')
+end
+print('PASS: inline/paged file stat errors stay distinct from absence, exact preferred and duplicate lookup preserved')

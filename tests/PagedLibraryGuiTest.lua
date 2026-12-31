@@ -270,3 +270,62 @@ if old==32 then
   for _,phase in ipairs(stock and {'before','after'} or {'before','after','track'})do faultDelete(phase)end
   print('PASS: '..mode..' deletion: physical remove failure, index-write failure after delete, supported tracking-marker recovery')
 end
+
+-- Unknown EPUB stat is not absence. The real detail action and completion
+-- must not replace an existing same-ID row or leave a second EPUB behind.
+local function tap_existing(b)
+  env.on_input(ctx,{type='pointer',gesture='tap',phase='up',x=b.x+b.w/2,y=b.y+b.h/2})
+end
+local function start_repair()
+  local opts=expect('/books/'..book(1).id..'/download')
+  local pending=assert(ctx.state.pending)
+  if stock then epubs:write(opts.save.name,bytes) elseif opts.on_data then opts.on_data(ctx,bytes) end
+  return opts,pending
+end
+for _,fault in ipairs{'io_error','throw'} do
+  reset();allBooks(old)
+  local original='original-01.epub';local size=epubs.size
+  local original_bytes=oldFiles[original];local prior=state.download_pages
+  local function unavailable(self,f)
+    if f==original then
+      if fault=='throw' then error('fixture EPUB stat failure') end
+      return nil,'io_error'
+    end
+    return size(self,f)
+  end
+  epubs.size=unavailable
+  click(book(1).title)
+  assert(has('Try again') and not has('Download') and not has('Read'),'unknown file shown as absent')
+  click('Try again');assert(not net and not ctx.state.pending)
+  epubs.size=size;assert(has('Read'),'ready file not restored after stat recovers')
+  -- A previously displayed Download control must still revalidate at tap.
+  epubs:remove(original);local shown=assert(has('Download'))
+  epubs:write(original,original_bytes);epubs.size=unavailable
+  tap_existing(shown);assert(not net and not ctx.state.pending,'stat failure admitted a download')
+  epubs.size=size
+  assert(epubs:read(original)==original_bytes and state.download_pages==prior,'old file or index changed')
+  boot();loadcatalog();allBooks(old);preserved()
+end
+for _,fault in ipairs{'present','io_error'} do
+  reset();allBooks(old)
+  local original='original-01.epub';local original_bytes=oldFiles[original];local prior=state.download_pages
+  click(book(1).title);epubs:remove(original);click('Download')
+  local opts,pending=start_repair();assert(pending~=original)
+  epubs:write(original,original_bytes)
+  local size=epubs.size
+  if fault=='io_error' then epubs.size=function(self,f)if f==original then return nil,'io_error' end;return size(self,f)end end
+  reply({},200,{['content-length']=tostring(#bytes)},opts.on_data and '' or bytes)
+  epubs.size=size
+  assert(not net and not ctx.state.pending and not epubs:read(pending),'ambiguous/reappeared old row did not abort replacement')
+  assert(epubs:read(original)==original_bytes and state.download_pages==prior)
+  boot();loadcatalog();allBooks(old);preserved()
+end
+do reset();allBooks(old)
+  local original='original-01.epub';click(book(1).title);epubs:remove(original)
+  click('Download');local opts,pending=start_repair()
+  reply({},200,{['content-length']=tostring(#bytes)},opts.on_data and '' or bytes)
+  assert(json:decode(expect('/events').body).event=='book.downloaded');reply({},204)
+  assert(epubs:read(pending)==bytes and not epubs:read(original) and not ctx.state.pending)
+  boot();loadcatalog();allBooks(old);preserved(original)
+end
+print('PASS: '..mode..' file stat failure, stale download tap, commit recheck, and confirmed missing repair')

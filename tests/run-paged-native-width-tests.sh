@@ -19,3 +19,4 @@ for edition in ybx ybx-studio; do
   done
 done
 (cd "$STAGE/ybx-studio" && "$LUA" "$ROOT/tests/StockPositionLedgerTest.lua")
+"$LUA" "$ROOT/tests/ReaderEventSnapshotTest.lua" "$STAGE"

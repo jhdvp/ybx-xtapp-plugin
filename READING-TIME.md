@@ -26,10 +26,12 @@ not both submit the same reading observation under different IDs.
 ## Ordinary stock Studio position sync is not a measured session
 
 Studio reports a downloaded EPUB identity (partial MD5), progress and a
-stable device identity through Basic-authenticated
+[state-held device label](https://github.com/jhdvp/ybx-xtapp-plugin/blob/71fd716d9f7e782a1bf69a8b65cf07748d11c958/source/ybx-studio/app/sync.lua#L131-L154)
+(UUID, hash or literal `crosspoint` fallback) through Basic-authenticated
 `PUT /api/v1/crosspoint/kosync/syncs/progress`. The
 [wire body](https://github.com/jhdvp/ybx-xtapp-plugin/blob/71fd716d9f7e782a1bf69a8b65cf07748d11c958/source/ybx-studio/app/sync.lua#L170-L181)
-contains `document, progress, percentage, device, device_id` only. No duration,
+contains `document, progress, percentage, device, device_id` only. The local
+label is not proof of durable device identity across state loss or relink. No duration,
 book counters, or fabricated intervals. The owner-scoped bounded queue
 `ybx-sync-queue.json` persists a local report ID once, reuses it on retry, and
 [evicts the oldest reports over its bound](https://github.com/jhdvp/ybx-xtapp-plugin/blob/71fd716d9f7e782a1bf69a8b65cf07748d11c958/source/ybx-studio/app/sync.lua#L183-L268).
@@ -69,12 +71,18 @@ A successful rewrite is needed before assuming local removal persisted.
 Schema 29 stores diagnostics and receipt-time server estimate checkpoints
 separately. The
 [server diagnostic endpoint](https://github.com/jhdvp/xteink-yandex-books/blob/34ae2f93114a9543f4b35e3efe1fb09fcd922c70/src/xteink_yandex_bridge/crosspoint.py#L2048-L2090)
-rejects conflicting sample IDs and explicitly marks the history
-`accounting_effect: none`. Before schema support it returns 503; runtime
-PostgreSQL never creates schema. Idempotent retries cannot add samples;
-counter reset, missing mapping, uncertain intervals and server estimates
-across devices are comparison limitations, not times to turn into earned
-minutes. Explicit reading-history deletion removes both diagnostic tables
+explicitly marks the history `accounting_effect: none`. Before schema support
+it returns 503; runtime PostgreSQL never creates schema. Deduplication and
+payload-conflict rejection apply [within a batch or while the same
+account/device/sample identity remains in storage](https://github.com/jhdvp/xteink-yandex-books/blob/34ae2f93114a9543f4b35e3efe1fb09fcd922c70/src/xteink_yandex_bridge/xtapp_reading_diagnostics.py#L286-L322).
+The [bounded retained history](https://github.com/jhdvp/xteink-yandex-books/blob/34ae2f93114a9543f4b35e3efe1fb09fcd922c70/src/xteink_yandex_bridge/xtapp_reading_diagnostics.py#L389-L425)
+prunes to 128 samples per document and 2,048 per device/account. A previously
+pruned ID may be accepted again (e.g. retry after 129 distinct samples of the
+same document); neither permanent duplicate detection nor conflict rejection
+is claimed. This is diagnostic sample storage, not a durable measured receipt
+or reading-time credit. Counter reset, missing mapping, uncertain intervals
+and server estimates across devices are comparison limitations, not times to
+turn into earned minutes. Explicit reading-history deletion removes both diagnostic tables
 for the account. Physical-device counter sleep/restart behavior remains
 unverified.
 

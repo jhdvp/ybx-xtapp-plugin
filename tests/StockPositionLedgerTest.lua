@@ -344,3 +344,193 @@ do
   eq(sync.collect(ctx),1);eq(sync.head(ctx).document,hashes[9]);eq(sync.head(ctx).progress,'70.00')
 end
 print('PASS stock identity: 18 frozen/ACKed observations and manual action use zero EPUB samples; changed head/tail <=12 each; refusal cannot cancel a valid tail; queue I/O distinct')
+
+-- Stock position transport: execute the actual generated user entrypoint and
+-- idle continuation with the actual double-buffered ledger, synthetic reader
+-- rows, delayed network callbacks, and no provider/device access.
+local function drain_source()
+  if type(appSource)=='string' then return appSource end
+  local fd=assert(io.open('index.lua','rb'));local source=fd:read('*a');fd:close();return source
+end
+local function read_segment(source,first,last)
+  local a=assert(source:find(first,1,true));local b=assert(source:find(last,a+1,true))
+  return source:sub(a,b-1)
+end
+local function accepted(request) return {document=request.body.document,timestamp=600} end
+local function drain_fixture(n,opts)
+  opts=opts or {}
+  package.loaded['app.sync']=nil;package.loaded['app.stock_queue']=nil
+  local sync=require('app.sync');local queue=require('app.stock_queue')
+  local store=storage();local owner='owner-A'
+  local scans,serial=0,0
+  local ctx={state={event_owner=owner,kosync_key=not opts.no_key and 'kosync_fixture' or nil},storage=store,json=json,
+    save_state=function()end,clock={now=function()return {epoch_sec=500}end},
+    random={uuid=function()serial=serial+1;return 'capture-'..serial end},
+    reader={books=function()scans=scans+1;return {} end}}
+  for i=1,n do
+    assert(queue.observe(ctx,newdoc(i),'10.00',function()return 'head-'..i,500 end))
+  end
+  if opts.tail then assert(queue.observe(ctx,newdoc(1),'25.00',function()return 'tail-1',501 end)) end
+  local source=drain_source()
+  local pending,notices={},{}
+  local scope=setmetatable({c=ctx,token='fixture-bearer',busy=false,auto_reader_sync=true,retry_at=0,
+    Sync=sync,VERSION='1.7.10',F={b64=function()return 'fixture' end},
+    reader_supported=function()return false end,now=function()return 1000 end,
+    say=function(key)notices[#notices+1]=key end,decode=function(resp)return resp end,
+    request=function(path,body,auth,callback,headers,_,_,_,method)
+      pending[#pending+1]={path=path,body=copy(body),auth=auth,cb=callback,method=method}
+    end},{__index=_G})
+  local manual=assert(load(read_segment(source,'local function sync_reader_events(','local function refresh_sleep_card(')
+    ..'\nreturn sync_reader_events','@generated manual sync','t',scope))()
+  local block=source:find('  if stock_drain and not busy and not pairing and now()>=retry_at then',1,true)
+  local tick=block and assert(load('return function()\n'
+    ..read_segment(source,'  if stock_drain and not busy and not pairing and now()>=retry_at then',
+      '  if auto_reader_sync and not busy then')
+    ..'\nend','@generated stock idle continuation','t',setmetatable({sync_reader_events=manual},{__index=scope,
+      __newindex=function(_,k,v)scope[k]=v end})))() or function()end
+  return {sync=sync,queue=queue,ctx=ctx,scope=scope,store=store,pending=pending,tick=tick,manual=manual,
+    notice=function()return notices[#notices]end,scans=function()return scans end}
+end
+do
+  local f=drain_fixture(2,{tail=true})
+  eq(f.sync.pending(f.ctx),3);f.manual(true);eq(#f.pending,1);eq(f.scans(),1)
+  eq(f.pending[1].body.document,newdoc(1));eq(f.pending[1].body.progress,'10.00')
+  f.pending[1].cb(accepted(f.pending[1]),200);eq(f.sync.pending(f.ctx),2);eq(#f.pending,1)
+  f.tick();eq(#f.pending,2);eq(f.pending[2].body.document,newdoc(2))
+  f.pending[2].cb(accepted(f.pending[2]),200);f.tick();eq(#f.pending,3)
+  eq(f.pending[3].body.document,newdoc(1));eq(f.pending[3].body.progress,'25.00')
+  f.pending[3].cb(accepted(f.pending[3]),200);f.tick();eq(#f.pending,3);eq(f.sync.pending(f.ctx),0)
+  eq(f.scans(),1)
+end
+do
+  local f=drain_fixture(20)
+  f.manual(true)
+  for i=1,18 do eq(#f.pending,i);eq(f.pending[i].body.document,newdoc(i))
+    f.pending[i].cb(accepted(f.pending[i]),200);f.tick() end
+  eq(#f.pending,18);eq(f.sync.pending(f.ctx),2);eq(f.scans(),1)
+  f.manual(false);eq(#f.pending,19);eq(f.scans(),2)
+end
+for _,status in ipairs({0,401,403,409,429,500,503})do
+  local f=drain_fixture(2)
+  f.manual(false);local prior=f.sync.head(f.ctx)
+  f.pending[1].cb({},status);f.tick();f.tick()
+  eq(#f.pending,1);eq(f.sync.pending(f.ctx),2);eq(f.sync.head(f.ctx).id,prior.id);eq(f.scans(),1)
+end
+-- Current and older server source return an exact document and integer
+-- server-arrival timestamp. Generic 2xx is not sufficient local proof.
+for _,reply in ipairs({
+  {200,{}},{200,{document=newdoc(2),timestamp=600}},
+  {200,{document=newdoc(1)}},{200,{document=newdoc(1),timestamp=1.5}},
+  {200,{document=newdoc(1),timestamp='600'}},{204,{document=newdoc(1),timestamp=600}},
+  {201,{document=newdoc(1),timestamp=600}}
+})do
+  local f=drain_fixture(2);f.manual(true);local prior=f.sync.head(f.ctx)
+  f.pending[1].cb(reply[2],reply[1]);f.tick()
+  eq(#f.pending,1);eq(f.notice(),'sync_ack_unknown');eq(f.sync.head(f.ctx).id,prior.id)
+  eq(f.sync.pending(f.ctx),2)
+end
+do
+  local f=drain_fixture(2);f.manual(true)
+  local reply=accepted(f.pending[1]);reply.upstream_held=true
+  f.pending[1].cb(reply,200);f.tick();eq(#f.pending,2)
+  eq(f.ctx.state.sync_status.state,'ybx');eq(f.sync.pending(f.ctx),1)
+end
+for _,status in ipairs({404,422})do
+  local f=drain_fixture(2)
+  f.manual(false);f.pending[1].cb({},status);f.tick()
+  eq(#f.pending,1);eq(f.sync.pending(f.ctx),1);eq(f.sync.head(f.ctx).document,newdoc(2))
+end
+do
+  local f=drain_fixture(2)
+  f.manual(true);local prior=f.sync.head(f.ctx)
+  f.store.write=function()return nil,'io_error' end
+  f.pending[1].cb(accepted(f.pending[1]),200);f.tick()
+  eq(#f.pending,1);eq(f.notice(),'sync_sd_error');eq(f.sync.head(f.ctx).id,prior.id)
+end
+do
+  local f=drain_fixture(2)
+  f.manual(true);local prior=f.sync.head(f.ctx);f.tick();f.tick()
+  -- A missing transport callback never schedules another position.
+  eq(#f.pending,1);eq(f.sync.head(f.ctx).id,prior.id)
+end
+for _,when in ipairs({'before_ack','before_tick'})do
+  local f=drain_fixture(2)
+  f.manual(false)
+  if when=='before_ack' then
+    f.scope.token='other-owner-token';f.ctx.state.event_owner='owner-B'
+    f.pending[1].cb(accepted(f.pending[1]),200)
+  else
+    f.pending[1].cb(accepted(f.pending[1]),200);f.scope.token='other-owner-token';f.ctx.state.event_owner='owner-B'
+  end
+  f.tick();eq(#f.pending,1);eq(f.scans(),1)
+  -- Inspect the original ledger without adopting a new owner or clearing it.
+  f.ctx.state.event_owner='owner-A';eq(f.sync.pending(f.ctx),when=='before_ack' and 2 or 1)
+end
+do
+  local f=drain_fixture(3)
+  f.manual(true);f.pending[1].cb(accepted(f.pending[1]),200)
+  local next=f.sync.head(f.ctx);eq(next.document,newdoc(2));assert(f.sync.finish(f.ctx,next))
+  f.tick();eq(#f.pending,1);eq(f.notice(),'sync_queue_error');eq(f.sync.head(f.ctx).document,newdoc(3))
+end
+do
+  local f=drain_fixture(2)
+  f.manual(true);local prior=f.sync.head(f.ctx)
+  local actual=f.sync.head;f.sync.head=function()return prior end
+  f.pending[1].cb(accepted(f.pending[1]),200);f.tick();f.sync.head=actual
+  eq(#f.pending,1);eq(f.notice(),'sync_queue_error');eq(f.sync.head(f.ctx).document,newdoc(2))
+end
+do
+  local f=drain_fixture(2,{no_key=true})
+  f.manual(true);eq(f.pending[1].path,'/auth/kosync-key')
+  f.pending[1].cb({kosync_key='kosync_fixture'},200);f.tick()
+  eq(#f.pending,2);eq(f.pending[2].method,'PUT');eq(f.scans(),1)
+  f.pending[2].cb(accepted(f.pending[2]),200);f.tick();eq(#f.pending,3);eq(f.pending[3].method,'PUT')
+  f.pending[3].cb(accepted(f.pending[3]),200);eq(f.sync.pending(f.ctx),0)
+end
+do
+  local f=drain_fixture(2)
+  f.manual(true);f.pending[1].cb(accepted(f.pending[1]),200)
+  f.scope.busy=true;f.tick();eq(#f.pending,1)
+  f.scope.busy=false;f.tick();eq(#f.pending,2)
+end
+print('PASS stock drain: exact local ACK, bounded successors, no rescanning, stop on refusal/ambiguity/owner/drift/write errors, same frozen head after key')
+-- Exercise the existing actual request wrapper, not merely a duplicate of its
+-- status test. Network callbacks are explicit synthetic host responses.
+local function transport_fixture()
+  local source=drain_source()
+  local calls,done={},{}
+  local hosts={'https://fixture-main.invalid','https://fixture-eu.invalid','https://fixture-pt.invalid'}
+  local ctx={json=json,net={request=function(_,args,cb)
+    calls[#calls+1]={args=args,cb=cb}
+    return {cancel=function()end}
+  end}}
+  local scope=setmetatable({c=ctx,busy=false,retry_at=0,request_id=0,
+    quiet_cancel=function()end,now=function()return 1000 end,keep_wifi=function()end,
+    redraw=function()end,say=function()end,API_PATH='/api/v1/crosspoint',
+    token='fixture-bearer',api_host=function()return hosts[1]end,
+    host_of=function(url)for _,h in ipairs(hosts)do if url:sub(1,#h+1)==h..'/' then return h end end end,
+    server_mode=function()return 'auto'end,note_host=function()end,
+    F={auto_order=hosts,next_host=function(h)for i,v in ipairs(hosts)do if v==h then return hosts[i%#hosts+1] end end end}},
+    {__index=_G})
+  local request=assert(load(read_segment(source,'local function request(','local function decode(')
+    ..'\nreturn request','@generated request','t',scope))()
+  local function issue(path,method)
+    request(path,method=='PUT' and {document=newdoc(1),progress='10.00'} or nil,false,
+      function(_,s)done[#done+1]=s end,nil,nil,nil,nil,method)
+  end
+  return {calls=calls,done=done,ctx=ctx,issue=issue}
+end
+for _,path in ipairs({'/kosync/syncs/progress?v=1.7.10','/kosync/syncs/progress'})do
+  local f=transport_fixture();f.issue(path,'PUT');eq(#f.calls,1)
+  f.calls[1].cb(f.ctx,{status=0,err='timeout'});eq(#f.calls,1);eq(f.done[1],0)
+end
+do
+  local f=transport_fixture();f.issue('/kosync/syncs/progress?v=1.7.10','PUT')
+  f.calls[1].cb(f.ctx,nil);eq(#f.calls,1);eq(#f.done,0)
+end
+do
+  local f=transport_fixture();f.issue('/catalog','GET');f.calls[1].cb(f.ctx,{status=0})
+  eq(#f.calls,2);assert(f.calls[2].args.url:find('fixture-eu.invalid',1,true))
+  f.calls[2].cb(f.ctx,{status=200});eq(f.done[1],200)
+end
+print('PASS stock transport: ambiguous position PUT never changes mirrors; ordinary GET failover remains')

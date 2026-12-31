@@ -101,6 +101,47 @@ is still required. No time observations, position coordinate changes, provider
 behavior, release version or existing artifact are part of this source-only
 patch.
 
+### Stock position ACK and bounded queue drain (source-only follow-on)
+
+The generated Studio client previously sent only one durable position per
+launch/manual action even if more remained. It also inherited the generic
+automatic mirror fallback on an ambiguous position PUT. That wire body has
+no server-visible stable event ID or original observation time, so an absent
+reply does not prove a write was rejected.
+
+On one existing launch/manual action, take one reader scan, then advance at
+most 18 frozen reports on subsequent idle ticks. Continue only after a
+HTTP 200 JSON reply identifies the exact detached document and supplies a
+valid integer server-arrival timestamp, and the existing ledger has
+durably acknowledged the precise owner/document/ID/sequence/position.
+Freeze and recheck the next strictly later queued sequence under the same
+owner and token. No extra reader scan, new ID or position, automatic repeat
+after timeout/ambiguous/refused response, or new receipt protocol. A generic,
+missing or mismatched 2xx reply leaves the head pending and displays the
+localized unconfirmed-receipt message (13 locales). The backend response is evidence of local acceptance
+only (including `upstream_held`); the timestamp is not original reading time
+or provider delivery. The same document/timestamp reply is present in server
+commits `971a7600`, `fbeca388` and `a28d8f39`. Older/unqualified servers lacking
+that reply preserve the pending item, rather than inventing acceptance.
+
+Only stock position PUT disables automatic mirror failover on missing
+status; established catalogue and other request behavior, manual server
+selection and previously confirmed 404/422 refusal/drop policy are unchanged
+(the batch stops on either). Existing persistent FIFO/ACK/head/successor
+logic remains intact. No guarantee that the server understands the original
+time of a later manual/reopen retry: this stock firmware wire protocol does
+not carry it. Native CrossPoint measured event drains and Legacy are
+unchanged. An unverified later retry must not be presented as safe provider
+delivery.
+
+This patch follows the exact Stock identity recheck source stack. The
+independent native event-tail work in #22 changes receipt-pinned base
+entrypoints and must be ported to the generated profile or independently
+requalified before combined preparation; do not rewrite stable receipts or
+bypass the existing preparation check. No version/artifact/publish change.
+Physical slow-SD, reconnect, actual firmware, native-width and complete
+receipt-pinned preparation/release qualification remain separate.
+
 ## Studio catalogue availability (source-only follow-on)
 
 The aggregate Reading/All list can legitimately report warnings or

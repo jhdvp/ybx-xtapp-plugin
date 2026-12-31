@@ -59,6 +59,8 @@ def prepare(out):
         if legacy.read_bytes().count(marker) != 1:
             raise ValueError("expected one Legacy catalog module anchor")
         legacy.write_bytes(legacy.read_bytes().replace(marker, (PROFILE / "catalog_status.lua").read_bytes()))
+        subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
+                        str(PROFILE / "stock-drain.integration.patch")], cwd=staged, check=True)
         shutil.copytree(staged, out)
 
 

@@ -116,13 +116,13 @@ local function sync(i)
       -- in this runner are synthetic. Restore the card and retry after restart.
       local write=sd.write
       sd.write=function(self,k,v)if k:find('ybx-pos-',1,true) then return nil,'quota' end;return write(self,k,v) end
-      reply({},200);assert(S.head(ctx).id==before.id and S.sent(ctx)[before.document]~=before.progress,'failed card ACK lost pending')
+      reply({document=data.document,timestamp=1794222012},200);assert(S.head(ctx).id==before.id and S.sent(ctx)[before.document]~=before.progress,'failed card ACK lost pending')
       sd.write=write;boot();loadcatalog();if not net then env.on_tick(ctx)end; S=require('app.sync')
       local final=json:decode(expect('/kosync/syncs/progress').body)
       assert(final.document==data.document and final.progress==data.progress)
-      reply({},200);assert(S.pending(ctx)==0 and S.sent(ctx)[data.document]==data.progress,'good ACK not committed')
+      reply({document=data.document,timestamp=1794222012},200);assert(S.pending(ctx)==0 and S.sent(ctx)[data.document]==data.progress,'good ACK not committed')
 
-      else reply({},200) end
+      else reply({document=data.document,timestamp=1794222012},200) end
     else assert(not net,'Legacy stock must not fabricate a reading event') end
     return file
   end

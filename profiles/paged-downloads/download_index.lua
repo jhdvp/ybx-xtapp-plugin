@@ -205,11 +205,12 @@ function F.mount_downloads(ctx, valid_file)
   local function file_state(service,file)
     local ok,size,err=pcall(function()return service:size(file)end)
     if not ok then return nil,'unavailable' end
+    if size==nil and (err==nil or err=='not_found') then return nil end
+    if err~=nil then return nil,'unavailable' end
     if type(size)=='number' and size>=0 and size<math.huge and size==math.floor(size) then
       if size>4 then return file end
       return nil -- verified incomplete file; existing repair behavior
     end
-    if size==nil and (err==nil or err=='not_found') then return nil end
     return nil,'unavailable'
   end
   function I.existing(id,service,preferred)

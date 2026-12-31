@@ -178,10 +178,14 @@ for _,n in ipairs{8,32} do
       if fault=='throw' then error('fixture stat failure') end
       if fault=='bad_type' then return 'unknown' end
       if fault=='negative' then return -1 end
+      if fault=='zero_io' then return 0,'io_error' end
+      if fault=='short_io' then return 4,'io_error' end
+      if fault=='positive_io' then return 20,'io_error' end
+      if fault=='numeric_not_found' then return 4,'not_found' end
       return nil,'io_error'
     end}
   end
-  for _,fault in ipairs{'io_error','throw','bad_type','negative'} do
+  for _,fault in ipairs{'io_error','throw','bad_type','negative','zero_io','short_io','positive_io','numeric_not_found'} do
     local f,why=i.existing(r.id,stat_fails(fault))
     assert(f==nil and why=='unavailable' and i.ready())
     f,why=i.existing(r.id,stat_fails(fault),r.file)

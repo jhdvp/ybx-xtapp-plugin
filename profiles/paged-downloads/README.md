@@ -125,7 +125,10 @@ commits `971a7600`, `fbeca388` and `a28d8f39`. Older/unqualified servers lacking
 that reply preserve the pending item, rather than inventing acceptance.
 
 Only stock position PUT disables automatic mirror failover on missing
-status; established catalogue and other request behavior, manual server
+status and accepts exactly one terminal callback per request, including nil
+or explicit refusal. Key acquisition accepts one terminal callback per hop;
+its normal mirror fallback remains, but old-hop duplicates cannot change the
+key or session. Later callbacks cannot alter the ledger, UI or retry clock; established catalogue and other request behavior, manual server
 selection and previously confirmed 404/422 refusal/drop policy are unchanged
 (the batch stops on either). Existing persistent FIFO/ACK/head/successor
 logic remains intact. No guarantee that the server understands the original

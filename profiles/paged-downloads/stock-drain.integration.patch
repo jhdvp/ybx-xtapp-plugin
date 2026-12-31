@@ -43,7 +43,7 @@
      F.diagnostics_cancel();ui.diagnostics_collect=true
      c.state.kosync_key=nil;c.state.sync_status=nil;c.state.links=nil;c.state.doc_hashes=nil
    end
-@@ -1249,8 +1254,11 @@
+@@ -1249,8 +1254,12 @@
  local function request(path, body, auth, done, headers, on_data, save, timeout, method)
    if busy then return end
    if now()<retry_at then say('err_wait'); return end
@@ -53,11 +53,28 @@
 +  -- Stock KoSync PUT has no server-visible event identity or original time.
 +  -- A missing response cannot prove that the position was not accepted.
 +  local stock_position=method=='PUT' and (path=='/kosync/syncs/progress' or path:match('^/kosync/syncs/progress%?')~=nil)
++  local terminal_once=stock_position or path=='/auth/kosync-key'
 +  headers=headers or {}
    if auth then headers.Authorization='Bearer '..token end
    if type(body)=='table' then headers['Content-Type']='application/json' end
    busy=true; selected_index=1; keep_wifi(true); request_started=now(); request_id=request_id+1
-@@ -1277,7 +1285,7 @@
+@@ -1263,8 +1272,15 @@
+     F.request_deadline=now()+(timeout or 30000)+5000
++    local callback_seen=false
+     local ok, handle, err=pcall(function()
+       return c.net:request({url=url,method=method or (body and 'POST' or 'GET'),
+         body=type(body)=='string' and body or body and c.json:encode(body) or nil,headers=headers,timeout_ms=timeout or 30000,save=save},function(net_ctx,resp)
+         if generation~=request_id then return end
++        -- Each stock PUT or key-acquisition hop may complete once, even nil.
++        -- A valid key fallback uses a fresh hop; stale callbacks cannot affect it.
++        if terminal_once then
++          if callback_seen then return end
++          callback_seen=true
++        end
+         -- API 2.x has no streaming: the body arrives complete in resp.body. Feed it
+         -- to the caller's chunk handler once so accumulate-and-verify paths work.
+         if on_data and type(resp)=='table' and type(resp.body)=='string' and #resp.body>0 then
+@@ -1277,7 +1293,7 @@
          local status=type(resp)=='table' and tonumber(resp.status) or 0
          local host=host_of(url)
          -- Unreachable host: move on to the next one (Auto mode, nothing received yet).
@@ -66,7 +83,7 @@
            request_started=now();send(F.next_host(host)..url:sub(#host+1),hops+1);return
          end
          busy=false; active=nil
-@@ -1471,17 +1479,28 @@
+@@ -1471,17 +1487,28 @@
    if minutes>=60 then return T('sync_reader_hour',math.floor(minutes/60),minutes%60) end
    return T('sync_reader_min',minutes)
  end
@@ -103,7 +120,7 @@
      if read_error then say('sync_queue_error');return end
      if capture_error and not pending then say('sync_track_failed');return end
      if not pending then
-@@ -1491,18 +1510,27 @@
+@@ -1491,18 +1518,27 @@
        else say('sync_none','') end
        return
      end
@@ -137,7 +154,7 @@
          end
          say('sync_no_key','')
        end)
-@@ -1515,14 +1543,30 @@
+@@ -1515,14 +1551,30 @@
 +        local confirmation=decode(resp)
 +        if status~=200 or type(confirmation)~='table' or confirmation.document~=pending.document
 +          or type(confirmation.timestamp)~='number' or not math.tointeger(confirmation.timestamp)
@@ -170,7 +187,7 @@
 -      else say('sync_pending',status) end
 +      else say('sync_ack_unknown') end
      end,{Authorization='Basic '..F.b64('ybx:'..key)},nil,nil,nil,'PUT')
-@@ -3102,7 +3146,7 @@
+@@ -3102,7 +3154,7 @@
    end
    F.diagnostics_cancel()
    ui.diagnostics_collect=true;ui.diagnostics_next=0;ui.diagnostics_failures=0
@@ -179,7 +196,7 @@
    -- §08: only en/ru are both system locales and YBX locales. The other
    -- native languages are manually selectable, independent of the firmware UI.
    local saved=LANGS.resolve(c.state.lang)
-@@ -3791,7 +3835,13 @@
+@@ -3791,7 +3843,13 @@
      F.drop_pair();view='pair_expired';redraw('');return
    end
    if ui.auto_library and not busy then ui.auto_library=false;catalog();return end
@@ -194,7 +211,7 @@
    if bg.handle and bg.started and now()-bg.started>=25000 then quiet_cancel() end
    if busy and now()>=F.request_deadline then
      request_id=request_id+1
-@@ -3803,8 +3853,9 @@
+@@ -3803,8 +3861,9 @@
    F.diagnostics_tick()
    prefetch()
  end

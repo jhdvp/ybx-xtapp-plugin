@@ -389,7 +389,7 @@ local function drain_fixture(n,opts)
     ..'\nend','@generated stock idle continuation','t',setmetatable({sync_reader_events=manual},{__index=scope,
       __newindex=function(_,k,v)scope[k]=v end})))() or function()end
   return {sync=sync,queue=queue,ctx=ctx,scope=scope,store=store,pending=pending,tick=tick,manual=manual,
-    notice=function()return notices[#notices]end,scans=function()return scans end}
+    notice=function()return notices[#notices]end,notice_count=function()return #notices end,scans=function()return scans end}
 end
 do
   local f=drain_fixture(2,{tail=true})
@@ -534,3 +534,98 @@ do
   f.calls[2].cb(f.ctx,{status=200});eq(f.done[1],200)
 end
 print('PASS stock transport: ambiguous position PUT never changes mirrors; ordinary GET failover remains')
+
+-- Execute the actual request wrapper with the real drain and ledger together.
+-- Host callbacks can be duplicated before the next idle tick or after a
+-- successor starts; only the first terminal callback may change any state.
+local function duplicate_fixture(opts)
+  local f=drain_fixture(2,{tail=true,no_key=opts and opts.no_key})
+  local scope=f.scope;local net={};local clock=1000;local host_notes=0
+  scope.now=function()return clock end
+  scope.request_id=0;scope.quiet_cancel=function()end;scope.keep_wifi=function()end
+  scope.redraw=function()end;scope.API_PATH='/api/v1/crosspoint'
+  local host='https://fixture.invalid';scope.api_host=function()return host end
+  scope.host_of=function()return host end;scope.server_mode=function()return 'auto'end
+  scope.note_host=function()host_notes=host_notes+1 end
+  scope.header=function(resp,name)return (resp.headers or {})[name]end
+  scope.F.auto_order={host,'https://mirror.invalid'};scope.F.next_host=function()return 'https://mirror.invalid'end
+  scope.save_token=function(v)scope.token=v;return true end
+  scope.decode=function(resp)return json:decode(resp.body)end
+  f.ctx.net={request=function(_,args,cb)
+    net[#net+1]={args=args,cb=cb};return {cancel=function()end}
+  end}
+  scope.request=assert(load(read_segment(drain_source(),'local function request(','local function decode(')
+    ..'\nreturn request','@generated request with drain','t',scope))()
+  function f.reply(index,status,key_override)
+    local call=net[index]
+    local body=json:decode(call.args.body)
+    local payload=call.args.method=='PUT' and {document=body.document,timestamp=600} or {kosync_key=key_override or (index==1 and 'kosync_first' or 'kosync_second')}
+    local resp=status and {status=status,body=json:encode(payload),
+      headers={['retry-after']='3600'}} or nil
+    call.cb(f.ctx,resp)
+  end
+  function f.advance_clock()clock=clock+100 end
+  function f.snapshot()
+    return json:encode({state=f.ctx.state,files=f.store.data,head=f.sync.head(f.ctx),retry_at=scope.retry_at,
+      notice=f.notice(),notice_count=f.notice_count(),request_id=scope.request_id,busy=scope.busy,
+      host_notes=host_notes,scans=f.scans(),calls=#net,token=scope.token})
+  end
+  f.net=net
+  return f
+end
+for _,first in ipairs({200,404,422,429,0,'nil'}) do
+  local f=duplicate_fixture();f.manual(false);eq(#f.net,1)
+  f.reply(1,first~='nil' and first or nil)
+  local expected=first==200 and 2 or (first==404 or first==422) and 2 or 3
+  eq(f.sync.pending(f.ctx),expected)
+  local snapshot=f.snapshot()
+  for _,duplicate in ipairs({200,404,422,429,0,'nil'}) do
+    f.advance_clock();f.reply(1,duplicate~='nil' and duplicate or nil)
+    eq(f.snapshot(),snapshot)
+  end
+  f.tick()
+  eq(#f.net,first==200 and 2 or 1)
+  eq(f.sync.pending(f.ctx),expected);eq(f.scans(),1)
+  snapshot=f.snapshot()
+  for _,duplicate in ipairs({200,404,422,429,0,'nil'}) do
+    f.advance_clock();f.reply(1,duplicate~='nil' and duplicate or nil)
+    eq(f.snapshot(),snapshot)
+  end
+  if first==200 then
+    f.reply(2,200);f.tick();eq(#f.net,3)
+    f.reply(3,200);f.tick();eq(#f.net,3);eq(f.sync.pending(f.ctx),0)
+    eq(f.scans(),1)
+  else
+    f.tick();eq(#f.net,1)
+  end
+end
+print('PASS stock terminal callbacks: first response only; 72 duplicates before/after idle tick, stable ledger/notice/retry/owner/sequence, exact successors')
+
+for _,fallback in ipairs({false,true}) do
+  local f=duplicate_fixture({no_key=true});f.manual(false);eq(#f.net,1)
+  local key_index=1
+  if fallback then
+    f.reply(1,0);eq(#f.net,2);key_index=2
+    assert(f.net[2].args.url:find('mirror.invalid',1,true))
+    local snapshot=f.snapshot()
+    for _,duplicate in ipairs({200,401,403,429,0,'nil'}) do
+      f.advance_clock();f.reply(1,duplicate~='nil' and duplicate or nil,'kosync_duplicate');eq(f.snapshot(),snapshot)
+    end
+  end
+  f.reply(key_index,200)
+  eq(f.ctx.state.kosync_key,fallback and 'kosync_second' or 'kosync_first')
+  local snapshot=f.snapshot()
+  for _,duplicate in ipairs({200,401,403,429,0,'nil'}) do
+    f.advance_clock();f.reply(key_index,duplicate~='nil' and duplicate or nil,'kosync_duplicate');eq(f.snapshot(),snapshot)
+  end
+  f.tick();eq(#f.net,key_index+1);eq(f.net[key_index+1].args.method,'PUT')
+  eq(f.scans(),1);snapshot=f.snapshot()
+  for _,duplicate in ipairs({200,401,403,429,0,'nil'}) do
+    f.advance_clock();f.reply(key_index,duplicate~='nil' and duplicate or nil,'kosync_duplicate');eq(f.snapshot(),snapshot)
+  end
+  for i=key_index+1,key_index+3 do
+    eq(#f.net,i);f.reply(i,200);f.tick()
+  end
+  eq(#f.net,key_index+3);eq(f.sync.pending(f.ctx),0);eq(f.scans(),1)
+end
+print('PASS stock key callbacks: duplicate terminal auth/rate/nil ignored, old hop rejected, legitimate key fallback and one first PUT')

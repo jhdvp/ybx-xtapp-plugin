@@ -161,16 +161,25 @@ end
 local function safe(f,...)
   local ok,v=pcall(f,...);if ok then return v end;return nil,'stock_queue_io'
 end
-function Q.observe(c,d,v,make)
-  return safe(function()
+function Q.observe(c,d,v,make,verify)
+  local refusal
+  local changed,err=safe(function()
     assert(doc(d) and progress(v));local m=directory(c);local p,i,rows=locate(c,m,d)
     local r=i and rows[i] or {d=d}
     if not r.p and r.a==v or r.t and r.t.v==v or r.p and not r.t and r.p.v==v then return 0 end
+    -- Confirm cached file bytes only for a real change, including dropping a
+    -- superseded tail. This decision and publication share the same operation.
+    if verify then
+      local valid,why=verify()
+      if not valid then refusal=why or 'file_changed';return nil end
+    end
     if r.t and r.p.v==v then r.t=nil;update(c,m,p,rows);return 1 end
     assert(m.n<TOP);local id,at=make();local item={id=id,at=at,v=v,n=m.n+1};assert(report(item))
     if r.p then r.t=item else r.p=item end
     if not i then rows[#rows+1]=r end;update(c,m,p,rows,item.n);return 1
   end)
+  if refusal then return nil,refusal,true end
+  return changed,err
 end
 function Q.head(c)
   return safe(function()

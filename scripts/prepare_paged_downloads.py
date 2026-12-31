@@ -46,14 +46,14 @@ def prepare(out):
         subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
                         str(PROFILE / "stock.integration.patch")], cwd=staged, check=True)
         subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
-                        str(PROFILE / "stock-identity.integration.patch")], cwd=staged, check=True)
-        subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
                         str(PROFILE / "catalog-health.integration.patch")], cwd=staged, check=True)
         subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
                         str(PROFILE / "source-status.patch")], cwd=staged, check=True)
         shutil.copyfile(PROFILE / "catalog_status.lua", staged / "ybx-studio/app/catalog_status.lua")
         subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
                         str(PROFILE / "legacy-status.patch")], cwd=staged, check=True)
+        subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
+                        str(PROFILE / "stock-identity.integration.patch")], cwd=staged, check=True)
         legacy = staged / "ybx/index.lua"
         marker = b"-- INLINE CATALOG STATUS"
         if legacy.read_bytes().count(marker) != 1:

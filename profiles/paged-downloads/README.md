@@ -72,22 +72,34 @@ The stock ledger supports at most 96 × 24 document slots and reserves two priva
 
 ### Stock document identity recheck (source-only follow-on)
 
-A cached stock document digest now requires the existing bounded KOReader
-partial MD5 to match before a new position is queued, even when the file size
-is unchanged. A detected size/digest change or an unsuccessful read keeps the
-previous binding and reports the existing tracking error; the affected
-observation is not queued. Other resolvable recent books and already durable
-reports remain eligible for their normal local queue handling. Explicitly
-opening the downloaded file through YBX retains its existing rebind behavior.
+A same-sized replacement must not contribute a new stock position to a
+previously cached document digest. Collection checks the known file size and
+asks the stock ledger to verify the existing bounded KOReader partial MD5 only
+when an observation would actually change its pending head or successor
+(including cancellation of a superseded successor). A genuine no-op against
+the head, successor or acknowledged position needs **no EPUB sample reads**.
+The manual sync result reuses the same recent/linked counts, without a second
+scan. A first uncached identity still uses the existing bounded hash.
 
-Each recheck reads at most twelve 1-KiB EPUB samples, checks size before and
-after hashing, adds no private files and preserves the 32-entry hash cache.
+A detected size/digest change or an unsuccessful read during verification
+keeps the previous binding and reports the existing tracking error; the
+affected observation is not queued and cannot delete a prior successor.
+Other resolvable recent books and already durable reports remain eligible for
+normal local queue handling. A real queue write/format error remains a queue
+error. Explicitly opening the downloaded file through YBX retains its existing
+clear/rebind behavior.
+
+Each necessary recheck reads at most twelve 1-KiB EPUB samples, checks size
+before and after hashing, adds no private files and preserves the 32-entry hash
+cache. With 18 unchanged cached recent books, the synthetic stock collection
+and manual action each perform 18 cheap size checks and zero EPUB sample reads.
 This is not a full-file hash or an atomic snapshot of concurrent SD changes:
-edits outside the sampled ranges, an evicted cache entry and stale native
-reader metadata are outside this bounded guard. A physical slow-SD
-responsiveness and rebind test is still required. No time observations,
-position coordinate changes, provider behavior, release version or existing
-artifact are part of this source-only patch.
+edits outside the sampled ranges, an evicted cache entry, unchanged readings
+without an attempted ledger update and stale native reader metadata are
+outside this bounded guard. A physical slow-SD responsiveness and rebind test
+is still required. No time observations, position coordinate changes, provider
+behavior, release version or existing artifact are part of this source-only
+patch.
 
 ## Studio catalogue availability (source-only follow-on)
 

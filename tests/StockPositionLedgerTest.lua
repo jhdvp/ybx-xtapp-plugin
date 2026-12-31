@@ -192,10 +192,13 @@ for _,paged in ipairs({false,true})do
   local reads,read_bytes,hashes=f.counters()
   local original=sync.head(ctx)
   eq(original.document,f.a);eq(original.progress,'40.00');eq(sync.pending(ctx),1)
-  eq(sync.collect(ctx),0)
+  f.reset_counts()
+  eq(sync.collect(ctx),0);eq(f.counters(),0)
   -- A same-sized replacement must neither send new bytes using OLD identity
   -- nor infer a new document/position from the still-stale stock reader row.
-  f.labels['a.epub']='b';books[1].percent=63
+  f.labels['a.epub']='b'
+  f.reset_counts();eq(sync.collect(ctx),0);eq(f.counters(),0)
+  books[1].percent=63
   local accepted,reason=sync.collect(ctx)
   assert(accepted==nil and reason=='file_changed','same-size replacement must not enqueue under the old identity')
   eq(reads,1);eq(read_bytes,1024);eq(hashes,1)
@@ -258,3 +261,86 @@ do
   eq(next(f.ctx.storage.data),nil)
 end
 print('PASS stock identity: maximum twelve 1-KiB SD samples, bounded hash payload, no new private files')
+
+-- E-ink/SD budget: populate a recent list of eighteen very large virtual
+-- files, never allocate the EPUBs. Only simulated 1-KiB blocks are returned.
+do
+  package.loaded['app.sync']=nil;package.loaded['app.stock_queue']=nil
+  local sync=require('app.sync')
+  local store=storage()
+  local books,labels,names,hashes={}, {}, {}, {'6892d1f7efaca3b927bb922675804b9d','4429b0decb6b93067dc62f13b1d952e2','969777ac671a12eb58ab2fe063bfed4e','e1530ef0ffa4e6c032592b029135b701','9b426a12dc076a1d04706483d2c7618f','468330f3f5de4a7dd547f401c714d75f','9824cf7c585a9edb20a30107ceecf67e','3f4024e73689d1aaea76c81bdfba1223','ebf994a838d7258473a7d281f23d30e0','1259e67c510e59a40f2e55a04425297a','b16f802f73543c54226c3755367ef30b','0774915fdf45746539bc14e6114876b5','b58bf5f1cbd4e06846d9c3cf91a34440','b1830399756d3cfd7ea3ea07b84cf3e4','20c34131bbd4a2e622c523344a123af8','bce4c32737371101413668a6b30cc20b','c1c0c69df50798d91a3ad804a6b49004','9f6212475b0e515e6720323d367a6b11'}
+  local reads,stats,reader_calls,serial=0,0,0,0
+  local ctx={state={event_owner=('a'):rep(32),downloads={}},storage=store,json=json,
+    save_state=function()end,clock={now=function()return {epoch_sec=500}end},
+    random={uuid=function()serial=serial+1;return 'budget-'..serial end},
+    budget={extend=function()end},reader={books=function()reader_calls=reader_calls+1;return books end}}
+  ctx.files={size=function(_,name)stats=stats+1;return labels[name] and 1073742848 end,
+    read=function(_,name,offset,length)
+      reads=reads+1;assert(length==1024 and offset>=0 and offset<=1073741824)
+      return string.char(64+assert(labels[name])):rep(length)
+    end}
+  ctx.hash={md5=function(_,data)
+    local idx=data:byte(1)-64
+    assert(#data==12288 and data==string.char(64+idx):rep(12288))
+    return assert(hashes[idx])
+  end}
+  for i=1,18 do
+    local name=('b%02d.epub'):format(i)
+    names[i]=name;labels[name]=i
+    ctx.state.downloads[i]={file=name}
+    books[i]={title='Book '..i,author='Author',percent=40}
+    assert(sync.link_launch(ctx,name,{id=tostring(i),title=books[i].title,author='Author'}))
+    eq(sync.document_for(ctx,{file=name}),hashes[i])
+  end
+  -- First durable observation requires each digest; existing frozen reports
+  -- and already ACKed values both permit zero EPUB reads on subsequent sync.
+  reads,stats,reader_calls=0,0,0
+  local added,err,recent,linked=sync.collect(ctx)
+  eq(added,18);eq(err,nil);eq(recent,18);eq(linked,18);eq(reads,216)
+  reads,stats,reader_calls=0,0,0
+  added,err,recent,linked=sync.collect(ctx)
+  eq(added,0);eq(err,nil);eq(recent,18);eq(linked,18)
+  eq(reads,0);eq(stats,18);eq(reader_calls,1)
+  for i=1,18 do assert(sync.finish(ctx,sync.head(ctx))) end
+  eq(sync.pending(ctx),0)
+  reads,stats,reader_calls=0,0,0
+  added,err,recent,linked=sync.collect(ctx)
+  eq(added,0);eq(err,nil);eq(recent,18);eq(linked,18)
+  eq(reads,0);eq(stats,18);eq(reader_calls,1)
+  -- Run the actual generated manual sync UI from index.lua. It must not
+  -- reread reader:books or resolve/rehash the same recent rows a second time.
+  local source=appSource
+  if type(source)~='string' then
+    local fd=assert(io.open('index.lua','rb'));source=fd:read('*a');fd:close()
+  end
+  local first=assert(source:find('local function sync_reader_events(',1,true))
+  local last=assert(source:find('local function refresh_sleep_card(',first,true))
+  local displayed
+  local scope=setmetatable({c=ctx,token='synthetic',Sync=sync,reader_supported=function()return false end,
+    Reading={recent=function()error('duplicate recent scan')end},
+    say=function(key)displayed=key end,request=function()error('unexpected network')end},{__index=_G})
+  local manual=assert(load(source:sub(first,last-1)..'\nreturn sync_reader_events','@generated manual sync','t',scope))()
+  reads,stats,reader_calls=0,0,0
+  manual(false)
+  eq(displayed,'sync_none');eq(reads,0);eq(stats,18);eq(reader_calls,1)
+  -- One changed position uses at most the existing twelve sample reads.
+  books[7].percent=50;reads=0;eq(sync.collect(ctx),1);eq(reads,12)
+  local original=sync.head(ctx);eq(original.document,hashes[7]);eq(original.progress,'50.00')
+  -- A legitimate successor is captured, then a different file of identical
+  -- size must not cancel that successor by repeating the frozen head value.
+  books[7].percent=60;reads=0;eq(sync.collect(ctx),1);eq(reads,12);eq(sync.pending(ctx),2)
+  labels[names[7]]=6;books[7].percent=50;books[8].percent=65;reads=0
+  added,err=sync.collect(ctx);eq(added,nil);eq(err,'file_changed');eq(reads,24)
+  eq(sync.pending(ctx),3);eq(sync.head(ctx).id,original.id)
+  assert(sync.finish(ctx,original))
+  local tail=sync.head(ctx);eq(tail.document,hashes[7]);eq(tail.progress,'60.00')
+  assert(sync.finish(ctx,tail));eq(sync.head(ctx).document,hashes[8]);eq(sync.head(ctx).progress,'65.00')
+  assert(sync.finish(ctx,sync.head(ctx)));eq(sync.pending(ctx),0)
+  -- A real storage failure remains a queue I/O failure, not identity refusal.
+  labels[names[7]]=7;books[7].percent=60;books[9].percent=70
+  local good_write=store.write;store.write=function()return nil,'io_error'end
+  added,err=sync.collect(ctx);eq(added,nil);eq(err,'stock_queue_io');eq(sync.pending(ctx),0)
+  store.write=good_write
+  eq(sync.collect(ctx),1);eq(sync.head(ctx).document,hashes[9]);eq(sync.head(ctx).progress,'70.00')
+end
+print('PASS stock identity: 18 frozen/ACKed observations and manual action use zero EPUB samples; changed head/tail <=12 each; refusal cannot cancel a valid tail; queue I/O distinct')

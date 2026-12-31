@@ -70,6 +70,107 @@ The old 32-report FIFO could evict its oldest **unacknowledged** position, and i
 
 The stock ledger supports at most 96 × 24 document slots and reserves two private filenames for each page. The stock ledger and the download index **share** the same device file/state quotas, so neither format maximum is a promise of capacity. The 16 KiB app-state and 512-file private-directory limits and free SD space can all lower real capacity. Hardware testing should measure reader responsiveness and capacity with both a large downloaded library and stock pending positions present.
 
+### Stock document identity recheck (source-only follow-on)
+
+A same-sized replacement must not contribute a new stock position to a
+previously cached document digest. Collection checks the known file size and
+asks the stock ledger to verify the existing bounded KOReader partial MD5 only
+when an observation would actually change its pending head or successor
+(including cancellation of a superseded successor). A genuine no-op against
+the head, successor or acknowledged position needs **no EPUB sample reads**.
+The manual sync result reuses the same recent/linked counts, without a second
+scan. A first uncached identity still uses the existing bounded hash.
+
+A detected size/digest change or an unsuccessful read during verification
+keeps the previous binding and reports the existing tracking error; the
+affected observation is not queued and cannot delete a prior successor.
+Other resolvable recent books and already durable reports remain eligible for
+normal local queue handling. A real queue write/format error remains a queue
+error. Explicitly opening the downloaded file through YBX retains its existing
+clear/rebind behavior.
+
+Each necessary recheck reads at most twelve 1-KiB EPUB samples, checks size
+before and after hashing, adds no private files and preserves the 32-entry hash
+cache. With 18 unchanged cached recent books, the synthetic stock collection
+and manual action each perform 18 cheap size checks and zero EPUB sample reads.
+This is not a full-file hash or an atomic snapshot of concurrent SD changes:
+edits outside the sampled ranges, an evicted cache entry, unchanged readings
+without an attempted ledger update and stale native reader metadata are
+outside this bounded guard. A physical slow-SD responsiveness and rebind test
+is still required. No time observations, position coordinate changes, provider
+behavior, release version or existing artifact are part of this source-only
+patch.
+
+### Stock position ACK and bounded queue drain (source-only follow-on)
+
+The generated Studio client previously sent only one durable position per
+launch/manual action even if more remained. It also inherited the generic
+automatic mirror fallback on an ambiguous position PUT. That wire body has
+no server-visible stable event ID or original observation time, so an absent
+reply does not prove a write was rejected.
+
+On one existing launch/manual action, take one reader scan, then advance at
+most 18 frozen reports on subsequent idle ticks. Continue only after a
+HTTP 200 JSON reply identifies the exact detached document and supplies a
+valid integer server-arrival timestamp, and the existing ledger has
+durably acknowledged the precise owner/document/ID/sequence/position.
+Freeze and recheck the next strictly later queued sequence under the same
+owner and token. No extra reader scan, new ID or position, automatic repeat
+after timeout/ambiguous/refused response, or new receipt protocol. A generic,
+missing or mismatched 2xx reply leaves the head pending and displays the
+localized unconfirmed-receipt message (13 locales). The backend response is evidence of local acceptance
+only (including `upstream_held`); the timestamp is not original reading time
+or provider delivery. The same document/timestamp reply is present in server
+commits `971a7600`, `fbeca388` and `a28d8f39`. Older/unqualified servers lacking
+that reply preserve the pending item, rather than inventing acceptance.
+
+Only stock position PUT disables automatic mirror failover on missing
+status and accepts exactly one terminal callback per request, including nil
+or explicit refusal. Key acquisition accepts one terminal callback per hop;
+its normal mirror fallback remains, but old-hop duplicates cannot change the
+key or session. Later callbacks cannot alter the ledger, UI or retry clock; established catalogue and other request behavior, manual server
+selection and previously confirmed 404/422 refusal/drop policy are unchanged
+(the batch stops on either). Existing persistent FIFO/ACK/head/successor
+logic remains intact. No guarantee that the server understands the original
+time of a later manual/reopen retry: this stock firmware wire protocol does
+not carry it. Native CrossPoint measured event drains and Legacy are
+unchanged. An unverified later retry must not be presented as safe provider
+delivery.
+
+This patch follows the exact Stock identity recheck source stack. The
+independent native event-tail work in #22 changed receipt-pinned base
+entrypoints directly. The generated snapshot overlay below ports that exact
+native change after the stock-drain overlay; do not merge #22 directly into
+the pinned base or replace receipts to bypass the existing preparation check. No version/artifact/publish change.
+Physical slow-SD, reconnect, actual firmware, native-width and complete
+receipt-pinned preparation/release qualification remain separate.
+
+## Native measured-reader snapshot protection (source-only follow-on)
+
+The final generated overlay ports #22 at exact `bf333dd32b64fdbeb5e9f99b17427ba7aff63164`
+to both Legacy and Studio without changing any receipt-pinned input, version,
+stock position flow, producer or wire format. Only the native reader queue
+tail changes: guard both acknowledged-prefix removal and ineligible-tail
+cleanup by re-reading the exact observed bytes and checking the same owner
+and token. Report read/write failure or drift and preserve the queue rather
+than claiming success. Reject owner/token drift before sending. The existing
+paged book lookup is retained, including the index-not-ready error and the
+reader-map fallback. Legacy 2xx acknowledgement, 409/500/503 retention and
+original firmware session identifiers/timestamps/duration are unchanged; a
+local time receipt on a non-2xx position response is not a position ACK.
+
+The compare/read/write guard is not an atomic CAS. Host-level producer/write
+exclusion, physical SD/suspend/durability and Lua32 remain separate gates.
+No generated artifact, version, stable receipt, native producer or transport
+change is made here; do not merge the original direct-source #22 into pinned
+inputs.
+
+After preparation, run
+`lua5.4 tests/ReaderEventSnapshotTest.lua <staged-dir>` from the repository root.
+`python3 tests/test_reader_event_snapshot_profile.py` independently prepares
+and reverses only this overlay to verify exact normalized #22 native bodies,
+unchanged surrounding generated source, and the original #24 native bodies.
+
 ## Studio catalogue availability (source-only follow-on)
 
 The aggregate Reading/All list can legitimately report warnings or

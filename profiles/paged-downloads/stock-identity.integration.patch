@@ -1,0 +1,161 @@
+--- a/ybx-studio/app/sync.lua
++++ b/ybx-studio/app/sync.lua
+@@ -52,11 +52,12 @@
+ -- 1024 bytes each, offsets past the end skipped, the surviving blocks fed to MD5
+ -- in order. This is not a hash of the whole file, and it must be computed over
+ -- the exact bytes the device reads: repacking the EPUB changes it.
+-function M.partial_md5(ctx, store, name)
++function M.partial_md5(ctx, store, name, expected_size)
+   if type(ctx.hash) ~= 'table' or type(ctx.hash.md5) ~= 'function' then return nil, 'no_hash' end
+   if not store then return nil, 'no_store' end
+   local ok, size = pcall(function() return store:size(name) end)
+   if not ok or type(size) ~= 'number' or size <= 0 then return nil, 'no_file' end
++  if expected_size and size ~= expected_size then return nil, 'file_changed' end
+ 
+   if ctx.budget and type(ctx.budget.extend) == 'function' then ctx.budget:extend() end
+   local hash = ctx.hash
+@@ -86,9 +87,21 @@
+   return nil, 'hash_format'
+ end
+ 
+--- The document id for a downloaded book, cached because hashing touches the card.
+--- A cache entry is valid only while the file size is unchanged.
+-function M.document_for(ctx, record)
++-- Check size around the same existing bounded partial hash. A partial hash
++-- does not prove a whole-file or concurrent-write snapshot.
++local function current_document(ctx, store, file, size)
++  local document, reason = M.partial_md5(ctx, store, file, size)
++  if not document then return nil, reason end
++  local ok_after, after = pcall(function() return store:size(file) end)
++  if not ok_after or type(after) ~= 'number' or after <= 0 then return nil, 'no_file' end
++  if after ~= size then return nil, 'file_changed' end
++  return document
++end
++
++-- The cached digest belongs to the bytes previously bound at launch. Stock
++-- collection defers rehashing until an observation will change the durable
++-- ledger. An unchanged observation cannot create or retire a pending report.
++function M.document_for(ctx, record, defer_verification)
+   if type(record) ~= 'table' or type(record.file) ~= 'string' then return nil, 'no_record' end
+   local state = ctx.state
+   if type(state) ~= 'table' then return nil, 'no_state' end
+@@ -99,13 +112,23 @@
+ 
+   state.doc_hashes = type(state.doc_hashes) == 'table' and state.doc_hashes or {}
+   local cached = state.doc_hashes[record.file]
+-  if type(cached) == 'table' and cached.doc and cached.size == size then
+-    return cached.doc
+-  end
+-
+-  local document, reason = M.partial_md5(ctx, store, record.file)
++  if type(cached) == 'table' and cached.doc then
++    if cached.size ~= size then return nil, 'file_changed' end
++    local expected = cached.doc
++    local function verify()
++      local document, reason = current_document(ctx, store, record.file, size)
++      if not document then return nil, reason end
++      if document ~= expected then return nil, 'file_changed' end
++      return true
++    end
++    if defer_verification then return expected, nil, verify end
++    local verified, reason = verify()
++    if not verified then return nil, reason end
++    return expected
++  end
++
++  local document, reason = current_document(ctx, store, record.file, size)
+   if not document then return nil, reason end
+-
+   -- The cache is bounded: drop the oldest entries past 32.
+   local count = 0
+   for _ in pairs(state.doc_hashes) do count = count + 1 end
+@@ -199,31 +222,41 @@
+ 
+ function M.collect(ctx)
+   local reader=M.reader(ctx)
+-  if not reader then return 0 end
++  if not reader then return 0,nil,0,0 end
+   local ok,books=pcall(function()return reader:books()end)
+   if not ok or type(books)~='table' then return nil,'stock_reader_io' end
+-  local added=0
++  local added,identity_failure,recent,linked=0,nil,0,0
+   for i,book in ipairs(books)do
+     -- SDK §22 returns at most 18 recent books; card I/O counts against the callback.
++    if i>18 then break end
+     if i%4==1 and ctx.budget and type(ctx.budget.extend)=='function' then ctx.budget:extend() end
+     if type(book)=='table' then
++      recent=recent+1
+       local v=M.progress_pair(book.percent)
+-      local d=v and M.document_for_reader_book(ctx,book)
++      local d,identity_error,verify
++      if v then d,identity_error,verify=M.document_for_reader_book(ctx,book,true) end
+       if M.download_index and M.download_index.owns(ctx) and not M.download_index.ready() then return nil,'index_io' end
++      if identity_error then identity_failure=identity_failure or identity_error end
+       if d then
+-        local changed,err=Queue.observe(ctx,d,v,function()return report_identity(ctx)end)
+-        if not changed then return nil,err end
+-        added=added+changed
++        linked=linked+1
++        local changed,err,identity_refused=Queue.observe(ctx,d,v,function()return report_identity(ctx)end,verify)
++        if not changed then
++          if not identity_refused then return nil,err end
++          identity_failure=identity_failure or err
++        else
++          added=added+changed
++        end
+       end
+     end
+   end
+-  return added
++  if identity_failure then return nil,identity_failure,recent,linked end
++  return added,nil,recent,linked
+ end
+ 
+ -- Which downloaded file the reader is on. ctx.reader's id is the firmware's own
+ -- and says nothing about the server, so the file is found through the reading
+ -- position the app recorded when it handed the file over.
+-function M.document_for_reader_book(ctx, book)
++function M.document_for_reader_book(ctx, book, defer_verification)
+   if type(book) ~= 'table' then return nil end
+   local state = ctx.state
+   local links = type(state) == 'table' and state.links or nil
+@@ -233,7 +266,8 @@
+   if author=='' then author=nil end
+   if M.download_index and M.download_index.owns(ctx) and M.download_index.paged() then
+     local file=M.download_index.linked(title,author,state.event_owner)
+-    return file and M.document_for(ctx,{file=file}) or nil
++    if file then return M.document_for(ctx,{file=file},defer_verification) end
++    return nil
+   end
+   if type(links) ~= 'table' then return nil end
+   local present={}
+@@ -250,7 +284,7 @@
+       end
+     end
+   end
+-  if matched then return M.document_for(ctx,{file=matched}) end
++  if matched then return M.document_for(ctx,{file=matched},defer_verification) end
+   return nil
+ end
+ 
+--- a/ybx-studio/index.lua
++++ b/ybx-studio/index.lua
+@@ -1459,16 +1459,13 @@
+     -- KOReader partial MD5 of the EPUB bytes; /events only records telemetry and
+     -- is not position sync.
+     local current_owner,current_token=c.state.event_owner,token
+-    local _,capture_error=Sync.collect(c)
++    local _,capture_error,recent,linked=Sync.collect(c)
+     local pending,read_error=Sync.head(c)
+     if read_error then say('sync_queue_error');return end
+     if capture_error and not pending then say('sync_track_failed');return end
+     if not pending then
+       if silent then return end
+-      local recent=Reading.recent(c,18)
+-      local linked=0
+-      for _,book in ipairs(recent) do if Sync.document_for_reader_book(c,book) then linked=linked+1 end end
+-      if #recent==0 then say('sync_no_reading','')
++      if recent==0 then say('sync_no_reading','')
+       elseif linked==0 then say('sync_no_reader_match','')
+       else say('sync_none','') end
+       return

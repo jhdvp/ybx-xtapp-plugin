@@ -1,0 +1,335 @@
+--- a/ybx-studio/index.lua
++++ b/ybx-studio/index.lua
+@@ -286,6 +286,7 @@
+  sync_none={'Nothing to send.','Отправлять нечего.','Жіберетін ештеңе жоқ.'},
+  sync_reader_title={'Reading statistics from this reader','Статистика чтения с этого устройства','Осы құрылғыдағы оқу статистикасы'},
+ sync_accepted={'YBX accepted the position. Yandex delivery is separate.','YBX принял позицию. Доставка в Яндекс — отдельно.','YBX позицияны қабылдады. Яндекске жеткізу — бөлек.'},
++sync_ack_unknown={'Position acceptance not confirmed. Kept queued. Check connection and server compatibility.','Приём позиции не подтверждён. Отчёт в очереди. Проверьте связь и совместимость сервера.','Оқу орнының қабылданғаны расталмады. Есеп кезекте. Байланыс пен сервер үйлесімділігін тексеріңіз.'},
+ sync_unmapped={'YBX does not know this book (unmapped), so the report was dropped.','YBX не знает эту книгу (unmapped), отчёт удалён.','YBX бұл кітапты білмейді (unmapped), есеп жойылды.'},
+ sync_no_key={"The KOSync key is missing or was rejected. Open KOSync settings and get the setup details.","Ключ KOSync отсутствует или отклонён. Откройте настройки KOSync и получите данные подключения.","KOSync кілті жоқ немесе қабылданбады. KOSync баптауларын ашып, қосылу деректерін алыңыз."},
+ sync_rate_limited={'YBX asked to slow down. The report stays queued.','YBX просит снизить частоту. Отчёт останется в очереди.','YBX жиілікті азайтуды сұрайды. Есеп кезекте қалады.'},
+@@ -479,7 +480,7 @@
+       local k,v=line:match('^([%l%d_]+)\t([^\t\r\n]+)$')
+       if not k or not STR[k] or t[k] then return nil end
+       t[k]=v;count=count+1;bytes=bytes+#line+1
+-      if count>339 or bytes>size then return nil end
++      if count>340 or bytes>size then return nil end
+     end
+-    if count==339 and bytes==size then return t end
++    if count==340 and bytes==size then return t end
+     return nil
+@@ -1010,8 +1011,11 @@
+ -- there. CrossPoint has no ctx.files, so storage is used.
+ local book_store, book_save = nil, 'storage'
+ local events = {}
+-local auto_reader_sync = false
+-local reader_supported
++local auto_reader_sync = false
++-- Advance a foreground stock batch only after an exact durable local ACK.
++-- Never persist the batch or retry an uncertain request.
++local stock_drain = nil
++local reader_supported
+ local clear_partial
+ local function header(resp,name)
+   for k,v in pairs(resp.headers or {}) do if tostring(k):lower()==name then return v end end
+@@ -1212,7 +1216,7 @@
+   return done
+ end
+ function F.revoke_view()
+-  ui.auto_pair=false;ui.auto_library=false;auto_reader_sync=false;view='revoke_cleanup';redraw('')
++  stock_drain=nil;ui.auto_pair=false;ui.auto_library=false;auto_reader_sync=false;view='revoke_cleanup';redraw('')
+ end
+ -- A session boundary invalidates both a pending background check and any
+ -- native offer dialog already shown (which need not reply until much later).
+@@ -1235,8 +1239,9 @@
+         if not ok or not cleared then say('account_kept');return false end
+       end
+     end -- a revoke cleanup has already attempted and verified all producer stops
+-    F.update_session_reset()
+-    events={};c.state.event_owner=event_id()
++    F.update_session_reset()
++    stock_drain=nil
++    events={};c.state.event_owner=event_id()
+     F.diagnostics_cancel();ui.diagnostics_collect=true
+     c.state.kosync_key=nil;c.state.sync_status=nil;c.state.links=nil;c.state.doc_hashes=nil
+   end
+@@ -1249,8 +1254,12 @@
+ local function request(path, body, auth, done, headers, on_data, save, timeout, method)
+   if busy then return end
+   if now()<retry_at then say('err_wait'); return end
+-  quiet_cancel()
+-  headers=headers or {}
++  quiet_cancel()
++  -- Stock KoSync PUT has no server-visible event identity or original time.
++  -- A missing response cannot prove that the position was not accepted.
++  local stock_position=method=='PUT' and (path=='/kosync/syncs/progress' or path:match('^/kosync/syncs/progress%?')~=nil)
++  local terminal_once=stock_position or path=='/auth/kosync-key'
++  headers=headers or {}
+   if auth then headers.Authorization='Bearer '..token end
+   if type(body)=='table' then headers['Content-Type']='application/json' end
+   busy=true; selected_index=1; keep_wifi(true); request_started=now(); request_id=request_id+1
+@@ -1263,8 +1272,15 @@
+     F.request_deadline=now()+(timeout or 30000)+5000
++    local callback_seen=false
+     local ok, handle, err=pcall(function()
+       return c.net:request({url=url,method=method or (body and 'POST' or 'GET'),
+         body=type(body)=='string' and body or body and c.json:encode(body) or nil,headers=headers,timeout_ms=timeout or 30000,save=save},function(net_ctx,resp)
+         if generation~=request_id then return end
++        -- Each stock PUT or key-acquisition hop may complete once, even nil.
++        -- A valid key fallback uses a fresh hop; stale callbacks cannot affect it.
++        if terminal_once then
++          if callback_seen then return end
++          callback_seen=true
++        end
+         -- API 2.x has no streaming: the body arrives complete in resp.body. Feed it
+         -- to the caller's chunk handler once so accumulate-and-verify paths work.
+         if on_data and type(resp)=='table' and type(resp.body)=='string' and #resp.body>0 then
+@@ -1277,7 +1293,7 @@
+         local status=type(resp)=='table' and tonumber(resp.status) or 0
+         local host=host_of(url)
+         -- Unreachable host: move on to the next one (Auto mode, nothing received yet).
+-        if path~='/auth/revoke' and status<=0 and host and hops<#F.auto_order-1 and not received and not save and server_mode()=='auto' then
++        if not stock_position and path~='/auth/revoke' and status<=0 and host and hops<#F.auto_order-1 and not received and not save and server_mode()=='auto' then
+           request_started=now();send(F.next_host(host)..url:sub(#host+1),hops+1);return
+         end
+         busy=false; active=nil
+@@ -1471,17 +1487,28 @@
+   if minutes>=60 then return T('sync_reader_hour',math.floor(minutes/60),minutes%60) end
+   return T('sync_reader_min',minutes)
+ end
+-local function sync_reader_events(silent,confirmed)
+-  if token=='' then say('connect_first');return end
+-  -- Without the CrossPoint firmware the progress comes from ctx.reader instead of
+-  -- the firmware event queue; both end up in the same /events request.
+-  if not reader_supported() then
++local function sync_reader_events(silent,confirmed,continuation)
++  if token=='' then stock_drain=nil;say('connect_first');return end
++  -- Without CrossPoint firmware, ctx.reader supplies positions for KoSync.
++  if continuation and reader_supported() then return end
++  if not reader_supported() then
++    if busy then return end
++    stock_drain=nil;auto_reader_sync=false
+     -- Position goes to the KOSync route as the guide describes, keyed by the
+     -- KOReader partial MD5 of the EPUB bytes; /events only records telemetry and
+     -- is not position sync.
+-    local current_owner,current_token=c.state.event_owner,token
+-    local _,capture_error,recent,linked=Sync.collect(c)
+-    local pending,read_error=Sync.head(c)
++    local current_owner,current_token=c.state.event_owner,token
++    local capture_error,recent,linked
++    local batch=continuation
++    if batch then
++      if batch.owner~=current_owner or batch.token~=current_token or batch.left<1 then return end
++      capture_error=batch.capture_error
++    else
++      local added
++      added,capture_error,recent,linked=Sync.collect(c)
++      batch={owner=current_owner,token=current_token,left=18,capture_error=capture_error}
++    end
++    local pending,read_error=Sync.head(c)
+     if read_error then say('sync_queue_error');return end
+     if capture_error and not pending then say('sync_track_failed');return end
+     if not pending then
+@@ -1491,18 +1518,27 @@
+       else say('sync_none','') end
+       return
+     end
+-    local body=Sync.position_body(c,pending.document,pending.progress)
+-    if not body then say('sync_no_document','');return end
++    if type(current_owner)~='string' or current_owner=='' or pending.owner~=current_owner
++      or type(pending.sequence)~='number' or not math.tointeger(pending.sequence) then say('sync_queue_error');return end
++    local expected=batch.expected
++    if expected and (pending.id~=expected.id or pending.sequence~=expected.sequence
++        or pending.document~=expected.document or pending.progress~=expected.progress
++        or pending.owner~=expected.owner) then say('sync_queue_error');return end
++    batch.expected=pending
++    local body=Sync.position_body(c,pending.document,pending.progress)
++    if not body then say('sync_no_document','');return end
+     -- /kosync accepts Basic("ybx:<kosync key>"), the same checker as /users/auth;
+     -- the app token is not used on this route.
+     local key=Sync.kosync_key(c)
+-    if not key then
+-      -- The key is issued by the server; fetch it once, then continue where we left off.
+-      request('/auth/kosync-key','',true,function(resp,status)
++    if not key then
++      -- Only the initial operation may obtain a key. Continue the same frozen
++      -- head without scanning the reader again or obtaining a second key.
++      if continuation then say('sync_no_key','');return end
++      request('/auth/kosync-key','',true,function(resp,status)
+         if c.state.event_owner~=current_owner or token~=current_token then return end
+         local issued=status==200 and type(decode(resp))=='table' and decode(resp).kosync_key or nil
+         if type(issued)=='string' and issued:match('^kosync_[%w_-]+$') and #issued<=256 then
+-          c.state.kosync_key=issued;c:save_state();sync_reader_events(silent);return
++          c.state.kosync_key=issued;c:save_state();stock_drain=batch;return
+         end
+         say('sync_no_key','')
+       end)
+@@ -1515,14 +1551,30 @@
++        local confirmation=decode(resp)
++        if status~=200 or type(confirmation)~='table' or confirmation.document~=pending.document
++          or type(confirmation.timestamp)~='number' or not math.tointeger(confirmation.timestamp)
++          or confirmation.timestamp<0 then say('sync_ack_unknown');return end
+         if not Sync.finish(c,pending) then say('sync_sd_error');return end
+         Sync.mark_status(c,pending,'ybx')
+         local count=Sync.pending(c)
+-        if capture_error then say('sync_track_failed') elseif not count then say('sync_queue_error') else say('sync_accepted',count) end
++        if capture_error then say('sync_track_failed') elseif not count then say('sync_queue_error') else
++          say('sync_accepted',count)
++          -- This is a new, already-durable report, not a retry of the
++          -- previous request. Freeze the expected exact successor before
++          -- yielding to the UI; never capture new reader data in this batch.
++          if count>0 and batch.left>1 then
++            local successor,read_error=Sync.head(c)
++            if read_error or not successor or successor.owner~=current_owner
++              or type(successor.sequence)~='number' or not math.tointeger(successor.sequence) or successor.sequence<=pending.sequence
++              or successor.id==pending.id then say('sync_queue_error');return end
++            stock_drain={owner=current_owner,token=current_token,left=batch.left-1,expected=successor}
++          end
++        end
+       elseif status==404 or status==422 then
+         if not Sync.drop(c,pending) then say('sync_queue_error') elseif capture_error then say('sync_track_failed') else say('sync_unmapped',status) end
+       elseif capture_error then say('sync_track_failed')
+       elseif status==429 then
+         -- Rate limited: the report stays queued and is retried, nothing is lost.
+         say('sync_rate_limited','')
+       elseif status==401 or status==403 then
+         say('sync_no_key',status)
+-      else say('sync_pending',status) end
++      else say('sync_ack_unknown') end
+     end,{Authorization='Basic '..F.b64('ybx:'..key)},nil,nil,nil,'PUT')
+@@ -3102,7 +3154,7 @@
+   end
+   F.diagnostics_cancel()
+   ui.diagnostics_collect=true;ui.diagnostics_next=0;ui.diagnostics_failures=0
+-  message='';auto_reader_sync=false
++  message='';auto_reader_sync=false;stock_drain=nil
+   -- §08: only en/ru are both system locales and YBX locales. The other
+   -- native languages are manually selectable, independent of the firmware UI.
+   local saved=LANGS.resolve(c.state.lang)
+@@ -3791,7 +3843,13 @@
+     F.drop_pair();view='pair_expired';redraw('');return
+   end
+   if ui.auto_library and not busy then ui.auto_library=false;catalog();return end
+-  if auto_reader_sync and not busy then auto_reader_sync=false;sync_reader_events(true) end
++  -- A successful durable ACK may advance one frozen head on a later tick.
++  -- No timeout, refusal, missing callback or ambiguous response schedules this.
++  if stock_drain and not busy and not pairing and now()>=retry_at then
++    local next_batch=stock_drain;stock_drain=nil
++    sync_reader_events(true,nil,next_batch);return
++  end
++  if auto_reader_sync and not busy then auto_reader_sync=false;sync_reader_events(true) end
+   if bg.handle and bg.started and now()-bg.started>=25000 then quiet_cancel() end
+   if busy and now()>=F.request_deadline then
+     request_id=request_id+1
+@@ -3803,8 +3861,9 @@
+   F.diagnostics_tick()
+   prefetch()
+ end
+-function on_leave()
+-  F.drop_receipt()
++function on_leave()
++  stock_drain=nil
++  F.drop_receipt()
+   F.update_session_reset()
+   ui.update_downloading=nil
+   F.diagnostics_cancel()
+--- a/ybx-studio/data/i18n-az.tsv
++++ b/ybx-studio/data/i18n-az.tsv
+@@ -276,6 +276,7 @@
+ stores_title	Mağazaları qoş
+ support_title	Kömək və diaqnostika
+ sync_accepted	YBX oxu mövqeyini qəbul etdi. Yandex-ə çatdırılma ayrıdır.
++sync_ack_unknown	Oxu mövqeyinin qəbulu təsdiqlənmədi. Hesabat növbədə saxlanılıb. Bağlantını və server uyğunluğunu yoxlayın.
+ sync_before_sleep	Yuxudan əvvəl sinxronlaşdır
+ sync_done	Oxu gedişi sinxronlaşdırıldı.
+ sync_downloads	Endirmə hesabatlarını göndər
+--- a/ybx-studio/data/i18n-be.tsv
++++ b/ybx-studio/data/i18n-be.tsv
+@@ -276,6 +276,7 @@
+ stores_title	Падключыць крамы
+ support_title	Даведка і дыягностыка
+ sync_accepted	YBX прыняў пазіцыю чытання. Дастаўка ў Яндэкс адбываецца асобна.
++sync_ack_unknown	Прыём пазіцыі не пацверджаны. Справаздача ў чарзе. Праверце сувязь і сумяшчальнасць сервера.
+ sync_before_sleep	Сінхранізаваць перад сном
+ sync_done	Пазіцыя чытання сінхранізавана.
+ sync_downloads	Даслаць справаздачы пра спампоўванне
+--- a/ybx-studio/data/i18n-hy.tsv
++++ b/ybx-studio/data/i18n-hy.tsv
+@@ -276,6 +276,7 @@
+ stores_title	Միացնել խանութները
+ support_title	Օգնություն և ախտորոշում
+ sync_accepted	YBX-ն ընդունել է ընթերցման դիրքը։ «Yandex»-ին այն ուղարկվում է առանձին։
++sync_ack_unknown	Ընթերցման դիրքի ընդունումը հաստատված չէ։ Հաշվետվությունը հերթում է։ Ստուգեք կապն ու սերվերի համատեղելիությունը։
+ sync_before_sleep	Համաժամացնել քնելուց առաջ
+ sync_done	Ընթերցման դիրքը համաժամացվել է։
+ sync_downloads	Ուղարկել ներբեռնումների հաշվետվությունները
+--- a/ybx-studio/data/i18n-ka.tsv
++++ b/ybx-studio/data/i18n-ka.tsv
+@@ -276,6 +276,7 @@
+ stores_title	მაღაზიების დაკავშირება
+ support_title	დახმარება და დიაგნოსტიკა
+ sync_accepted	YBX-მა კითხვის პოზიცია მიიღო. Yandex-ში გაგზავნა ცალკე ხდება.
++sync_ack_unknown	კითხვის პოზიციის მიღება არ დადასტურდა. ცნობა რიგშია. შეამოწმეთ კავშირი და სერვერის თავსებადობა.
+ sync_before_sleep	ძილის წინ სინქრონიზაცია
+ sync_done	წაკითხული ადგილი სინქრონიზებულია.
+ sync_downloads	ჩამოტვირთვის ცნობების გაგზავნა
+--- a/ybx-studio/data/i18n-ky.tsv
++++ b/ybx-studio/data/i18n-ky.tsv
+@@ -276,6 +276,7 @@
+ stores_title	Дүкөндөрдү туташтыруу
+ support_title	Жардам жана диагностика
+ sync_accepted	YBX окуу ордун кабыл алды. Яндекске өзүнчө жөнөтүлөт.
++sync_ack_unknown	Окуу орду кабыл алынганы ырасталган жок. Отчёт кезекте. Байланышты жана сервердин шайкештигин текшериңиз.
+ sync_before_sleep	Уктаар алдында шайкештештирүү
+ sync_done	Окуу орду шайкештештирилди.
+ sync_downloads	Жүктөө отчётторун жөнөтүү
+--- a/ybx-studio/data/i18n-ro.tsv
++++ b/ybx-studio/data/i18n-ro.tsv
+@@ -276,6 +276,7 @@
+ stores_title	Conectează magazine
+ support_title	Ajutor și diagnosticare
+ sync_accepted	YBX a acceptat poziția. Trimiterea către Yandex se face separat.
++sync_ack_unknown	Primirea poziției nu a fost confirmată. Raportul rămâne în coadă. Verificați conexiunea și compatibilitatea serverului.
+ sync_before_sleep	Sincronizează înainte de repaus
+ sync_done	Progresul lecturii a fost sincronizat.
+ sync_downloads	Trimite rapoartele descărcărilor
+--- a/ybx-studio/data/i18n-tg.tsv
++++ b/ybx-studio/data/i18n-tg.tsv
+@@ -276,6 +276,7 @@
+ stores_title	Пайваст кардани мағозаҳо
+ support_title	Кумак ва ташхис
+ sync_accepted	YBX мавқеи хонишро қабул кард. Интиқол ба Яндекс ҷудогона аст.
++sync_ack_unknown	Қабули мавқеи хониш тасдиқ нашуд. Гузориш дар навбат аст. Пайвастшавӣ ва мувофиқати серверро санҷед.
+ sync_before_sleep	Ҳамоҳангсозӣ пеш аз хоб
+ sync_done	Мавқеи хониш ҳамоҳанг шуд.
+ sync_downloads	Фиристодани гузоришҳои боргирӣ
+--- a/ybx-studio/data/i18n-tk.tsv
++++ b/ybx-studio/data/i18n-tk.tsv
+@@ -276,6 +276,7 @@
+ stores_title	Dükanlary birikdir
+ support_title	Kömek we barlaglar
+ sync_accepted	YBX okalan ýeri kabul etdi. Yandex-e ibermek aýratyn ýerine ýetirilýär.
++sync_ack_unknown	Okalan ýeriň kabul edilendigi tassyklanmady. Hasabat nobatda. Baglanyşygy we serweriň laýyklygyny barlaň.
+ sync_before_sleep	Uka geçmezden öň sinhronla
+ sync_done	Okalan ýer sinhronlandy.
+ sync_downloads	Ýükleme hasabatlaryny iber
+--- a/ybx-studio/data/i18n-uk.tsv
++++ b/ybx-studio/data/i18n-uk.tsv
+@@ -276,6 +276,7 @@
+ stores_title	Підключити магазини
+ support_title	Довідка й діагностика
+ sync_accepted	YBX прийняв позицію читання. Доставка в Яндекс відбувається окремо.
++sync_ack_unknown	Прийом позиції не підтверджено. Звіт у черзі. Перевірте зв’язок і сумісність сервера.
+ sync_before_sleep	Синхронізувати перед сном
+ sync_done	Позицію читання синхронізовано.
+ sync_downloads	Надіслати звіти про завантаження
+--- a/ybx-studio/data/i18n-uz.tsv
++++ b/ybx-studio/data/i18n-uz.tsv
+@@ -276,6 +276,7 @@
+ stores_title	Doʻkonlarni ulash
+ support_title	Yordam va tekshiruvlar
+ sync_accepted	YBX oʻqish joyini qabul qildi. Yandexga yetkazish alohida bajariladi.
++sync_ack_unknown	Oʻqish joyi qabul qilingani tasdiqlanmadi. Hisobot navbatda. Aloqa va server mosligini tekshiring.
+ sync_before_sleep	Uyqudan oldin sinxronlash
+ sync_done	Oʻqish jarayoni sinxronlandi.
+ sync_downloads	Yuklash hisobotlarini yuborish

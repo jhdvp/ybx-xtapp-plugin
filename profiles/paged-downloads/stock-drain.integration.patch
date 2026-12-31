@@ -8,6 +8,16 @@
  sync_unmapped={'YBX does not know this book (unmapped), so the report was dropped.','YBX не знает эту книгу (unmapped), отчёт удалён.','YBX бұл кітапты білмейді (unmapped), есеп жойылды.'},
  sync_no_key={"The KOSync key is missing or was rejected. Open KOSync settings and get the setup details.","Ключ KOSync отсутствует или отклонён. Откройте настройки KOSync и получите данные подключения.","KOSync кілті жоқ немесе қабылданбады. KOSync баптауларын ашып, қосылу деректерін алыңыз."},
  sync_rate_limited={'YBX asked to slow down. The report stays queued.','YBX просит снизить частоту. Отчёт останется в очереди.','YBX жиілікті азайтуды сұрайды. Есеп кезекте қалады.'},
+@@ -479,7 +480,7 @@
+       local k,v=line:match('^([%l%d_]+)\t([^\t\r\n]+)$')
+       if not k or not STR[k] or t[k] then return nil end
+       t[k]=v;count=count+1;bytes=bytes+#line+1
+-      if count>339 or bytes>size then return nil end
++      if count>340 or bytes>size then return nil end
+     end
+-    if count==339 and bytes==size then return t end
++    if count==340 and bytes==size then return t end
+     return nil
 @@ -1010,8 +1011,11 @@
  -- there. CrossPoint has no ctx.files, so storage is used.
  local book_store, book_save = nil, 'storage'

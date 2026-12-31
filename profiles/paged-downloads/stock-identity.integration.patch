@@ -1,0 +1,91 @@
+--- a/ybx-studio/app/sync.lua
++++ b/ybx-studio/app/sync.lua
+@@ -52,11 +52,12 @@
+ -- 1024 bytes each, offsets past the end skipped, the surviving blocks fed to MD5
+ -- in order. This is not a hash of the whole file, and it must be computed over
+ -- the exact bytes the device reads: repacking the EPUB changes it.
+-function M.partial_md5(ctx, store, name)
++function M.partial_md5(ctx, store, name, expected_size)
+   if type(ctx.hash) ~= 'table' or type(ctx.hash.md5) ~= 'function' then return nil, 'no_hash' end
+   if not store then return nil, 'no_store' end
+   local ok, size = pcall(function() return store:size(name) end)
+   if not ok or type(size) ~= 'number' or size <= 0 then return nil, 'no_file' end
++  if expected_size and size ~= expected_size then return nil, 'file_changed' end
+ 
+   if ctx.budget and type(ctx.budget.extend) == 'function' then ctx.budget:extend() end
+   local hash = ctx.hash
+@@ -86,8 +87,10 @@
+   return nil, 'hash_format'
+ end
+ 
+--- The document id for a downloaded book, cached because hashing touches the card.
+--- A cache entry is valid only while the file size is unchanged.
++-- The cached document id belongs to the bytes previously bound at launch.
++-- Size alone cannot detect an SD replacement. Verify the same bounded partial
++-- hash before accepting a new observation, and leave the old binding intact on
++-- detected drift until the user explicitly opens the file through YBX.
+ function M.document_for(ctx, record)
+   if type(record) ~= 'table' or type(record.file) ~= 'string' then return nil, 'no_record' end
+   local state = ctx.state
+@@ -99,12 +102,19 @@
+ 
+   state.doc_hashes = type(state.doc_hashes) == 'table' and state.doc_hashes or {}
+   local cached = state.doc_hashes[record.file]
+-  if type(cached) == 'table' and cached.doc and cached.size == size then
+-    return cached.doc
+-  end
+-
+-  local document, reason = M.partial_md5(ctx, store, record.file)
++  if type(cached) == 'table' and cached.doc and cached.size ~= size then
++    return nil, 'file_changed'
++  end
++
++  local document, reason = M.partial_md5(ctx, store, record.file, size)
+   if not document then return nil, reason end
++  local ok_after, after = pcall(function() return store:size(record.file) end)
++  if not ok_after or type(after) ~= 'number' or after <= 0 then return nil, 'no_file' end
++  if after ~= size then return nil, 'file_changed' end
++  if type(cached) == 'table' and cached.doc then
++    if cached.doc ~= document then return nil, 'file_changed' end
++    return document
++  end
+ 
+   -- The cache is bounded: drop the oldest entries past 32.
+   local count = 0
+@@ -202,14 +212,16 @@
+   if not reader then return 0 end
+   local ok,books=pcall(function()return reader:books()end)
+   if not ok or type(books)~='table' then return nil,'stock_reader_io' end
+-  local added=0
++  local added,identity_failure=0,nil
+   for i,book in ipairs(books)do
+     -- SDK §22 returns at most 18 recent books; card I/O counts against the callback.
+     if i%4==1 and ctx.budget and type(ctx.budget.extend)=='function' then ctx.budget:extend() end
+     if type(book)=='table' then
+       local v=M.progress_pair(book.percent)
+-      local d=v and M.document_for_reader_book(ctx,book)
++      local d,identity_error
++      if v then d,identity_error=M.document_for_reader_book(ctx,book) end
+       if M.download_index and M.download_index.owns(ctx) and not M.download_index.ready() then return nil,'index_io' end
++      if identity_error then identity_failure=identity_failure or identity_error end
+       if d then
+         local changed,err=Queue.observe(ctx,d,v,function()return report_identity(ctx)end)
+         if not changed then return nil,err end
+@@ -217,6 +229,7 @@
+       end
+     end
+   end
++  if identity_failure then return nil,identity_failure end
+   return added
+ end
+ 
+@@ -233,7 +246,8 @@
+   if author=='' then author=nil end
+   if M.download_index and M.download_index.owns(ctx) and M.download_index.paged() then
+     local file=M.download_index.linked(title,author,state.event_owner)
+-    return file and M.document_for(ctx,{file=file}) or nil
++    if file then return M.document_for(ctx,{file=file}) end
++    return nil
+   end
+   if type(links) ~= 'table' then return nil end
+   local present={}

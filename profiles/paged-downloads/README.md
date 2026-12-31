@@ -70,6 +70,25 @@ The old 32-report FIFO could evict its oldest **unacknowledged** position, and i
 
 The stock ledger supports at most 96 × 24 document slots and reserves two private filenames for each page. The stock ledger and the download index **share** the same device file/state quotas, so neither format maximum is a promise of capacity. The 16 KiB app-state and 512-file private-directory limits and free SD space can all lower real capacity. Hardware testing should measure reader responsiveness and capacity with both a large downloaded library and stock pending positions present.
 
+### Stock document identity recheck (source-only follow-on)
+
+A cached stock document digest now requires the existing bounded KOReader
+partial MD5 to match before a new position is queued, even when the file size
+is unchanged. A detected size/digest change or an unsuccessful read keeps the
+previous binding and reports the existing tracking error; the affected
+observation is not queued. Other resolvable recent books and already durable
+reports remain eligible for their normal local queue handling. Explicitly
+opening the downloaded file through YBX retains its existing rebind behavior.
+
+Each recheck reads at most twelve 1-KiB EPUB samples, checks size before and
+after hashing, adds no private files and preserves the 32-entry hash cache.
+This is not a full-file hash or an atomic snapshot of concurrent SD changes:
+edits outside the sampled ranges, an evicted cache entry and stale native
+reader metadata are outside this bounded guard. A physical slow-SD
+responsiveness and rebind test is still required. No time observations,
+position coordinate changes, provider behavior, release version or existing
+artifact are part of this source-only patch.
+
 ## Studio catalogue availability (source-only follow-on)
 
 The aggregate Reading/All list can legitimately report warnings or

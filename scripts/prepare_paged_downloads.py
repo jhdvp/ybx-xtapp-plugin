@@ -46,6 +46,8 @@ def prepare(out):
         subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
                         str(PROFILE / "stock.integration.patch")], cwd=staged, check=True)
         subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
+                        str(PROFILE / "stock-identity.integration.patch")], cwd=staged, check=True)
+        subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
                         str(PROFILE / "catalog-health.integration.patch")], cwd=staged, check=True)
         subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
                         str(PROFILE / "source-status.patch")], cwd=staged, check=True)

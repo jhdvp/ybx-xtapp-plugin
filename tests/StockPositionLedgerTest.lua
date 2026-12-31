@@ -124,3 +124,137 @@ local prior=c.save_state;c.save_state=function()return nil,'limit_exceeded' end
 assert(not obs(newdoc(26),13));eq(s.pending(c),1);eq(s.head(c).document,newdoc(25))
 c.save_state=prior;assert(s.finish(c,s.head(c)));eq(s.pending(c),0)
 print('PASS stock: a known state-size failure permits immediate drain of an already stored report')
+
+-- Stock position identity: exercise the generated Studio module with the actual
+-- durable Queue and both inline and paged lookup branches. No network.
+local function identity_fixture(paged)
+  package.loaded['app.sync']=nil;package.loaded['app.stock_queue']=nil
+  local sync=require('app.sync')
+  local store=storage()
+  local books={{title='Book A',author='Author',percent=40}}
+  local a,b,other='c9a34cfc85d982698c6ac89f76071abd','bbe6402cdc9b7e2036fc97e9a91726cd','2363e5e6343a2f2afd1e0c733f2b10f4'
+  local labels={['a.epub']='a',['other.epub']='c'}
+  local sizes={['a.epub']=1024,['other.epub']=1024}
+  local count,serial,bytes_read,hash_calls,stat_calls,budgets=0,0,0,0,0,0
+  local fail,short,drift,stat_drift=false,false,false,false
+  local ctx={state={event_owner=('e'):rep(32),downloads={{file='a.epub'},{file='other.epub'}}},storage=store,json=json,
+    save_state=function()end,clock={now=function()return {epoch_sec=500}end},
+    random={uuid=function()serial=serial+1;return 'identity-'..serial end},
+    budget={extend=function()budgets=budgets+1 end},reader={books=function()return books end}}
+  ctx.files={size=function(_,name)
+      stat_calls=stat_calls+1
+      if stat_drift and stat_calls==2 then return sizes[name]+1 end
+      return sizes[name]
+    end,read=function(_,name,offset,length)
+      count=count+1;bytes_read=bytes_read+length
+      assert(length<=1024 and offset>=0 and offset+length<=sizes[name])
+      if fail and name=='a.epub' then return nil,'io_error' end
+      return labels[name]:rep(short and name=='a.epub' and length-1 or length)
+    end}
+  -- Values are the known MD5 of each exact synthetic sample. The host mock
+  -- rejects any other bytes rather than manufacturing a new identity.
+  local digests={['a']=a,['b']=b,['c']=other}
+  ctx.hash={md5=function(_,data)
+    hash_calls=hash_calls+1
+    if drift then sizes['a.epub']=1025 end
+    local ch=data:sub(1,1)
+    if #data==12288 and data==('a'):rep(12288) then return '91f5cfcb9dbcf528249c52d12e1731d5' end
+    assert(#data==1024 and data==ch:rep(1024))
+    return assert(digests[ch])
+  end}
+  if paged then
+    -- Stub the already-tested paged index membership lookup only; actual sync
+    -- maps to the bytes from ctx.files, and actual Queue observes the digest.
+    sync.download_index={owns=function(x)return x==ctx end,paged=function()return true end,
+      ready=function()return true end,launch=function()return true end,
+      linked=function(title,author,owner)
+        assert(author=='author' and owner==ctx.state.event_owner)
+        return ({['book a']='a.epub',['other']='other.epub'})[title]
+      end}
+  end
+  assert(sync.link_launch(ctx,'a.epub',{id='a',title='Book A',author='Author'}))
+  assert(sync.link_launch(ctx,'other.epub',{id='other',title='Other',author='Author'}))
+  assert(sync.document_for(ctx,{file='a.epub'})==a)
+  return {
+    sync=sync,ctx=ctx,a=a,b=b,other=other,labels=labels,sizes=sizes,books=books,
+    reset_counts=function()count,bytes_read,hash_calls,stat_calls,budgets=0,0,0,0,0 end,
+    counters=function()return count,bytes_read,hash_calls,stat_calls,budgets end,
+    failure=function(value)fail=value end,short=function(value)short=value end,
+    drift=function(value)drift=value end,stat_drift=function(value)stat_drift=value end,
+  }
+end
+
+for _,paged in ipairs({false,true})do
+  local f=identity_fixture(paged)
+  local sync,ctx,books=f.sync,f.ctx,f.books
+  f.reset_counts()
+  eq(sync.collect(ctx),1)
+  local reads,read_bytes,hashes=f.counters()
+  local original=sync.head(ctx)
+  eq(original.document,f.a);eq(original.progress,'40.00');eq(sync.pending(ctx),1)
+  eq(sync.collect(ctx),0)
+  -- A same-sized replacement must neither send new bytes using OLD identity
+  -- nor infer a new document/position from the still-stale stock reader row.
+  f.labels['a.epub']='b';books[1].percent=63
+  local accepted,reason=sync.collect(ctx)
+  assert(accepted==nil and reason=='file_changed','same-size replacement must not enqueue under the old identity')
+  eq(reads,1);eq(read_bytes,1024);eq(hashes,1)
+  eq(sync.pending(ctx),1);eq(sync.head(ctx).id,original.id)
+  eq(ctx.state.doc_hashes['a.epub'].doc,f.a)
+  -- Existing frozen report still drains safely; the changed file does not
+  -- enqueue a successor. Another recent book must not get stuck behind it.
+  assert(sync.finish(ctx,original));eq(sync.pending(ctx),0)
+  books[2]={title='Other',author='Author',percent=25}
+  accepted,reason=sync.collect(ctx)
+  assert(accepted==nil and reason=='file_changed')
+  eq(sync.pending(ctx),1);eq(sync.head(ctx).document,f.other)
+  assert(sync.finish(ctx,sync.head(ctx)));books[2]=nil
+  -- Size changed before or during hash, failed/short read, and a missing file.
+  f.labels['a.epub']='a';f.sizes['a.epub']=1025;f.reset_counts()
+  accepted,reason=sync.collect(ctx);assert(accepted==nil and reason=='file_changed')
+  eq(f.counters(),0)
+  f.sizes['a.epub']=1024;f.reset_counts();f.stat_drift(true)
+  accepted,reason=sync.collect(ctx);assert(accepted==nil and reason=='file_changed')
+  eq(f.counters(),0);f.stat_drift(false)
+  f.drift(true)
+  accepted,reason=sync.collect(ctx);assert(accepted==nil and reason=='file_changed')
+  f.drift(false);f.sizes['a.epub']=1024
+  f.failure(true)
+  accepted,reason=sync.collect(ctx);assert(accepted==nil and reason=='read_failed')
+  f.failure(false);f.short(true)
+  accepted,reason=sync.collect(ctx);assert(accepted==nil and reason=='read_failed')
+  f.short(false);f.sizes['a.epub']=nil
+  accepted,reason=sync.collect(ctx);assert(accepted==nil and reason=='no_file')
+  eq(sync.pending(ctx),0);eq(ctx.state.doc_hashes['a.epub'].doc,f.a)
+  -- Unknown title is not a storage error and must not invent a mapping.
+  books[1].title='Unknown';eq(sync.collect(ctx),0);books[1].title='Book A'
+  -- Explicit YBX Open already clears the hash before re-reading the file.
+  -- Model that existing launch sequence; it alone permits a new binding.
+  f.sizes['a.epub']=1024;f.labels['a.epub']='b'
+  assert(sync.link_launch(ctx,'a.epub',{id='a',title='Book A',author='Author'}))
+  ctx.state.doc_hashes['a.epub']=nil
+  eq(sync.document_for(ctx,{file='a.epub'}),f.b)
+  eq(sync.collect(ctx),1)
+  eq(sync.head(ctx).document,f.b);eq(sync.head(ctx).progress,'63.00')
+  eq(sync.pending(ctx),1)
+end
+print('PASS stock identity: inline/paged equal-size and size drift, failed/short reads, unknown rows, frozen ACK, unrelated book and explicit rebind')
+
+do
+  local f=identity_fixture(false)
+  -- A virtual 1 GiB+1KiB file requires all twelve sampled blocks. The fixture
+  -- generates the blocks on demand; no entire-book allocation or new SD files.
+  f.ctx.state.doc_hashes['a.epub']=nil
+  f.sizes['a.epub']=1073742848
+  f.reset_counts()
+  local d=f.sync.document_for(f.ctx,{file='a.epub'})
+  eq(d,'91f5cfcb9dbcf528249c52d12e1731d5')
+  local reads,nbytes,hashes,stats,budgets=f.counters()
+  eq(reads,12);eq(nbytes,12288);eq(hashes,1);eq(stats,3);eq(budgets,1)
+  f.reset_counts()
+  eq(f.sync.document_for(f.ctx,{file='a.epub'}),d)
+  reads,nbytes,hashes,stats,budgets=f.counters()
+  eq(reads,12);eq(nbytes,12288);eq(hashes,1);eq(stats,3);eq(budgets,1)
+  eq(next(f.ctx.storage.data),nil)
+end
+print('PASS stock identity: maximum twelve 1-KiB SD samples, bounded hash payload, no new private files')

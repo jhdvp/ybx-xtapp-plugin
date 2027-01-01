@@ -44,6 +44,10 @@ jobs:
           sed -i 's/^#define LUA_32BITS[[:space:]]*0/#define LUA_32BITS 1/' "$LUA_DIR/src/luaconf.h"
           make -C "$LUA_DIR/src" -j2 generic
           bash tests/run-paged-native-width-tests.sh "$LUA_DIR/src/lua" "$RUNNER_TEMP/ybx-paged" 4 4
+          # Test fixture only: reuse the same native VM, without export or upload.
+          CANDIDATE="$RUNNER_TEMP/ybx-paged-tests-1.7.11"
+          python3 tests/prepare_paged_1711_fixture.py "$RUNNER_TEMP/ybx-paged" "$CANDIDATE"
+          bash tests/run-paged-native-width-tests.sh "$LUA_DIR/src/lua" "$CANDIDATE" 4 4
 
 
   # Keep the original required check on every ref, including draft PRs.

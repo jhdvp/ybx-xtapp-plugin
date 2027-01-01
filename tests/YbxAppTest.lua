@@ -1,3 +1,8 @@
+-- The caller supplies the selected manifest version; direct historical Legacy tests default to 1.7.6.
+-- Admit reviewed fixture profiles explicitly so a new release cannot silently skip paged assertions.
+local expectedVersion=fixtureAppVersion or '1.7.6'
+local pagedFixture=expectedVersion=='1.7.10' or expectedVersion=='1.7.11'
+assert(expectedVersion=='1.7.6' or pagedFixture,'review Legacy fixture expectations for '..tostring(expectedVersion))
 local files,objects,serial,pending,clock={},{},0,nil,0
 local fail_append,throw_append=false,false
 local wifi_keep
@@ -229,7 +234,7 @@ print('PASS: stock save found under another name in ctx.files is adopted')
 -- If the save leaves nothing readable, the app retries once through streaming.
 -- The paged profile may encounter many equal-size EPUBs. A file already on SD,
 -- including the well-known firmware scratch, is not this request's response.
-if fixtureAppVersion and fixtureAppVersion~='1.7.6' then
+if pagedFixture then
   files['foreign.epub']='PK\3\4'..('z'):rep(9)
   files['~xtapp.dl']='PK\3\4'..('s'):rep(9)
 end
@@ -241,7 +246,7 @@ click('На Западном фронте без перемен');click('Downloa
 pending.fn(ctx,{status=200,headers={['content-length']='13'}})
 assert(pending.opts.on_data and not pending.opts.save and pending.opts.timeout_ms==60000,'failed stock save must fall back to streaming')
 assert(wifi_keep and wifi_keep>=300000,'streaming must hold Wi-Fi awake')
-if fixtureAppVersion and fixtureAppVersion~='1.7.6' then
+if pagedFixture then
   assert(files['foreign.epub']=='PK\3\4'..('z'):rep(9) and files['~xtapp.dl']=='PK\3\4'..('s'):rep(9),'unrelated bytes must stay untouched')
   print('PASS: stale native scratch and another same-length EPUB cannot satisfy a new download')
 end
@@ -292,7 +297,7 @@ assert(files['ybx-cache.json']=='','signing out wipes the library cache')
 print('PASS: Russian default, cached launch, quiet refresh, prefetch, cancellation and sign-out wipe')
 -- 0.12: plugin 1.6.15 parity.
 ctx.state.lang='en';ctx.state.token='cp_parity';ctx.state.server=nil;files['ybx-cache.json']=nil;pending=nil
-on_load(ctx);on_tick();assert(pending.opts.url:find('v='..(fixtureAppVersion or '1.7.6'),1,true),'requests carry the plugin version');answer(200,items())
+on_load(ctx);on_tick();assert(pending.opts.url:match('[?&]v=([^&]+)')==expectedVersion,'requests carry the selected plugin version');answer(200,items())
 -- Stats: books this year, goal pace, continue reading and the book card.
 click('Stats');answer(200,{today='2026-11-09',today_minutes={value=20},books_finished_this_year={value=5},
   year_goal={finished=5,goal=12,delta=3},week_days={},currently_reading={{id='r1',title='Reading one',author='A',percent={value=42}}}})
@@ -370,13 +375,15 @@ on_load(ctx);on_tick();answer(200,items())
 click('WB');assert(pending.opts.url:find('/wb/catalog?stock=1&page=1',1,true),'WB button opens the WB catalog');answer(200,items())
 click('LitRes');assert(pending.opts.url:find('/litres/catalog?stock=1&page=1',1,true));answer(200,items())
 click('Yandex');assert(pending.opts.url:find('/catalog?shelf=all&page=1',1,true))
-if pending.opts.url:find('v=1.7.10',1,true) then
+if pagedFixture then
+  assert(pending.opts.url:match('[?&]v=([^&]+)')==expectedVersion,'catalog must carry the selected plugin version')
   assert(pending.opts.url:find('source_status=1',1,true),'Legacy must request source status')
   local partial=items()
   partial.warnings={'yandex_books'}
   partial.warning_reasons={yandex_books='reconnect'}
   answer(200,partial)
   assert(contains('Reconnect Yandex') and contains('Book two'),'expired session retains visible books')
+  print('PASS: Legacy '..expectedVersion..' source-status/reconnect retains visible books')
 else answer(200,items()) end
 click('Yandex');assert(not pending or pending.opts.url:find('kind=all',1,true),'tapping the active store returns to All books')
 if pending then answer(200,items()) end

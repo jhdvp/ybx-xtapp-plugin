@@ -352,6 +352,20 @@ local function drain_source()
   if type(appSource)=='string' then return appSource end
   local fd=assert(io.open('index.lua','rb'));local source=fd:read('*a');fd:close();return source
 end
+-- The JS runner supplies the selected manifest version. A native run reads
+-- the staged manifest directly; do not infer test eligibility from wire output.
+local selectedVersion=fixtureAppVersion
+if selectedVersion==nil then
+  local fd=assert(io.open('manifest.json','rb'));local raw=fd:read('*a');fd:close()
+  local count=0
+  for value in raw:gmatch('"version"%s*:%s*"([^"]+)"') do selectedVersion=value;count=count+1 end
+  assert(count==1,'staged Studio manifest must contain one version')
+end
+assert(selectedVersion=='1.7.10' or selectedVersion=='1.7.11',
+  'review staged Studio fixture expectations for '..tostring(selectedVersion))
+assert(drain_source():match("local VERSION = '([^']+)'")==selectedVersion,
+  'staged manifest/code version mismatch')
+local positionPath='/kosync/syncs/progress?v='..selectedVersion
 local function read_segment(source,first,last)
   local a=assert(source:find(first,1,true));local b=assert(source:find(last,a+1,true))
   return source:sub(a,b-1)
@@ -374,7 +388,7 @@ local function drain_fixture(n,opts)
   local source=drain_source()
   local pending,notices={},{}
   local scope=setmetatable({c=ctx,token='fixture-bearer',busy=false,auto_reader_sync=true,retry_at=0,
-    Sync=sync,VERSION='1.7.10',F={b64=function()return 'fixture' end},
+    Sync=sync,VERSION=selectedVersion,F={b64=function()return 'fixture' end},
     reader_supported=function()return false end,now=function()return 1000 end,
     say=function(key)notices[#notices+1]=key end,decode=function(resp)return resp end,
     request=function(path,body,auth,callback,headers,_,_,_,method)
@@ -394,6 +408,7 @@ end
 do
   local f=drain_fixture(2,{tail=true})
   eq(f.sync.pending(f.ctx),3);f.manual(true);eq(#f.pending,1);eq(f.scans(),1)
+  eq(f.pending[1].path,positionPath);eq(f.pending[1].method,'PUT')
   eq(f.pending[1].body.document,newdoc(1));eq(f.pending[1].body.progress,'10.00')
   f.pending[1].cb(accepted(f.pending[1]),200);eq(f.sync.pending(f.ctx),2);eq(#f.pending,1)
   f.tick();eq(#f.pending,2);eq(f.pending[2].body.document,newdoc(2))
@@ -401,6 +416,7 @@ do
   eq(f.pending[3].body.document,newdoc(1));eq(f.pending[3].body.progress,'25.00')
   f.pending[3].cb(accepted(f.pending[3]),200);f.tick();eq(#f.pending,3);eq(f.sync.pending(f.ctx),0)
   eq(f.scans(),1)
+  print('PASS stock drain: exact selected '..selectedVersion..' position route')
 end
 do
   local f=drain_fixture(20)
@@ -520,12 +536,12 @@ local function transport_fixture()
   end
   return {calls=calls,done=done,ctx=ctx,issue=issue}
 end
-for _,path in ipairs({'/kosync/syncs/progress?v=1.7.10','/kosync/syncs/progress'})do
+for _,path in ipairs({positionPath,'/kosync/syncs/progress'})do
   local f=transport_fixture();f.issue(path,'PUT');eq(#f.calls,1)
   f.calls[1].cb(f.ctx,{status=0,err='timeout'});eq(#f.calls,1);eq(f.done[1],0)
 end
 do
-  local f=transport_fixture();f.issue('/kosync/syncs/progress?v=1.7.10','PUT')
+  local f=transport_fixture();f.issue(positionPath,'PUT')
   f.calls[1].cb(f.ctx,nil);eq(#f.calls,1);eq(#f.done,0)
 end
 do

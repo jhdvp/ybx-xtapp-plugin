@@ -271,6 +271,9 @@ if old==32 then
   print('PASS: '..mode..' deletion: physical remove failure, index-write failure after delete, supported tracking-marker recovery')
 end
 
+-- Like the recovery gate above, these cases require a generated paged profile.
+-- The receipt-pinned source/31-book baseline must retain its old checks only.
+if old==32 then
 -- Unknown EPUB stat is not absence. The real detail action and completion
 -- must not replace an existing same-ID row or leave a second EPUB behind.
 local function tap_existing(b)
@@ -329,3 +332,4 @@ do reset();allBooks(old)
   boot();loadcatalog();allBooks(old);preserved(original)
 end
 print('PASS: '..mode..' file stat failure, stale download tap, commit recheck, and confirmed missing repair')
+end

@@ -16,6 +16,7 @@ await lua.doString(`function readLocaleFixture(code)
  local raw=testResource('i18n-'..code..'.tsv');local dict={}
  for k,v in raw:gmatch('([^\\t\\n]+)\\t([^\\n]+)\\n') do dict[k]=v end;return dict
 end`);
+if(args[0]==='--candidate') lua.global.set('fixtureAppVersion',manifest.version);
 lua.global.set('catalogHealthCandidate',args[0]==='--candidate');lua.global.set('appSource',app);lua.global.set('lockscreenSource',fs.readFileSync(path.join(root,'lockscreen.lua'),'utf8'));
 if(args[0]==='--global-store' && (manifest.app_id!=='u-b32d2851' || manifest.api!=='2.26'))throw Error('Not a Global Store profile');
 for(const name of args[0]==='--global-store'?['StudioStoreUpdateProfileTest.lua','StudioVisualLayoutTest.lua']:['StudioLocaleTest.lua','StudioLockscreenLocaleTest.lua','StudioInputTest.lua','StudioRevokeRecoveryTest.lua','StudioSyncTest.lua','StudioDiagnosticsTest.lua','StudioUpdaterTest.lua','StudioCatalogTransferTest.lua','StudioVisualLayoutTest.lua']) await lua.doString(fs.readFileSync(path.join(__dirname,name),'utf8'));if(args[0]==='--candidate') await lua.doString(fs.readFileSync(path.join(__dirname,'StockPositionLedgerTest.lua'),'utf8'));console.log('PASS: all cloud Lua files parse; manifest/code version agree');

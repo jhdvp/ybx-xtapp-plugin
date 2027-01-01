@@ -63,6 +63,8 @@ def prepare(out):
                         str(PROFILE / "stock-drain.integration.patch")], cwd=staged, check=True)
         subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
                         str(PROFILE / "native-reader-snapshot.integration.patch")], cwd=staged, check=True)
+        subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
+                        str(PROFILE / "file-stat.integration.patch")], cwd=staged, check=True)
         shutil.copytree(staged, out)
 
 

@@ -1,0 +1,182 @@
+--- a/ybx/index.lua
++++ b/ybx/index.lua
+@@ -1581,8 +1581,9 @@
+   return F.downloads.existing(id,book_store,preferred)
+ end
+ local function open_book()
+-  local file=local_book(selected.id,selected.file)
+-  if not file then redraw(T('err_first')); return end
++  local file,lookup=local_book(selected.id,selected.file)
++  if lookup then say('err_full');return end
++  if not file then redraw(T('err_first')); return end
+   if reader_supported() and token~='' then
+     local tracked,result=pcall(function()
+       return remember_reader_book(file,selected.id) and c.storage:write('reader-owner.txt',c.state.event_owner) and c.storage:write(file..'.track',c.state.event_owner)
+@@ -1649,7 +1650,9 @@
+   if not native_save and not (storage and append) then ui.download_error=T('err_append')..' (Append API unavailable on this firmware.)';view='download_error';redraw('');return end
+   if download_file then clear_partial() end
+   if not selected or type(selected.id)~='string' or #selected.id>256 then say('err_book_id');return end
+-  if local_book(selected.id) then say('err_already');return end
++  local saved,lookup=local_book(selected.id)
++  if lookup then say('err_full');return end
++  if saved then say('err_already');return end
+   if not F.downloads.ready() or c.state.pending or c.state.ybx_delete_pending then say('err_full');return end
+   local counter=tonumber(c.state.next_file) or 1
+   local filename
+@@ -1751,8 +1754,14 @@
+       end
+       -- Commit membership while the pending marker is still durable. Recovery
+       -- keeps a committed EPUB or removes only the uncommitted partial file.
+-      download_file=nil;tick_rate(false)
+-      if not F.downloads.put(item) then view='download_error';ui.download_error=T('err_full');redraw('');return end
++      -- Recheck before replacing a same-ID row: SD can become readable
++      -- (or unreadable) while the transfer is in flight.
++      local existing,lookup=local_book(item.id)
++      if existing or lookup then
++        clear_partial();view='download_error';ui.download_error=T(lookup and 'err_full' or 'err_already');redraw('');return
++      end
++      download_file=nil;tick_rate(false)
++      if not F.downloads.put(item) then view='download_error';ui.download_error=T('err_full');redraw('');return end
+       c.state.pending=nil;c:save_state()
+       view='download_ready'
+       local queued=queue_download_event()
+@@ -1996,8 +2005,9 @@
+ end
+ local function delete_book()
+   if not F.downloads.ready() or c.state.ybx_delete_pending or c.state.pending then say('err_full');return end
+-  local file=local_book(selected.id,selected.file)
+-  if not file then say('err_no_local');return end
++  local file,lookup=local_book(selected.id,selected.file)
++  if lookup then say('err_full');return end
++  if not file then say('err_no_local');return end
+   local track
+   if reader_supported() then
+     local ok,previous=pcall(function()
+@@ -2348,9 +2358,9 @@
+   hit(g,24,y,432,130,fn,item.title);cover(g,item,24,y,86,126)
+   paragraph(g,130,y+3,item.title or item.id,326,2,'medium')
+   text(g,130,y+66,fit(item.author or '',326))
+-  local saved=local_book(item.id,item.file)
+-  icon(g,saved and 'check' or 'book',130,y+102,18)
+-  text(g,156,y+98,fit((scalar(item.percent) and tostring(math.floor(item.percent))..'% · ' or '')..(saved and T('shelf_device') or T('in_library')),300))
++  local saved,lookup=local_book(item.id,item.file)
++  icon(g,lookup and 'warning' or saved and 'check' or 'book',130,y+102,18)
++  text(g,156,y+98,fit((scalar(item.percent) and tostring(math.floor(item.percent))..'% · ' or '')..(lookup and T('check_storage') or saved and T('shelf_device') or T('in_library')),300))
+ end
+ local function book_hero(g,small)
+   if not selected then return end
+@@ -2852,13 +2862,16 @@
+     for i,t in ipairs{{T('all_providers'),''},{F.provider_name('yandex'),'yandex'},{F.provider_name('wb'),'wb'},{F.provider_name('litres'),'litres'}} do row(g,110+(i-1)*76,t[1],function() ui.provider=t[2];go('filters') end,nil,ui.provider==t[2] and T('selected') or nil) end
+   elseif view=='detail' then
+     header_ui(g,'',back)
+-    local saved=selected and local_book(selected.id,selected.file)
+-    if saved then ib(g,'more',408,14,function() go('book_actions') end,T('book_actions')) end
+-    book_hero(g,false);icon(g,saved and 'check' or 'download',24,328,20);text(g,56,325,saved and T('offline_yes') or T('offline_no'))
+-    if selected and selected.description and selected.description~='' then line(g,24,374,456,374);section(g,398,T('about_book'));paragraph(g,24,444,selected.description,432,5)
+-    else paragraph(g,24,410,T('no_description'),432,2) end
+-    if selected and scalar(selected.percent) then text(g,24,616,T('reading_progress'));text(g,368,616,display(selected.percent,'%'));line(g,24,664,456,664);fill(g,24,660,math.max(1,math.floor(432*selected.percent/100)),5) end
+-    action(g,700,saved and T('read_now') or T('download'),saved and open_book or download,saved and 'book' or 'download')
++    local saved,lookup
++    if selected then saved,lookup=local_book(selected.id,selected.file) end
++    if saved then ib(g,'more',408,14,function() go('book_actions') end,T('book_actions')) end
++    book_hero(g,false);icon(g,lookup and 'warning' or saved and 'check' or 'download',24,328,20);text(g,56,325,lookup and T('check_storage') or saved and T('offline_yes') or T('offline_no'))
++    if selected and selected.description and selected.description~='' then line(g,24,374,456,374);section(g,398,T('about_book'));paragraph(g,24,444,selected.description,432,5)
++    else paragraph(g,24,410,T('no_description'),432,2) end
++    if selected and scalar(selected.percent) then text(g,24,616,T('reading_progress'));text(g,368,616,display(selected.percent,'%'));line(g,24,664,456,664);fill(g,24,660,math.max(1,math.floor(432*selected.percent/100)),5) end
++    if lookup then
++      action(g,700,T('try_again'),function() redraw('') end,'refresh')
++    else action(g,700,saved and T('read_now') or T('download'),saved and open_book or download,saved and 'book' or 'download') end
+   elseif view=='book_actions' then
+     header_ui(g,T('book_actions'),back);book_hero(g,true)
+     row(g,300,T('remove_download'),function() go('delete') end,'trash')
+--- a/ybx-studio/index.lua
++++ b/ybx-studio/index.lua
+@@ -1901,8 +1901,9 @@
+   return (type(c.files)=='table' and type(c.files.path)=='string' and c.files.path) or 'AppFiles/ybx'
+ end
+ local function open_book()
+-  local file=local_book(selected.id,selected.file)
+-  if not file then say('err_first'); return end
++  local file,lookup=local_book(selected.id,selected.file)
++  if lookup then say('err_full');return end
++  if not file then say('err_first'); return end
+   local support=reader_can_open(file)
+   if support=='device' then ui.open_hint=files_folder()..'/'..file;view='open_unsupported';ui.focus=false;redraw('');return end
+   if support=='file' then redraw(F.copy('err_open',F.copy('open_refused')));return end
+@@ -1957,7 +1958,9 @@
+   if not native_save and not (storage and append) then ui.download_error=F.copy('err_append',' (Append API unavailable on this firmware.)');view='download_error';redraw('');return end
+   if download_file then clear_partial() end
+   if not selected or type(selected.id)~='string' or #selected.id>256 then say('err_book_id');return end
+-  if local_book(selected.id) then say('err_already');return end
++  local saved,lookup=local_book(selected.id)
++  if lookup then say('err_full');return end
++  if saved then say('err_already');return end
+   if not F.downloads.ready() or c.state.pending or c.state.ybx_delete_pending then say('err_full');return end
+   local counter=tonumber(c.state.next_file) or 1
+   local filename
+@@ -2049,8 +2052,14 @@
+       end
+       -- Commit membership while the pending marker is still durable. Recovery
+       -- keeps a committed EPUB or removes only the uncommitted partial file.
+-      download_file=nil;tick_rate(false)
+-      if not F.downloads.put(item) then view='download_error';ui.download_error=T('err_full');redraw('');return end
++      -- Recheck before replacing a same-ID row: SD can become readable
++      -- (or unreadable) while the transfer is in flight.
++      local existing,lookup=local_book(item.id)
++      if existing or lookup then
++        clear_partial();view='download_error';ui.download_error=T(lookup and 'err_full' or 'err_already');redraw('');return
++      end
++      download_file=nil;tick_rate(false)
++      if not F.downloads.put(item) then view='download_error';ui.download_error=T('err_full');redraw('');return end
+       c.state.pending=nil;c:save_state()
+       view='download_ready'
+       local queued=queue_download_event()
+@@ -2336,8 +2345,9 @@
+ end
+ local function delete_book()
+   if not F.downloads.ready() or c.state.ybx_delete_pending or c.state.pending then say('err_full');return end
+-  local file=local_book(selected.id,selected.file)
+-  if not file then say('err_no_local');return end
++  local file,lookup=local_book(selected.id,selected.file)
++  if lookup then say('err_full');return end
++  if not file then say('err_no_local');return end
+   local track
+   if reader_supported() then
+     local ok,previous=pcall(function()
+@@ -2836,9 +2846,9 @@
+   hit(g,24,y,432,130,fn,item.title);cover(g,item,24,y,86,126)
+   paragraph(g,130,y+3,item.title or item.id,326,2,'medium')
+   text(g,130,y+66,fit(item.author or '',326))
+-  local saved=local_book(item.id,item.file)
+-  icon(g,saved and 'check' or 'book',130,y+102,18)
+-  text(g,156,y+98,fit((scalar(item.percent) and tostring(math.floor(item.percent))..'% · ' or '')..(saved and T('shelf_device') or T('in_library')),300))
++  local saved,lookup=local_book(item.id,item.file)
++  icon(g,lookup and 'warning' or saved and 'check' or 'book',130,y+102,18)
++  text(g,156,y+98,fit((scalar(item.percent) and tostring(math.floor(item.percent))..'% · ' or '')..(lookup and T('check_storage') or saved and T('shelf_device') or T('in_library')),300))
+ end
+ local function book_hero(g,small)
+   if not selected then return end
+@@ -3443,13 +3453,16 @@
+     for i,t in ipairs{{T('all_providers'),''},{F.provider_name('yandex'),'yandex'},{F.provider_name('wb'),'wb'},{F.provider_name('litres'),'litres'},{F.provider_name('litres_sub'),'litres_sub'}} do row(g,110+(i-1)*76,t[1],function() ui.provider=t[2];go('filters') end,nil,ui.provider==t[2] and T('selected') or nil) end
+   elseif view=='detail' then
+     header_ui(g,'',back)
+-    local saved=selected and local_book(selected.id,selected.file)
+-    if saved then ib(g,'more',408,14,function() go('book_actions') end,T('book_actions')) end
+-    book_hero(g,false);icon(g,saved and 'check' or 'download',24,328,20);text(g,56,325,saved and T('offline_yes') or T('offline_no'))
+-    if selected and selected.description and selected.description~='' then line(g,24,374,456,374);section(g,398,T('about_book'));paragraph(g,24,444,selected.description,432,5)
+-    else paragraph(g,24,410,T('no_description'),432,2) end
+-    if selected and scalar(selected.percent) then text(g,24,616,T('reading_progress'));text(g,368,616,display(selected.percent,'%'));line(g,24,664,456,664);fill(g,24,660,math.max(1,math.floor(432*selected.percent/100)),5) end
+-    action(g,700,saved and T('read_now') or T('download'),saved and open_book or download,saved and 'book' or 'download')
++    local saved,lookup
++    if selected then saved,lookup=local_book(selected.id,selected.file) end
++    if saved then ib(g,'more',408,14,function() go('book_actions') end,T('book_actions')) end
++    book_hero(g,false);icon(g,lookup and 'warning' or saved and 'check' or 'download',24,328,20);text(g,56,325,lookup and T('check_storage') or saved and T('offline_yes') or T('offline_no'))
++    if selected and selected.description and selected.description~='' then line(g,24,374,456,374);section(g,398,T('about_book'));paragraph(g,24,444,selected.description,432,5)
++    else paragraph(g,24,410,T('no_description'),432,2) end
++    if selected and scalar(selected.percent) then text(g,24,616,T('reading_progress'));text(g,368,616,display(selected.percent,'%'));line(g,24,664,456,664);fill(g,24,660,math.max(1,math.floor(432*selected.percent/100)),5) end
++    if lookup then
++      action(g,700,T('try_again'),function() redraw('') end,'refresh')
++    else action(g,700,saved and T('read_now') or T('download'),saved and open_book or download,saved and 'book' or 'download') end
+   elseif view=='book_actions' then
+     header_ui(g,T('book_actions'),back);book_hero(g,true)
+     row(g,300,T('remove_download'),function() go('delete') end,'trash')

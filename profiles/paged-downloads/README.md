@@ -191,6 +191,24 @@ The original catalogue recovery changes shipped in 1.7.9.
 Previously exported 1.7.8 binaries and their receipts remain unchanged; do not
 export or publish modified source as the same 1.7.8 artifact.
 
+## Download file stat uncertainty (source-only follow-on)
+
+A download index lookup distinguishes a verified existing EPUB, a positively
+missing/short EPUB, and an unavailable file/index observation. A thrown size
+query, an explicit I/O error or an invalid size must not be treated as proof
+that the stored filename disappeared. Keep the old row and reader metadata;
+an isolated stat failure does not invalidate the rest of the library.
+
+Both generated editions display the existing storage check/retry wording
+instead of showing Download for an unavailable observation. Recheck at the
+actual download tap and again before committing the completed transfer.
+If the old EPUB is now present or its state is unknown, refuse the replacement
+and use the existing pending-file recovery path for the newly allocated file.
+A verified missing/short file remains eligible for redownload; old hosts
+returning nil with no error retain their established missing-file convention.
+This is not a lock or atomic snapshot across the device file API and index;
+physical SD disconnect/reconnect, slow-card and reboot tests are separate.
+
 ## Promotion is separate
 
 Host tests are not physical SD durability tests. Before any stable release, officially export each exact staged source for its existing app identity, verify the binary identity, hashes, icons, source/resource readback and app-specific release gates. On a real supported test device, upgrade in place with a 32-book library, check the 33rd book, restart, open/sync the first and last, delete/redownload, simulate an interrupted write and verify recovery. Also measure load/render/save time on a slow SD and a larger library. No provider writes, OTA promotion or device install are part of the source PR. Global Store is a separate identity/profile; publishing this sideload source there is not authorized by this change.

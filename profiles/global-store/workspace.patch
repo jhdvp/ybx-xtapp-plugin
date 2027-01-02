@@ -1,0 +1,75 @@
+--- a/index.lua
++++ b/index.lua
+@@ -1,5 +1,6 @@
+ local Diagnostics=require('app.diagnostics')
+ local Updater=require('app.updater')
++local store_update_help=require('app.store_update_help')
+ local Reading=require('app.reading')
+ local Sync=require('app.sync')
+ -- BEGIN SHARED SLEEP CARD
+@@ -2662,9 +2663,19 @@
+   if cn~=bn then return cn>bn end
+   return cp>bp
+ end
+-function F.update_manifest(doc) return Updater.manifest(VERSION,doc) end
++-- API 2.26, section 29: the host (not app state) supplies /AppFiles/<app_id>.
++function F.update_origin()
++  local path=c and c.files and c.files.path
++  if path=='/AppFiles/ybx' then return 'sideload' end
++  if path=='/AppFiles/u-b32d2851' then return 'global-store' end
++  return 'unknown'
++end
++function F.update_manifest(doc)
++  if F.update_origin()=='sideload' then return Updater.manifest(VERSION,doc) end
++end
+ -- Raw host request outside /api/v1 (the update catalog lives at /xtapp/).
+ function F.update_fetch(path,save,done,alive)
++  if F.update_origin()~='sideload' then return end
+   local base=api_host()
+   local function send(host,hops)
+     local url=host..path
+@@ -2692,6 +2703,7 @@
+   c:save_state()
+ end
+ function F.update_prompt(m,session)
++  if F.update_origin()~='sideload' then return end
+   local function current()
+     return ui.update_session==session and token~='' and not c.state.revoke_state
+         and c.state.update_available==m
+@@ -2707,6 +2719,7 @@
+   go('update')
+ end
+ function F.update_check(manual)
++  if F.update_origin()~='sideload' then return end
+   if ui.update_downloading or c.state.revoke_state or (not manual and token=='') then return end
+   if ui.update_req and now()<ui.update_req.deadline then
+     if manual then ui.update_req.manual=true;redraw('') end
+@@ -2757,6 +2770,7 @@
+   F.update_check(false)
+ end
+ function F.update_has_file()
++  if F.update_origin()~='sideload' then return false end
+   local r=c.state.update_ready
+   if type(r)~='table' or type(r.version)~='string' or not r.version:match('^%d+%.%d+%.%d+$')
+       or r.file~='YBX-'..r.version..'.xtapp' then return false end
+@@ -2772,6 +2786,7 @@
+   return ok and exists==true
+ end
+ function F.update_download(m)
++  if F.update_origin()~='sideload' then return end
+   if ui.update_downloading or download_file or busy then return end
+   -- API 2.18+ saves atomically. resp.body truncates at 128 KiB and
+   -- private storage cannot hold the package or expose it to the installer.
+@@ -3721,6 +3736,12 @@
+   elseif view=='offline' then
+     header_ui(g,T('conn_help'),back);empty(g,T('offline_title'),T('offline_body'),'wifi')
+     action(g,624,T('open_downloads'),downloads,'book');action(g,700,T('offline_retry'),function() catalog(true) end,'refresh',true)
++  elseif (view=='update' or view=='update_ready') and F.update_origin()~='sideload' then
++    header_ui(g,T('update_title'),back)
++    section(g,100,'YBX XTApp '..VERSION)
++    local store=F.update_origin()=='global-store'
++    paragraph(g,24,164,store_update_help(lang,store),432,6)
++    action(g,700,T('back'),function() go('about') end,'back',true)
+   elseif view=='update' then
+     header_ui(g,T('update_title'),back)
+     local m=c.state.update_available

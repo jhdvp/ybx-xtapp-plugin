@@ -44,3 +44,24 @@ as installation identity; it cannot change the behavior of already-installed
    a Store rollback is available. Submit/release the existing listing only on
    approval and after the physical checks. Then read back the public listing
    and perform a real device update through the Store.
+
+## Current dual-release workspace (opt-in, source only)
+
+Use a reviewed, matching Legacy/API 2.18 and Gancao/API 2.26 canonical
+source stage, and its reviewed combined inventory SHA-256. For example, the
+receipt-pinned 1.7.11 test fixture is generated separately from 1.7.10 using
+`tests/prepare_paged_1711_fixture.py`. Do not relabel an old encrypted export.
+
+    python3 scripts/prepare_store_workspace.py /tmp/ybx-dual-stage /tmp/ybx-store-workspace --expected-inventory-sha256 REVIEWED_DIGEST
+    python3 tests/test_store_workspace.py
+
+This opt-in path retains the verified existing Studio workspace source identity
+`ybx` and applies only the Store update-origin guard and helper. The installed
+Global Store identity must still be independently verified by the official
+export/listing, not inferred from that source manifest. The ordinary sideload
+source is untouched. The historical 1.7.5 generator above remains unchanged.
+The generator requires equal versions in both manifests and entrypoints and in
+the Legacy lock-screen query, verifies the entire input inventory, rejects
+profile drift and never overwrites an existing output. New versions still need
+review of the overlay and relevant runtime tests. Export both variants and
+verify official package/resource receipts before any approved Market submission.
